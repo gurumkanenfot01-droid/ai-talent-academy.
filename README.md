@@ -60,6 +60,26 @@ How code runs:
 Parts with a `syllabus` number show as "Module N". Code tasks and examples can set `stdin` to feed typed answers to `input()`.
 Add modules in `src/data/python/` and list them in `PY_PARTS` in `src/data/catalog.js`.
 
+## AI Training Practice (`#/practice`)
+Four core task types, each with a **Learn first** page (key-term definitions, a short discussion, worked examples, a cartoon picture and a narrated **video lesson** with Pip and voice), then **Easy / Medium / Hard** levels in 10-task sessions. Pass a level (8/10) or get enough different tasks right to unlock the next.
+
+| Type | Tasks | Notes |
+|---|---|---|
+| Preference Rating | 20 per level (60) | Choose A, B or **About the same**. Responses are shown in random order and the explanations always follow the right response. |
+| Text Labelling | 20 per level (60) | Sentiment, intent, spam, toxicity, PII, fact support; some include **Unclear**. |
+| Image Labelling | 25 per level (75) | Cartoon emoji pictures; select every visible label (counts on Hard). |
+| Image-to-Text | 25 per level (75) | Choose the accurate caption, or **None is accurate**. |
+
+After each answer the feedback explains **both/all options**, the neutral option, a **step-by-step check table**, a "Remember" tip from Pip, and **Read aloud**. Content lives in `src/practice/`; run `node scripts/check-practice.mjs` after editing.
+
+## CV Intelligence Lab (`#/cvlab`)
+Upload a CV (PDF, Word .docx or text, or paste it). The analysis runs **on the device**, and CVs and reports are stored only in that browser, never uploaded and never visible to teachers. The report includes:
+- "Add these to your profile?" suggestions (skills, roles, qualifications, languages) that fill **My CV**
+- CV overview, professional strengths, transferable / technical / AI-relevant skills (each **Explicitly stated** or **Evidence inferred**, with confidence and a quote from the CV)
+- capabilities (Strong / Moderate / Not shown), AI-training relevance including what is **not demonstrated**
+- domain expertise with years, alignment % with AI-training roles (with development areas)
+- CV quality score with 8 bands, recommended improvements, and saved CV versions
+
 ## Run locally
 ```bash
 npm install

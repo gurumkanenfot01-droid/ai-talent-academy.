@@ -5,14 +5,18 @@ import { SKILLS, PASS_MARK } from "../data/catalog.js";
 import { supa } from "./supa.js";
 
 const KEY = "ata-progress-v1";
-const blank = () => ({ tasks: {}, cv: { levels: {} }, days: [], updated: 0 });
+const blank = () => ({ tasks: {}, cv: { levels: {} }, days: [], practice: { answers: {}, sessions: [], current: null }, updated: 0 });
 let state = load();
 const subs = new Set();
 let userId = null;
 let pushTimer = null;
 
 function load() {
-  try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return blank(); }
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || "{}");
+    const b = blank();
+    return { ...b, ...raw, practice: { ...b.practice, ...(raw.practice || {}) } };
+  } catch { return blank(); }
 }
 function emit() { subs.forEach((f) => f()); }
 function persist() {
@@ -44,6 +48,25 @@ export function updateCv(patch) {
 export function setLevel(skillId, level) {
   updateCv({ levels: { ...state.cv.levels, [skillId]: level } });
 }
+// ---- AI Training Practice ----
+export function practiceAnswer(taskId, ok) {
+  const p = state.practice;
+  const prev = p.answers[taskId];
+  const answers = { ...p.answers, [taskId]: { ok: ok || !!prev?.ok, last: ok, tries: (prev?.tries || 0) + 1, at: Date.now() } };
+  const days = state.days.includes(today()) ? state.days : [...state.days, today()].slice(-400);
+  state = { ...state, days, practice: { ...p, answers }, updated: Date.now() };
+  persist();
+}
+export function setPracticeSession(current) {
+  state = { ...state, practice: { ...state.practice, current }, updated: Date.now() };
+  persist();
+}
+export function finishPracticeSession(summary) {
+  const p = state.practice;
+  state = { ...state, practice: { ...p, current: null, sessions: [...p.sessions, { ...summary, at: Date.now() }].slice(-300) }, updated: Date.now() };
+  persist();
+}
+
 export function resetProgress() { state = blank(); persist(); }
 
 // ---- derived values ----
@@ -81,7 +104,13 @@ function merge(a, b) {
   const older = newer === a ? b : a;
   const cv = { ...(older.cv || {}), ...(newer.cv || {}), levels: { ...(older.cv?.levels || {}), ...(newer.cv?.levels || {}) } };
   const days = [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(-400);
-  return { tasks, cv, days, updated: Math.max(a.updated || 0, b.updated || 0) };
+  const pa = a.practice || { answers: {}, sessions: [] }, pb = b.practice || { answers: {}, sessions: [] };
+  const answers = { ...pa.answers };
+  for (const [k, v] of Object.entries(pb.answers || {})) if (!answers[k] || (v.ok && !answers[k].ok) || (v.tries || 0) > (answers[k].tries || 0)) answers[k] = v;
+  const seen = new Set();
+  const sessions = [...(pa.sessions || []), ...(pb.sessions || [])].filter((x) => !seen.has(x.at) && seen.add(x.at)).sort((x, y) => x.at - y.at).slice(-300);
+  const practice = { answers, sessions, current: (newer.practice || {}).current || null };
+  return { tasks, cv, days, practice, updated: Math.max(a.updated || 0, b.updated || 0) };
 }
 
 async function pushCloud() {

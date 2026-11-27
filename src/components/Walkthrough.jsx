@@ -8,7 +8,7 @@ import Rich from "./Rich.jsx";
 
 // ---- speaking (device voice, free and offline) ----
 const plain = (t) => t.replace(/`/g, "").replace(/\*\*/g, "").replace(/[“”]/g, "\"");
-function speak(text, onEnd) {
+export function speak(text, onEnd) {
   if (!("speechSynthesis" in window)) { onEnd?.(); return; }
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(plain(text));

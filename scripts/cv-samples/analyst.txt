@@ -1,0 +1,40 @@
+Halima Musa Bello
+AI Data Quality Analyst | Annotation QA | LLM Evaluation | Statistics
+halima.bello@example.com | +234 803 000 0000 | Kaduna, Nigeria
+
+Professional Summary
+AI Data Quality Analyst with three years of AI training-data work, covering annotation, LLM evaluation and quality assurance across text, image and audio.
+
+Key Achievements
+Raised inter-annotator agreement (Cohen's kappa) from 0.62 to 0.81 by running weekly calibration sessions for 35 raters.
+Increased team accuracy from 88% to 96% and reduced rework by 30%.
+
+Experience
+AI Data Quality Analyst, Northstar AI Evaluation | March 2025 – Present
+Audited more than 2,000 rated and labelled tasks monthly using random and risk-based sampling.
+Introduced a 12-category error taxonomy with severity levels and tracked accuracy on a weekly Looker Studio dashboard.
+Mentored eight new raters with weekly feedback.
+AI Training Expert (part-time), Focused Academy | January 2025 – Present
+Wrote gold-standard answer examples and evidence-based rationales for model preferences.
+Senior AI Response Evaluator, Clearpath AI Data | January 2024 – February 2025
+Evaluated more than 1,500 AI-generated responses and scored more than 6,000 chatbot responses against structured rubrics for accuracy, instruction following, tone and safety.
+Ranked more than 600 model-output pairs and recorded preference strength.
+Checked sources and recalculated figures; flagged fabricated citations and unsupported claims.
+Escalated ambiguous prompts with suggested rewrites.
+Data Annotator, Clearframe Data Labs | June 2023 – December 2023
+Labelled more than 20,000 text messages by intent and sentiment in Label Studio, including sarcasm and mixed sentiment.
+Drew more than 8,000 bounding boxes on street images in CVAT.
+Transcribed more than 60 hours of English and Hausa audio, marking inaudible segments rather than guessing.
+Data Quality Officer, Jos Statistics and Research Centre | February 2020 – August 2022
+Used SQL and Excel checks to find duplicates, missing values and impossible responses in household survey records.
+Trained 12 field officers on data-entry standards and confidentiality; prepared quarterly quality reports.
+
+Education
+MSc Data Science (Distinction), University of Jos, 2023. Dissertation on inter-annotator agreement.
+BSc Statistics (Second Class Upper), University of Jos, 2018.
+
+Skills
+Annotation QA, LLM evaluation, rubric scoring, SQL, Excel, Google Sheets, Looker Studio, Label Studio, CVAT, sampling, Cohen's kappa
+
+Languages
+English (fluent), Hausa (native)

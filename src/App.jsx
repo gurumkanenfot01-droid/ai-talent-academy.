@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { House, LayoutGrid, FileText, Award, Moon, Sun, Users, Terminal } from "lucide-react";
+import { House, LayoutGrid, Moon, Sun, Terminal, Target, FileSearch, Briefcase } from "lucide-react";
 import Home from "./screens/Home.jsx";
 import Modules from "./screens/Modules.jsx";
 import Skill from "./screens/Skill.jsx";
@@ -8,6 +8,9 @@ import Certificates from "./screens/Certificates.jsx";
 import Account from "./screens/Account.jsx";
 import Teacher from "./screens/Teacher.jsx";
 import Pictures from "./screens/Pictures.jsx";
+import Practice from "./screens/Practice.jsx";
+import Career from "./screens/Career.jsx";
+import CvLab from "./screens/CvLab.jsx";
 import LogoMark from "./components/Logo.jsx";
 import { useAuth } from "./lib/auth.js";
 import { cloudEnabled } from "./lib/supa.js";
@@ -34,15 +37,17 @@ function useTheme() {
   return [dark, () => setTheme(dark ? "light" : "dark")];
 }
 
+const CAREER = ["career", "cv", "certificates", "pictures", "account", "teacher"];
+
 export default function App() {
   const route = useRoute();
   const [dark, toggle] = useTheme();
   const auth = useAuth();
   const isTeacher = auth.profile?.role === "teacher";
-  const top = route[0] === "skill" ? (route[1]?.startsWith("py-") ? "python" : "modules") : route[0] || "";
+  const top = route[0] === "skill" ? (route[1]?.startsWith("py-") ? "python" : "modules") : CAREER.includes(route[0]) ? "career" : route[0] || "";
 
-  const nav = [["", "Home", House], ["modules", "AI Skills", LayoutGrid], ["python", "Python", Terminal], ["cv", "My CV", FileText], ["certificates", "Certificates", Award]];
-  if (isTeacher) nav.push(["teacher", "Teacher", Users]);
+  // [route, label, short label for the phone bar, icon]
+  const nav = [["", "Home", "Home", House], ["modules", "AI Skills", "Skills", LayoutGrid], ["python", "Python", "Python", Terminal], ["practice", "Practice", "Practice", Target], ["cvlab", "CV Lab", "CV Lab", FileSearch], ["career", "Career", "Career", Briefcase]];
 
   let page;
   switch (route[0]) {
@@ -54,6 +59,9 @@ export default function App() {
     case "account": page = <Account />; break;
     case "teacher": page = <Teacher />; break;
     case "pictures": page = <Pictures />; break;
+    case "practice": page = <Practice route={route} />; break;
+    case "career": page = <Career />; break;
+    case "cvlab": page = <CvLab />; break;
     default: page = <Home />;
   }
   const initial = (auth.profile?.full_name || auth.session?.user?.email || "?").trim()[0]?.toUpperCase();
@@ -64,7 +72,7 @@ export default function App() {
         <div className="topbar-in">
           <a href="#/" className="logo"><span className="logo-mark"><LogoMark /></span>AI Talent Academy</a>
           <nav className="nav">
-            {nav.map(([p, label, I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""}><I size={17} />{label}</a>)}
+            {nav.map(([p, label, , I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""}><I size={17} />{label}</a>)}
           </nav>
           <div className="top-actions">
             <button className="icon-btn" onClick={toggle} aria-label={dark ? "Light mode" : "Dark mode"}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
@@ -76,7 +84,7 @@ export default function App() {
       </header>
       <main className="shell">{page}</main>
       <nav className="bottom-nav">
-        {nav.map(([p, label, I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""}><I size={20} />{label}</a>)}
+        {nav.map(([p, , short, I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""}><I size={20} />{short}</a>)}
       </nav>
     </>
   );
