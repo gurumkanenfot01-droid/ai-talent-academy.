@@ -15,7 +15,7 @@ function Block({ b }) {
   if (b.t === "list") return <ul>{b.x.map((x, i) => <li key={i}><Rich text={x} /></li>)}</ul>;
   if (b.t === "tip") return <div className="callout tip"><Lightbulb size={18} /><div><Rich text={b.x} /></div></div>;
   if (b.t === "warn") return <div className="callout warn"><AlertTriangle size={18} /><div><Rich text={b.x} /></div></div>;
-  if (b.t === "code") return <CodeBlock code={b.x} run={b.run !== false} />;
+  if (b.t === "code") return <CodeBlock code={b.x} run={b.run !== false} stdin={b.stdin} />;
   if (b.t === "flow") return <Flowchart title={b.title} steps={b.steps} note={b.note} />;
   return null;
 }
@@ -50,7 +50,7 @@ export default function Skill({ id }) {
 
   return (
     <article className="page narrow">
-      <a href={`#/${course.route}#${skill.part.id}`} className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> Part {skill.part.number}: {skill.part.title}</a>
+      <a href={`#/${course.route}#${skill.part.id}`} className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> {skill.part.syllabus ? `Module ${skill.part.syllabus}` : `Part ${skill.part.number}`}: {skill.part.title}</a>
       <div className="row wrap" style={{ marginTop: 12 }}>
         <PartIcon part={skill.part} size={40} />
         <div className="faint small" style={{ fontWeight: 600 }}>{skill.course === "python" ? "Python · " : ""}Module {skill.number} of {list.length} · <Clock size={12} style={{ verticalAlign: -1 }} /> {skill.minutes} min</div>

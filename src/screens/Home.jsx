@@ -12,7 +12,7 @@ export function PartCard({ part, st }) {
       <div className="row">
         <PartIcon part={part} />
         <div className="grow">
-          <div className="faint small" style={{ fontWeight: 600 }}>Part {part.number} · {part.skills.length} modules</div>
+          <div className="faint small" style={{ fontWeight: 600 }}>{part.syllabus ? `Module ${part.syllabus}` : `Part ${part.number}`} · {part.skills.length} {part.course === "python" ? "lessons" : "modules"}</div>
           <h3>{part.title}</h3>
         </div>
       </div>

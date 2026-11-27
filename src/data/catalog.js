@@ -9,6 +9,11 @@ import p8 from "./parts/p8-professional.js";
 import py1 from "./python/p1-intro.js";
 import py2 from "./python/p2-setup.js";
 import py3 from "./python/p3-strings.js";
+import py4 from "./python/p4-input.js";
+import py5 from "./python/p5-conditionals.js";
+import py6 from "./python/p6-loops.js";
+import py7 from "./python/p7-collections.js";
+import py8 from "./python/p8-functions.js";
 
 // Two courses. Each has parts; each part has modules ("skills") with a lesson and practice tasks.
 function build(course, parts) {
@@ -33,7 +38,7 @@ export const SKILLS = build("skills", PARTS);
 export const skillById = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 
 // Course 2: Python Programming, Beginner to Advanced (grows as parts are added)
-export const PY_PARTS = [py1, py2, py3];
+export const PY_PARTS = [py1, py2, py3, py4, py5, py6, py7, py8];
 export const PY_MODULES = build("python", PY_PARTS);
 
 export const COURSES = {

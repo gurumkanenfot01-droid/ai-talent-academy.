@@ -33,7 +33,13 @@ Its own tab (**Python**), following the course syllabus. No coding experience ne
 | 1. Introduction to Programming | How Programming and Computers Work · Programming Logic, Flowcharts and Pseudocode (with the tea algorithm + flowchart exercise) |
 | 2. Setting Up Python and Your First Program | Installing Python and VS Code · Terminal, IDLE, Jupyter and Running Scripts · Your First Python Program |
 | 3. Strings: Working with Text | Creating and Combining Strings · String Formatting, F-strings, Escapes and Unicode · String Methods |
+| 4. User Input and Interactive Programs | Getting Input, Handling Invalid Inputs and Interactive Programs |
+| Module 9: Conditional Statements | Conditions, Booleans and if/else/elif · Multiple Conditions, Logical Operators, Ternary and match-case |
+| Module 10: Loops and Repetition | for, while and range() · break, continue, pass and Nested Loops · Looping Through Collections and Comprehensions · Practice Projects (times table, guessing game, grade checker, ATM, login counter) |
+| Module 11: Data Structures | Lists and Tuples · Dictionaries · Sets |
+| Module 12: Functions | Creating and Calling Functions · Scope, Lambda, Recursion and Higher-Order Functions · *args, **kwargs, Docs, Type Hints and Built-ins |
 
+Parts with a `syllabus` number show as "Module N". Code tasks and examples can set `stdin` to feed typed answers to `input()`.
 More parts are added in `src/data/python/` and listed in `PY_PARTS` in `src/data/catalog.js`. Each part earns a certificate.
 
 ## Run locally

@@ -8,8 +8,10 @@ const py = await loadPyodide();
 let out = [];
 py.setStdout({ batched: (s) => out.push(s) });
 py.setStderr({ batched: (s) => out.push(s) });
-async function run(src, tests = []) {
+async function run(src, tests = [], stdin = "") {
   out = [];
+  const lines = stdin.split("\n"); let li = 0;
+  py.setStdin({ stdin: () => (li < lines.length ? lines[li++] : "") });
   const ns = py.globals.get("dict")();
   let error = null;
   try { await py.runPythonAsync(src, { globals: ns }); } catch (e) { error = String(e.message).trim().split("\n").pop(); }
@@ -30,7 +32,7 @@ for (const s of SKILLS) {
   ids.add(s.id);
   if (!s.tasks.length) bad.push(`${s.id}: no tasks`);
   for (const b of s.blocks) if (b.t === "code" && b.run !== false && !b.expectError) {
-    const r = await run(b.x); if (r.error) bad.push(`${s.id} example: ${r.error}`);
+    const r = await run(b.x, [], b.stdin || ""); if (r.error) bad.push(`${s.id} example: ${r.error}`);
   }
   for (const t of s.tasks) {
     const where = `${s.id} task ${t.id}`;
@@ -40,9 +42,9 @@ for (const s of SKILLS) {
     if (t.type === "rate" && !(t.ok[0] >= 1 && t.ok[1] <= 5 && t.ok[0] <= t.ok[1])) bad.push(`${where}: bad range`);
     if (t.type === "written" && !(t.model && t.points?.length)) bad.push(`${where}: needs model + points`);
     if (t.type === "code") {
-      const sol = await run(t.solution, t.tests);
+      const sol = await run(t.solution, t.tests, t.stdin || "");
       if (sol.error || sol.res.includes(false)) bad.push(`${where}: solution fails ${sol.error || sol.res}`);
-      const st = await run(t.starter, t.tests);
+      const st = await run(t.starter, t.tests, t.stdin || "");
       if (!st.res.includes(false)) bad.push(`${where}: starter already passes`);
     }
   }

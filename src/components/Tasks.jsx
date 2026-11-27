@@ -200,16 +200,17 @@ export function CodeTask({ task, onResult }) {
   const [sol, setSol] = useState(false);
   const check = async () => {
     setBusy(true);
-    const r = await runPython(src, { tests: task.tests });
+    const r = await runPython(src, { tests: task.tests, stdin: task.stdin });
     setRes(r);
     setBusy(false);
     const passed = (r.results || []).filter((x) => x.pass).length;
     onResult(passed / task.tests.length);
   };
-  const run = async () => { setBusy(true); setRes(await runPython(src)); setBusy(false); };
+  const run = async () => { setBusy(true); setRes(await runPython(src, { stdin: task.stdin })); setBusy(false); };
   const allPass = res?.results?.every((x) => x.pass);
   return (
     <>
+      {task.stdin && <div className="faint small">When checked, your program will receive this typed input, one line per <code>input()</code>: <strong>{task.stdin.split("\n").join(" → ")}</strong></div>}
       <Editor value={src} onChange={setSrc} onRun={check} minLines={6} label="Your code" />
       <div className="runner-bar">
         <button className="btn primary" onClick={check} disabled={busy}><CheckCircle2 size={16} /> Check my code</button>

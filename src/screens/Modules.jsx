@@ -29,7 +29,7 @@ export default function Modules({ course = "skills" }) {
             <div className="part-head">
               <PartIcon part={part} size={48} />
               <div className="grow">
-                <div className="faint small" style={{ fontWeight: 600 }}>PART {part.number} · {r.passed}/{r.total} passed</div>
+                <div className="faint small" style={{ fontWeight: 600 }}>{part.syllabus ? `MODULE ${part.syllabus}` : `PART ${part.number}`} · {r.passed}/{r.total} passed</div>
                 <h2>{part.title}</h2>
               </div>
             </div>
