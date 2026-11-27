@@ -1,0 +1,130 @@
+import { useEffect, useState } from "react";
+import { Download, Loader2, ArrowLeft, Search } from "lucide-react";
+import { supa } from "../lib/supa.js";
+import { useAuth } from "../lib/auth.js";
+import { PARTS, SKILLS } from "../data/catalog.js";
+import { skillResult, overall, partResult } from "../lib/store.js";
+
+const pct = (x) => `${Math.round(x * 100)}%`;
+const blank = { tasks: {}, cv: {}, days: [] };
+
+export default function Teacher() {
+  const auth = useAuth();
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState(null);
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(null);
+
+  useEffect(() => {
+    if (auth.profile?.role !== "teacher") return;
+    (async () => {
+      const [{ data: profiles, error: e1 }, { data: progress, error: e2 }] = await Promise.all([
+        supa.from("profiles").select("*").order("created_at", { ascending: false }),
+        supa.from("progress").select("*"),
+      ]);
+      if (e1 || e2) return setErr((e1 || e2).message);
+      const byUser = Object.fromEntries(progress.map((p) => [p.user_id, p]));
+      setRows(profiles.filter((p) => p.role !== "teacher").map((p) => {
+        const st = { ...blank, ...(byUser[p.id]?.data || {}) };
+        return { ...p, st, o: overall(st), last: byUser[p.id]?.updated_at };
+      }));
+    })();
+  }, [auth.profile]);
+
+  if (auth.loading) return <div className="page muted"><Loader2 size={18} className="spin" /> Loading…</div>;
+  if (auth.profile?.role !== "teacher") return <div className="page card">This page is for teachers. <a href="#/account" style={{ color: "var(--brand)" }}>Sign in</a> with a teacher account.</div>;
+  if (err) return <div className="page notice bad">Could not load the class: {err}</div>;
+  if (!rows) return <div className="page muted"><Loader2 size={18} className="spin" /> Loading class…</div>;
+
+  const shown = rows.filter((r) => `${r.full_name} ${r.email}`.toLowerCase().includes(q.toLowerCase()));
+  const active7 = rows.filter((r) => r.last && Date.now() - new Date(r.last) < 7 * 864e5).length;
+  // Hardest modules: lowest average score among learners who attempted them
+  const hardest = SKILLS.map((s) => {
+    const tried = rows.map((r) => skillResult(s, r.st)).filter((x) => x.attempted > 0);
+    return { s, n: tried.length, avg: tried.length ? tried.reduce((a, x) => a + x.score, 0) / tried.length : null };
+  }).filter((x) => x.n > 0).sort((a, b) => a.avg - b.avg).slice(0, 5);
+
+  const exportCsv = () => {
+    const head = ["Name", "Email", "Modules passed", "Average score", "Last active", ...PARTS.map((p) => `Part ${p.number} passed`), ...SKILLS.map((s) => `M${s.number} ${s.title}`)];
+    const lines = rows.map((r) => [r.full_name, r.email, r.o.passed, pct(r.o.score), r.last ? new Date(r.last).toLocaleString() : "", ...PARTS.map((p) => partResult(p, r.st).passed), ...SKILLS.map((s) => { const x = skillResult(s, r.st); return x.attempted ? pct(x.score) : ""; })]);
+    const csv = [head, ...lines].map((l) => l.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `class-progress-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  };
+
+  if (open) {
+    const r = rows.find((x) => x.id === open);
+    return (
+      <div className="page narrow">
+        <button className="btn sm ghost" style={{ paddingLeft: 0 }} onClick={() => setOpen(null)}><ArrowLeft size={16} /> Class</button>
+        <h1 style={{ fontSize: "2rem", marginTop: 8 }}>{r.full_name || r.email}</h1>
+        <p className="muted">{r.email} · {r.o.passed}/{r.o.total} passed · average {pct(r.o.score)}</p>
+        {PARTS.map((p) => (
+          <div key={p.id} className="card" style={{ marginTop: 14 }}>
+            <strong>Part {p.number}: {p.title}</strong>
+            {p.skills.map((s) => {
+              const x = skillResult(s, r.st);
+              return (
+                <div key={s.id} className="row" style={{ padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
+                  <span className="grow">{s.number}. {s.title}</span>
+                  {r.st.cv?.levels?.[s.id] && <span className="chip">{r.st.cv.levels[s.id]}</span>}
+                  <span className={`chip ${x.passed ? "ok" : ""}`}>{x.attempted ? `${pct(x.score)} (${x.attempted}/${x.total})` : "not started"}</span>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="page">
+      <div className="eyebrow">Teacher dashboard</div>
+      <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>Your class</h1>
+      <div className="grid g4" style={{ marginTop: 20 }}>
+        <div className="card stat"><div className="num">{rows.length}</div><div className="lbl">Learners</div></div>
+        <div className="card stat"><div className="num">{active7}</div><div className="lbl">Active this week</div></div>
+        <div className="card stat"><div className="num">{rows.length ? pct(rows.reduce((a, r) => a + r.o.score, 0) / rows.length) : "–"}</div><div className="lbl">Class average</div></div>
+        <div className="card stat"><div className="num">{rows.filter((r) => r.o.passed === r.o.total).length}</div><div className="lbl">Finished all 40</div></div>
+      </div>
+
+      {hardest.length > 0 && (
+        <div className="card" style={{ marginTop: 20 }}>
+          <h3>Hardest modules</h3>
+          {hardest.map(({ s, n, avg }) => (
+            <div key={s.id} className="row" style={{ padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
+              <span className="grow">{s.number}. {s.title}</span><span className="faint small">{n} tried</span><span className="chip coral">{pct(avg)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="card" style={{ marginTop: 20 }}>
+        <div className="row wrap" style={{ marginBottom: 12 }}>
+          <div className="row grow" style={{ gap: 8, minWidth: 200 }}><Search size={16} className="faint" /><input className="input" placeholder="Search learners" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+          <button className="btn sm" onClick={exportCsv}><Download size={15} /> Export CSV</button>
+        </div>
+        <div className="table-wrap">
+          <table className="data">
+            <thead><tr><th>Learner</th><th>Passed</th><th>Average</th><th>Progress</th><th>Last active</th></tr></thead>
+            <tbody>
+              {shown.map((r) => (
+                <tr key={r.id} onClick={() => setOpen(r.id)} style={{ cursor: "pointer" }}>
+                  <td><strong>{r.full_name || "(no name)"}</strong><div className="faint small">{r.email}</div></td>
+                  <td>{r.o.passed}/{r.o.total}</td>
+                  <td>{pct(r.o.score)}</td>
+                  <td style={{ minWidth: 120 }}><div className="bar"><i style={{ width: `${(r.o.passed / r.o.total) * 100}%` }} /></div></td>
+                  <td className="faint">{r.last ? new Date(r.last).toLocaleDateString() : "never"}</td>
+                </tr>
+              ))}
+              {!shown.length && <tr><td colSpan={5} className="faint">No learners yet. Share the site link and ask them to create an account.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

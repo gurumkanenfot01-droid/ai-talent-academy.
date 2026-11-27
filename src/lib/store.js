@@ -1,0 +1,105 @@
+// Learner progress + CV details. Saved in localStorage; when signed in it is
+// merged with and synced to Supabase (table "progress").
+import { useSyncExternalStore } from "react";
+import { SKILLS, PASS_MARK } from "../data/catalog.js";
+import { supa } from "./supa.js";
+
+const KEY = "ata-progress-v1";
+const blank = () => ({ tasks: {}, cv: { levels: {} }, days: [], updated: 0 });
+let state = load();
+const subs = new Set();
+let userId = null;
+let pushTimer = null;
+
+function load() {
+  try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return blank(); }
+}
+function emit() { subs.forEach((f) => f()); }
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode */ }
+  emit();
+  if (userId && supa) {
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushCloud, 1200);
+  }
+}
+const today = () => new Date().toISOString().slice(0, 10);
+
+export function useStore() {
+  return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => state);
+}
+export const getState = () => state;
+
+export function saveTask(taskId, score, detail) {
+  const prev = state.tasks[taskId];
+  const best = Math.max(score, prev?.score ?? 0);
+  const days = state.days.includes(today()) ? state.days : [...state.days, today()].slice(-400);
+  state = { ...state, tasks: { ...state.tasks, [taskId]: { score: best, last: score, detail, at: Date.now() } }, days, updated: Date.now() };
+  persist();
+}
+export function updateCv(patch) {
+  state = { ...state, cv: { ...state.cv, ...patch }, updated: Date.now() };
+  persist();
+}
+export function setLevel(skillId, level) {
+  updateCv({ levels: { ...state.cv.levels, [skillId]: level } });
+}
+export function resetProgress() { state = blank(); persist(); }
+
+// ---- derived values ----
+export function skillResult(skill, st = state) {
+  const scores = skill.tasks.map((t) => st.tasks[t.id]?.score);
+  const attempted = scores.filter((s) => s !== undefined).length;
+  const score = scores.reduce((a, s) => a + (s || 0), 0) / skill.tasks.length;
+  const done = attempted === skill.tasks.length;
+  return { attempted, total: skill.tasks.length, score, done, passed: done && score >= PASS_MARK };
+}
+export function partResult(part, st = state) {
+  const rs = part.skills.map((s) => skillResult(s, st));
+  return { passed: rs.filter((r) => r.passed).length, total: rs.length, complete: rs.every((r) => r.passed), score: rs.reduce((a, r) => a + r.score, 0) / rs.length };
+}
+export function overall(st = state) {
+  const rs = SKILLS.map((s) => skillResult(s, st));
+  return { passed: rs.filter((r) => r.passed).length, total: SKILLS.length, score: rs.reduce((a, r) => a + r.score, 0) / rs.length };
+}
+export function streak(days = state.days) {
+  const set = new Set(days);
+  const d = new Date();
+  if (!set.has(today())) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (set.has(d.toISOString().slice(0, 10))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+// ---- cloud sync ----
+function merge(a, b) {
+  const tasks = { ...a.tasks };
+  for (const [k, v] of Object.entries(b.tasks || {})) {
+    if (!tasks[k] || (v.score ?? 0) > (tasks[k].score ?? 0)) tasks[k] = v;
+  }
+  const newer = (b.updated || 0) > (a.updated || 0) ? b : a;
+  const older = newer === a ? b : a;
+  const cv = { ...(older.cv || {}), ...(newer.cv || {}), levels: { ...(older.cv?.levels || {}), ...(newer.cv?.levels || {}) } };
+  const days = [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(-400);
+  return { tasks, cv, days, updated: Math.max(a.updated || 0, b.updated || 0) };
+}
+
+async function pushCloud() {
+  if (!userId || !supa) return;
+  await supa.from("progress").upsert({ user_id: userId, data: state, updated_at: new Date().toISOString() });
+}
+
+export async function connectUser(id) {
+  userId = id;
+  if (!id || !supa) return;
+  const { data } = await supa.from("progress").select("data").eq("user_id", id).maybeSingle();
+  if (data?.data) state = merge(state, data.data);
+  persist();
+  await pushCloud();
+}
+export function disconnectUser() {
+  userId = null;
+  state = blank();
+  try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+  emit();
+}

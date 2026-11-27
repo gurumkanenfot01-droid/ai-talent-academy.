@@ -1,0 +1,56 @@
+// Certificate data + drawing on a canvas (downloadable as PNG).
+import { PARTS, SKILLS } from "../data/catalog.js";
+import { partResult, overall } from "./store.js";
+
+function certId(name, key) {
+  let h = 2166136261;
+  for (const ch of `${name}|${key}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return "ATA-" + (h >>> 0).toString(36).toUpperCase().padStart(7, "0");
+}
+
+// Date a part was completed = latest task time in it.
+function completedAt(skills, st) {
+  let t = 0;
+  for (const s of skills) for (const task of s.tasks) t = Math.max(t, st.tasks[task.id]?.at || 0);
+  return t ? new Date(t) : new Date();
+}
+
+export function certificateList(st, name) {
+  const list = PARTS.map((p) => {
+    const r = partResult(p, st);
+    return { key: p.id, title: p.title, subtitle: `Part ${p.number} · ${p.skills.length} modules`, unlocked: r.complete, progress: r.passed / r.total, score: r.score, date: completedAt(p.skills, st), color: getComputedStyle(document.documentElement).getPropertyValue(`--c-${p.color}`).trim() || "#0E8C83" };
+  });
+  const o = overall(st);
+  list.push({ key: "all", title: "AI Talent Professional", subtitle: `All ${SKILLS.length} modules`, unlocked: o.passed === o.total, progress: o.passed / o.total, score: o.score, date: completedAt(SKILLS, st), color: "#F2603F", major: true });
+  return list.map((c) => ({ ...c, id: certId(name || "", c.key) }));
+}
+
+export function drawCertificate(canvas, cert, name) {
+  const W = 1600, H = 1130;
+  canvas.width = W; canvas.height = H;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#FFFDF8"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "#0B2545"; g.lineWidth = 18; g.strokeRect(30, 30, W - 60, H - 60);
+  g.strokeStyle = cert.color; g.lineWidth = 4; g.strokeRect(62, 62, W - 124, H - 124);
+  // logo
+  g.save(); g.translate(W / 2, 175);
+  g.beginPath();
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i - Math.PI / 2; g.lineTo(Math.cos(a) * 46, Math.sin(a) * 46); }
+  g.closePath(); g.lineWidth = 9; g.strokeStyle = "#0E8C83"; g.stroke();
+  g.beginPath(); g.arc(0, 0, 14, 0, Math.PI * 2); g.fillStyle = "#F2603F"; g.fill();
+  g.restore();
+  g.textAlign = "center";
+  g.fillStyle = "#0B2545";
+  g.font = "700 30px Sora, sans-serif"; g.fillText("AI TALENT ACADEMY", W / 2, 270);
+  g.font = "700 64px Sora, sans-serif"; g.fillText("Certificate of Completion", W / 2, 370);
+  g.fillStyle = "#56657A"; g.font = "28px Inter, sans-serif"; g.fillText("This certifies that", W / 2, 450);
+  g.fillStyle = "#0B2545"; g.font = "700 76px Sora, sans-serif"; g.fillText(name || "Your Name", W / 2, 555);
+  g.fillStyle = cert.color; g.fillRect(W / 2 - 220, 585, 440, 5);
+  g.fillStyle = "#56657A"; g.font = "28px Inter, sans-serif"; g.fillText("has successfully completed", W / 2, 655);
+  g.fillStyle = "#0B2545"; g.font = "700 48px Sora, sans-serif"; g.fillText(cert.title, W / 2, 730);
+  g.fillStyle = "#56657A"; g.font = "26px Inter, sans-serif";
+  g.fillText(`${cert.subtitle} · average score ${Math.round(cert.score * 100)}%`, W / 2, 785);
+  g.font = "24px Inter, sans-serif"; g.textAlign = "left";
+  g.fillText(`Date: ${cert.date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`, 140, 990);
+  g.textAlign = "right"; g.fillText(`Certificate ID: ${cert.id}`, W - 140, 990);
+}

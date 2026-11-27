@@ -1,0 +1,88 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Lightbulb, AlertTriangle, Clock, Briefcase, PartyPopper, CheckCircle2 } from "lucide-react";
+import { skillById, SKILLS, PASS_MARK } from "../data/catalog.js";
+import { useStore, saveTask, skillResult } from "../lib/store.js";
+import { warmUp } from "../lib/python.js";
+import Rich from "../components/Rich.jsx";
+import CodeBlock from "../components/CodeBlock.jsx";
+import Task from "../components/Tasks.jsx";
+import PartIcon from "../components/PartIcon.jsx";
+
+function Block({ b }) {
+  if (b.t === "p") return <p><Rich text={b.x} /></p>;
+  if (b.t === "h") return <h3>{b.x}</h3>;
+  if (b.t === "list") return <ul>{b.x.map((x, i) => <li key={i}><Rich text={x} /></li>)}</ul>;
+  if (b.t === "tip") return <div className="callout tip"><Lightbulb size={18} /><div><Rich text={b.x} /></div></div>;
+  if (b.t === "warn") return <div className="callout warn"><AlertTriangle size={18} /><div><Rich text={b.x} /></div></div>;
+  if (b.t === "code") return <CodeBlock code={b.x} run={b.run !== false} />;
+  return null;
+}
+
+export default function Skill({ id }) {
+  const skill = skillById[id];
+  const st = useStore();
+  const [toast, setToast] = useState(null);
+  const wasPassed = useRef(skill ? skillResult(skill, st).passed : false);
+
+  useEffect(() => {
+    if (skill && (skill.tasks.some((t) => t.type === "code") || skill.blocks.some((b) => b.t === "code" && b.run !== false))) warmUp();
+  }, [skill]);
+
+  if (!skill) return <div className="card page">Module not found. <a href="#/modules" style={{ color: "var(--brand)" }}>See all modules</a></div>;
+
+  const r = skillResult(skill, st);
+  const i = SKILLS.indexOf(skill);
+  const prev = SKILLS[i - 1], next = SKILLS[i + 1];
+
+  const onResult = (taskId, score) => {
+    saveTask(taskId, score);
+    const after = skillResult(skill);
+    if (after.passed && !wasPassed.current) {
+      wasPassed.current = true;
+      setToast(`Module passed with ${Math.round(after.score * 100)}%!`);
+      setTimeout(() => setToast(null), 4000);
+    }
+  };
+
+  return (
+    <article className="page narrow">
+      <a href={`#/modules#${skill.part.id}`} className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> Part {skill.part.number}: {skill.part.title}</a>
+      <div className="row wrap" style={{ marginTop: 12 }}>
+        <PartIcon part={skill.part} size={40} />
+        <div className="faint small" style={{ fontWeight: 600 }}>Module {skill.number} of {SKILLS.length} · <Clock size={12} style={{ verticalAlign: -1 }} /> {skill.minutes} min</div>
+        <span className="grow" />
+        {r.passed && <span className="chip ok"><CheckCircle2 size={13} /> Passed</span>}
+      </div>
+      <h1 style={{ fontSize: "clamp(1.7rem, 4vw, 2.3rem)", marginTop: 14 }}>{skill.title}</h1>
+      <p className="muted" style={{ fontSize: "1.08rem", margin: "8px 0 0" }}>{skill.summary}</p>
+      <div className="row wrap small faint" style={{ marginTop: 10, gap: 8 }}>
+        <Briefcase size={15} /> Used by: {skill.roles.map((role) => <span key={role} className="chip">{role}</span>)}
+      </div>
+
+      <div className="lesson-body" style={{ marginTop: 24 }}>
+        {skill.blocks.map((b, k) => <Block key={k} b={b} />)}
+      </div>
+
+      <div className="section">
+        <div className="eyebrow">Practice</div>
+        <h2>{skill.tasks.length} tasks · pass mark {Math.round(PASS_MARK * 100)}%</h2>
+        {skill.tasks.map((t, k) => <Task key={t.id} task={t} index={k} saved={st.tasks[t.id]} onResult={(score) => onResult(t.id, score)} />)}
+      </div>
+
+      <div className="card result-card row wrap" style={{ marginTop: 24 }}>
+        <div className="grow">
+          <strong>{r.passed ? "Module passed" : `${r.attempted} of ${r.total} tasks done`}</strong>
+          <div className="bar" style={{ marginTop: 8 }}><i style={{ width: `${r.score * 100}%`, background: r.passed ? "var(--ok)" : "var(--brand)" }} /></div>
+        </div>
+        <span className="display" style={{ fontSize: "1.4rem", fontWeight: 700 }}>{Math.round(r.score * 100)}%</span>
+        {r.done && !r.passed && <span className="muted small">Retry tasks to reach 70%</span>}
+      </div>
+
+      <nav className="row" style={{ marginTop: 24, justifyContent: "space-between", gap: 12 }}>
+        {prev ? <a className="btn" href={`#/skill/${prev.id}`}><ArrowLeft size={16} /> Previous</a> : <span />}
+        {next && <a className={`btn ${r.passed ? "primary" : ""}`} style={{ textAlign: "left" }} href={`#/skill/${next.id}`}>Next: {next.title} <ArrowRight size={16} /></a>}
+      </nav>
+      {toast && <div className="toast"><PartyPopper size={18} />{toast}</div>}
+    </article>
+  );
+}

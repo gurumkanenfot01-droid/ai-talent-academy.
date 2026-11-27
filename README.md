@@ -1,0 +1,39 @@
+# AI Talent Academy
+
+Training for AI platform jobs: **AI trainers, AI evaluators, subject-matter experts, data annotators, software developers, researchers and writers.**
+
+**To put the site online, follow [HOW_TO_GO_LIVE.md](HOW_TO_GO_LIVE.md).**
+
+## What's inside
+- **8 parts, 40 modules (skills), 89 practice tasks.** Each module has a short lesson and realistic practice:
+  - labelling, multiple choice, **ranking (RLHF)**, **rubric rating (1–5)**, **written answers** self-checked against a model answer, and **Python coding tasks** that run in the browser and are checked by tests.
+  - Score 70%+ on a module to pass it.
+- **My CV**: learners choose an honest level for each skill; passed modules are marked as verified. It writes profile and CV text to copy, download or print as PDF, and suggests matching roles.
+- **Certificates**: one per part plus "AI Talent Professional" for all 40, downloadable as PNG with a certificate ID.
+- **Accounts (Supabase)**: sign up / sign in / reset password; progress syncs across devices.
+- **Teacher dashboard**: every learner's progress and scores, hardest modules, learner detail and CSV export.
+- Works without accounts too (progress saved on the device). Light/dark mode, phone-friendly.
+
+| Part | Modules |
+|---|---|
+| 1. AI Training & Data Annotation | Data Annotation, Data Labelling, AI Model Training, AI Response Evaluation, RLHF, Prompt Engineering, Prompt Evaluation |
+| 2. AI Evaluation & Quality | Fact-Checking, Hallucination Detection, Rubric-Based Grading, Side-by-Side Comparison, Bias & Fairness |
+| 3. Writing & Language | Clear & Technical Writing, Editing & Proofreading, Creative Writing, Translation & Localisation, Summarisation |
+| 4. Subject-Matter Expertise | Evaluating AI Medical Information, Legal, Finance & Accounting, STEM Reasoning, Teaching & Tutoring |
+| 5. Coding & Software Development | Python, SQL, Evaluating AI-Generated Code, Debugging, Git and GitHub |
+| 6. Data & Research | Online Research, Data Analysis with Python, Spreadsheets, Data Quality Assurance, Statistics Basics |
+| 7. AI Development | RAG, Vector Databases & Embeddings, AI APIs, Building AI Apps in Python, AI Safety & Quality Assessment |
+| 8. Professional & Remote Work | Following Guidelines, Remote Work & Productivity, Building Your AI Platform Profile |
+
+## Run locally
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # output in dist/
+npm run check    # checks every task: answers valid, code solutions pass, starters fail
+```
+
+## Editing content
+Each part is one file in `src/data/parts/`. A module is `{ id, title, summary, roles, minutes, blocks, tasks }`.
+Task builders are in `src/data/helpers.js`: `choice`, `label`, `rank`, `rate`, `written`, `codeTask`.
+Run `npm run check` after editing.
