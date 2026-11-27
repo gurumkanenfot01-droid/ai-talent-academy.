@@ -23,3 +23,5 @@ export const label = (q, labels, items, why) => ({ type: "label", q, labels, ite
 // free writing, self-checked against a model answer and key points
 export const written = (q, model, points, context) => ({ type: "written", q, model, points, context });
 export const codeTask = (o) => ({ type: "code", ...o });
+// flowchart: steps = [[shape, text], ...]; shape: start | end | process | io | decision
+export const flow = (title, steps, note) => ({ t: "flow", title, steps, note });

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Copy, Download, Printer, ShieldCheck, Check } from "lucide-react";
-import { PARTS, SKILLS } from "../data/catalog.js";
-import { useStore, updateCv, setLevel, skillResult } from "../lib/store.js";
+import { PARTS, SKILLS, PY_MODULES } from "../data/catalog.js";
+import { useStore, updateCv, setLevel, skillResult, overall } from "../lib/store.js";
 import { useAuth } from "../lib/auth.js";
 import { certificateList } from "../lib/certs.js";
 import PartIcon from "../components/PartIcon.jsx";
@@ -21,6 +21,7 @@ function buildCv(st, name) {
   const roles = Object.entries(roleCount).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([role]) => role);
 
   const certs = certificateList(st, name).filter((c) => c.unlocked);
+  const pyDone = overall(st, PY_MODULES);
   const lines = [];
   lines.push((name || "YOUR NAME").toUpperCase());
   if (cv.headline) lines.push(cv.headline);
@@ -47,6 +48,7 @@ function buildCv(st, name) {
     }
     lines.push("");
   }
+  if (pyDone.passed) { lines.push("TRAINING"); lines.push(`  • Python Programming course: ${pyDone.passed} of ${pyDone.total} modules passed (average ${Math.round(pyDone.score * 100)}%)`); lines.push(""); }
   if (cv.experience?.trim()) { lines.push("EXPERIENCE"); lines.push(cv.experience.trim()); lines.push(""); }
   if (cv.education?.trim()) { lines.push("EDUCATION & QUALIFICATIONS"); lines.push(cv.education.trim()); lines.push(""); }
   if (cv.languages?.trim()) { lines.push("LANGUAGES"); lines.push(cv.languages.trim()); lines.push(""); }

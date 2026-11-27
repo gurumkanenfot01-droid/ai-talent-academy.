@@ -1,7 +1,8 @@
 // Checks all content: unique ids, valid answers, runnable examples, and
 // code tasks whose solutions pass and starters fail.
 import { loadPyodide } from "pyodide";
-import { PARTS, SKILLS } from "../src/data/catalog.js";
+import { PARTS, SKILLS as AI, PY_PARTS, PY_MODULES } from "../src/data/catalog.js";
+const SKILLS = [...AI, ...PY_MODULES];
 
 const py = await loadPyodide();
 let out = [];
@@ -46,7 +47,7 @@ for (const s of SKILLS) {
     }
   }
 }
-console.log(`${PARTS.length} parts, ${SKILLS.length} skills, ${SKILLS.reduce((a, s) => a + s.tasks.length, 0)} tasks`);
+console.log(`${PARTS.length + PY_PARTS.length} parts, ${SKILLS.length} skills, ${SKILLS.reduce((a, s) => a + s.tasks.length, 0)} tasks`);
 bad.forEach((b) => console.log("✗", b));
 console.log(bad.length ? `${bad.length} problem(s)` : "all good");
 process.exit(bad.length ? 1 : 0);

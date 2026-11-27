@@ -60,8 +60,13 @@ export default function Certificates() {
         <label htmlFor="cert-name">Name on certificates</label>
         <input id="cert-name" className="input" value={st.cv.name || ""} placeholder={auth.profile?.full_name || "Your full name"} onChange={(e) => updateCv({ name: e.target.value })} />
       </div>
-      <div className="grid g2" style={{ marginTop: 24 }}>
-        {certs.slice().reverse().map((c) => <Cert key={c.key} cert={c} name={name} />)}
+      <h2 style={{ marginTop: 32 }}>AI Platform Skills</h2>
+      <div className="grid g2" style={{ marginTop: 16 }}>
+        {certs.filter((c) => c.course !== "python").reverse().map((c) => <Cert key={c.key} cert={c} name={name} />)}
+      </div>
+      <h2 style={{ marginTop: 40 }}>Python Programming</h2>
+      <div className="grid g2" style={{ marginTop: 16 }}>
+        {certs.filter((c) => c.course === "python").reverse().map((c) => <Cert key={c.key} cert={c} name={name} />)}
       </div>
     </div>
   );

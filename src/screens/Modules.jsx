@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 import { Check, Clock } from "lucide-react";
-import { PARTS } from "../data/catalog.js";
+import { COURSES } from "../data/catalog.js";
 import { useStore, skillResult, partResult } from "../lib/store.js";
 import PartIcon from "../components/PartIcon.jsx";
 
-export default function Modules() {
+export default function Modules({ course = "skills" }) {
   const st = useStore();
+  const c = COURSES[course];
   // #/modules#<part> scrolls to that part
   useEffect(() => {
     const id = location.hash.split("#")[2];
@@ -14,10 +15,14 @@ export default function Modules() {
 
   return (
     <div className="page narrow">
-      <div className="eyebrow">Curriculum</div>
-      <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>All 40 modules</h1>
-      <p className="muted">Each module has a short lesson and practice tasks. Score 70% or more on a module to pass it and mark the skill as verified on your CV.</p>
-      {PARTS.map((part) => {
+      <div className="eyebrow">{course === "python" ? "Course" : "Curriculum"}</div>
+      <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>{course === "python" ? c.title : `All ${c.modules.length} modules`}</h1>
+      <p className="muted">
+        {course === "python"
+          ? "From zero coding experience to writing Python programs on your own. Every lesson has examples you can run in the browser and exercises that check your code. New parts are added as the course grows."
+          : "Each module has a short lesson and practice tasks. Score 70% or more on a module to pass it and mark the skill as verified on your CV."}
+      </p>
+      {c.parts.map((part) => {
         const r = partResult(part, st);
         return (
           <section key={part.id} id={part.id} className="section" style={{ scrollMarginTop: 80 }}>

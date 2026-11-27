@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Lightbulb, AlertTriangle, Clock, Briefcase, PartyPopper, CheckCircle2 } from "lucide-react";
-import { skillById, SKILLS, PASS_MARK } from "../data/catalog.js";
+import { moduleById, COURSES, PASS_MARK } from "../data/catalog.js";
 import { useStore, saveTask, skillResult } from "../lib/store.js";
 import { warmUp } from "../lib/python.js";
 import Rich from "../components/Rich.jsx";
 import CodeBlock from "../components/CodeBlock.jsx";
 import Task from "../components/Tasks.jsx";
 import PartIcon from "../components/PartIcon.jsx";
+import Flowchart from "../components/Flowchart.jsx";
 
 function Block({ b }) {
   if (b.t === "p") return <p><Rich text={b.x} /></p>;
@@ -15,11 +16,12 @@ function Block({ b }) {
   if (b.t === "tip") return <div className="callout tip"><Lightbulb size={18} /><div><Rich text={b.x} /></div></div>;
   if (b.t === "warn") return <div className="callout warn"><AlertTriangle size={18} /><div><Rich text={b.x} /></div></div>;
   if (b.t === "code") return <CodeBlock code={b.x} run={b.run !== false} />;
+  if (b.t === "flow") return <Flowchart title={b.title} steps={b.steps} note={b.note} />;
   return null;
 }
 
 export default function Skill({ id }) {
-  const skill = skillById[id];
+  const skill = moduleById[id];
   const st = useStore();
   const [toast, setToast] = useState(null);
   const wasPassed = useRef(skill ? skillResult(skill, st).passed : false);
@@ -31,8 +33,10 @@ export default function Skill({ id }) {
   if (!skill) return <div className="card page">Module not found. <a href="#/modules" style={{ color: "var(--brand)" }}>See all modules</a></div>;
 
   const r = skillResult(skill, st);
-  const i = SKILLS.indexOf(skill);
-  const prev = SKILLS[i - 1], next = SKILLS[i + 1];
+  const course = COURSES[skill.course];
+  const list = course.modules;
+  const i = list.indexOf(skill);
+  const prev = list[i - 1], next = list[i + 1];
 
   const onResult = (taskId, score) => {
     saveTask(taskId, score);
@@ -46,10 +50,10 @@ export default function Skill({ id }) {
 
   return (
     <article className="page narrow">
-      <a href={`#/modules#${skill.part.id}`} className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> Part {skill.part.number}: {skill.part.title}</a>
+      <a href={`#/${course.route}#${skill.part.id}`} className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> Part {skill.part.number}: {skill.part.title}</a>
       <div className="row wrap" style={{ marginTop: 12 }}>
         <PartIcon part={skill.part} size={40} />
-        <div className="faint small" style={{ fontWeight: 600 }}>Module {skill.number} of {SKILLS.length} · <Clock size={12} style={{ verticalAlign: -1 }} /> {skill.minutes} min</div>
+        <div className="faint small" style={{ fontWeight: 600 }}>{skill.course === "python" ? "Python · " : ""}Module {skill.number} of {list.length} · <Clock size={12} style={{ verticalAlign: -1 }} /> {skill.minutes} min</div>
         <span className="grow" />
         {r.passed && <span className="chip ok"><CheckCircle2 size={13} /> Passed</span>}
       </div>

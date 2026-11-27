@@ -215,3 +215,18 @@ table.data th { color: var(--faint); font-weight: 600; font-size: .78rem; text-t
   body { background: #fff; color: #000; }
   .cv-preview { max-height: none; background: none; padding: 0; }
 }
+
+/* flowcharts */
+.flow { margin: 0; padding: 20px 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; align-items: center; }
+.flow-title { font-family: "Sora"; font-weight: 600; margin-bottom: 14px; text-align: center; }
+.flow-step { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.flow-arrow { width: 2px; height: 22px; background: var(--muted); position: relative; margin-bottom: 6px; }
+.flow-arrow::after { content: ""; position: absolute; left: -5px; bottom: -6px; border: 6px solid transparent; border-top-color: var(--muted); border-bottom: 0; }
+.flow-shape { min-width: 160px; max-width: min(100%, 320px); text-align: center; font-size: .9rem; font-weight: 600; padding: 10px 18px; border: 2px solid; }
+.flow-shape.start, .flow-shape.end { border-radius: 999px; border-color: var(--c-teal); background: var(--brand-soft); }
+.flow-shape.process { border-radius: 6px; border-color: var(--c-blue); background: color-mix(in srgb, var(--c-blue) 12%, var(--surface)); }
+.flow-shape.io { transform: skewX(-14deg); border-color: var(--c-violet); background: color-mix(in srgb, var(--c-violet) 12%, var(--surface)); }
+.flow-shape.io span { display: inline-block; transform: skewX(14deg); }
+.flow-shape.decision { border: 0; padding: 26px 40px; min-width: 220px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: color-mix(in srgb, var(--c-orange) 30%, var(--surface)); }
+.flow-branch { font-size: .8rem; color: var(--muted); margin-top: 6px; text-align: center; }
+.flow-note { font-size: .85rem; color: var(--muted); text-align: center; margin: 14px 0 0; max-width: 520px; }

@@ -1,5 +1,5 @@
 // Certificate data + drawing on a canvas (downloadable as PNG).
-import { PARTS, SKILLS } from "../data/catalog.js";
+import { PARTS, SKILLS, PY_PARTS, PY_MODULES } from "../data/catalog.js";
 import { partResult, overall } from "./store.js";
 
 function certId(name, key) {
@@ -16,13 +16,20 @@ function completedAt(skills, st) {
 }
 
 export function certificateList(st, name) {
+  const color = (p) => getComputedStyle(document.documentElement).getPropertyValue(`--c-${p.color}`).trim() || "#0E8C83";
+  const pyList = PY_PARTS.map((p) => {
+    const r = partResult(p, st);
+    return { key: p.id, course: "python", title: `Python: ${p.title}`, subtitle: `Python course · Part ${p.number} · ${p.skills.length} modules`, unlocked: r.complete, progress: r.passed / r.total, score: r.score, date: completedAt(p.skills, st), color: color(p) };
+  });
+  const po = overall(st, PY_MODULES);
+  pyList.push({ key: "python-all", course: "python", title: "Python Programming", subtitle: `Python course · all ${PY_MODULES.length} modules so far`, unlocked: po.passed === po.total, progress: po.passed / po.total, score: po.score, date: completedAt(PY_MODULES, st), color: "#2E73D9", major: true });
   const list = PARTS.map((p) => {
     const r = partResult(p, st);
     return { key: p.id, title: p.title, subtitle: `Part ${p.number} · ${p.skills.length} modules`, unlocked: r.complete, progress: r.passed / r.total, score: r.score, date: completedAt(p.skills, st), color: getComputedStyle(document.documentElement).getPropertyValue(`--c-${p.color}`).trim() || "#0E8C83" };
   });
   const o = overall(st);
   list.push({ key: "all", title: "AI Talent Professional", subtitle: `All ${SKILLS.length} modules`, unlocked: o.passed === o.total, progress: o.passed / o.total, score: o.score, date: completedAt(SKILLS, st), color: "#F2603F", major: true });
-  return list.map((c) => ({ ...c, id: certId(name || "", c.key) }));
+  return [...list, ...pyList].map((c) => ({ ...c, id: certId(name || "", c.key) }));
 }
 
 export function drawCertificate(canvas, cert, name) {

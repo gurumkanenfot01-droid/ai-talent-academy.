@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Download, Loader2, ArrowLeft, Search } from "lucide-react";
 import { supa } from "../lib/supa.js";
 import { useAuth } from "../lib/auth.js";
-import { PARTS, SKILLS } from "../data/catalog.js";
+import { PARTS, SKILLS, PY_MODULES, PY_PARTS } from "../data/catalog.js";
 import { skillResult, overall, partResult } from "../lib/store.js";
 
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -26,7 +26,7 @@ export default function Teacher() {
       const byUser = Object.fromEntries(progress.map((p) => [p.user_id, p]));
       setRows(profiles.filter((p) => p.role !== "teacher").map((p) => {
         const st = { ...blank, ...(byUser[p.id]?.data || {}) };
-        return { ...p, st, o: overall(st), last: byUser[p.id]?.updated_at };
+        return { ...p, st, o: overall(st), py: overall(st, PY_MODULES), last: byUser[p.id]?.updated_at };
       }));
     })();
   }, [auth.profile]);
@@ -39,14 +39,14 @@ export default function Teacher() {
   const shown = rows.filter((r) => `${r.full_name} ${r.email}`.toLowerCase().includes(q.toLowerCase()));
   const active7 = rows.filter((r) => r.last && Date.now() - new Date(r.last) < 7 * 864e5).length;
   // Hardest modules: lowest average score among learners who attempted them
-  const hardest = SKILLS.map((s) => {
+  const hardest = [...SKILLS, ...PY_MODULES].map((s) => {
     const tried = rows.map((r) => skillResult(s, r.st)).filter((x) => x.attempted > 0);
     return { s, n: tried.length, avg: tried.length ? tried.reduce((a, x) => a + x.score, 0) / tried.length : null };
   }).filter((x) => x.n > 0).sort((a, b) => a.avg - b.avg).slice(0, 5);
 
   const exportCsv = () => {
-    const head = ["Name", "Email", "Modules passed", "Average score", "Last active", ...PARTS.map((p) => `Part ${p.number} passed`), ...SKILLS.map((s) => `M${s.number} ${s.title}`)];
-    const lines = rows.map((r) => [r.full_name, r.email, r.o.passed, pct(r.o.score), r.last ? new Date(r.last).toLocaleString() : "", ...PARTS.map((p) => partResult(p, r.st).passed), ...SKILLS.map((s) => { const x = skillResult(s, r.st); return x.attempted ? pct(x.score) : ""; })]);
+    const head = ["Name", "Email", "Modules passed", "Average score", "Python modules passed", "Last active", ...PARTS.map((p) => `Part ${p.number} passed`), ...SKILLS.map((s) => `M${s.number} ${s.title}`), ...PY_MODULES.map((s) => `Python ${s.number} ${s.title}`)];
+    const lines = rows.map((r) => [r.full_name, r.email, r.o.passed, pct(r.o.score), `${r.py.passed}/${r.py.total}`, r.last ? new Date(r.last).toLocaleString() : "", ...PARTS.map((p) => partResult(p, r.st).passed), ...[...SKILLS, ...PY_MODULES].map((s) => { const x = skillResult(s, r.st); return x.attempted ? pct(x.score) : ""; })]);
     const csv = [head, ...lines].map((l) => l.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -60,10 +60,10 @@ export default function Teacher() {
       <div className="page narrow">
         <button className="btn sm ghost" style={{ paddingLeft: 0 }} onClick={() => setOpen(null)}><ArrowLeft size={16} /> Class</button>
         <h1 style={{ fontSize: "2rem", marginTop: 8 }}>{r.full_name || r.email}</h1>
-        <p className="muted">{r.email} · {r.o.passed}/{r.o.total} passed · average {pct(r.o.score)}</p>
-        {PARTS.map((p) => (
+        <p className="muted">{r.email} · AI skills {r.o.passed}/{r.o.total} passed · average {pct(r.o.score)} · Python {r.py.passed}/{r.py.total}</p>
+        {[...PARTS, ...PY_PARTS].map((p) => (
           <div key={p.id} className="card" style={{ marginTop: 14 }}>
-            <strong>Part {p.number}: {p.title}</strong>
+            <strong>{p.course === "python" ? "Python · " : ""}Part {p.number}: {p.title}</strong>
             {p.skills.map((s) => {
               const x = skillResult(s, r.st);
               return (
@@ -96,7 +96,7 @@ export default function Teacher() {
           <h3>Hardest modules</h3>
           {hardest.map(({ s, n, avg }) => (
             <div key={s.id} className="row" style={{ padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
-              <span className="grow">{s.number}. {s.title}</span><span className="faint small">{n} tried</span><span className="chip coral">{pct(avg)}</span>
+              <span className="grow">{s.course === "python" ? "Python " : ""}{s.number}. {s.title}</span><span className="faint small">{n} tried</span><span className="chip coral">{pct(avg)}</span>
             </div>
           ))}
         </div>
@@ -109,18 +109,19 @@ export default function Teacher() {
         </div>
         <div className="table-wrap">
           <table className="data">
-            <thead><tr><th>Learner</th><th>Passed</th><th>Average</th><th>Progress</th><th>Last active</th></tr></thead>
+            <thead><tr><th>Learner</th><th>AI skills</th><th>Average</th><th>Python</th><th>Progress</th><th>Last active</th></tr></thead>
             <tbody>
               {shown.map((r) => (
                 <tr key={r.id} onClick={() => setOpen(r.id)} style={{ cursor: "pointer" }}>
                   <td><strong>{r.full_name || "(no name)"}</strong><div className="faint small">{r.email}</div></td>
                   <td>{r.o.passed}/{r.o.total}</td>
                   <td>{pct(r.o.score)}</td>
+                  <td>{r.py.passed}/{r.py.total}</td>
                   <td style={{ minWidth: 120 }}><div className="bar"><i style={{ width: `${(r.o.passed / r.o.total) * 100}%` }} /></div></td>
                   <td className="faint">{r.last ? new Date(r.last).toLocaleDateString() : "never"}</td>
                 </tr>
               ))}
-              {!shown.length && <tr><td colSpan={5} className="faint">No learners yet. Share the site link and ask them to create an account.</td></tr>}
+              {!shown.length && <tr><td colSpan={6} className="faint">No learners yet. Share the site link and ask them to create an account.</td></tr>}
             </tbody>
           </table>
         </div>

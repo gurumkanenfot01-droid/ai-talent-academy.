@@ -1,5 +1,5 @@
-import { ArrowRight, Play, Flame, Award, FileText, Target, Users } from "lucide-react";
-import { PARTS, SKILLS } from "../data/catalog.js";
+import { ArrowRight, Play, Flame, Award, FileText, Target, Users, Terminal } from "lucide-react";
+import { PARTS, SKILLS, PY_PARTS, PY_MODULES } from "../data/catalog.js";
 import { useStore, skillResult, partResult, overall, streak } from "../lib/store.js";
 import PartIcon from "../components/PartIcon.jsx";
 
@@ -8,7 +8,7 @@ const ROLES = ["AI trainers", "AI evaluators", "Subject-matter experts", "Data a
 export function PartCard({ part, st }) {
   const r = partResult(part, st);
   return (
-    <a href={`#/modules#${part.id}`} className="card stack" style={{ display: "block" }}>
+    <a href={`#/${part.course === "python" ? "python" : "modules"}#${part.id}`} className="card stack" style={{ display: "block" }}>
       <div className="row">
         <PartIcon part={part} />
         <div className="grow">
@@ -58,6 +58,16 @@ export default function Home() {
           <a href="#/modules" className="btn sm">All modules <ArrowRight size={15} /></a>
         </div>
         <div className="grid g2">{PARTS.map((p) => <PartCard key={p.id} part={p} st={st} />)}</div>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <div><div className="eyebrow">Second course</div><h2>Python Programming: Beginner to Advanced</h2></div>
+          <a href="#/python" className="btn sm">Open the course <ArrowRight size={15} /></a>
+        </div>
+        <p className="muted" style={{ marginTop: -6, maxWidth: 720 }}>No coding experience needed. Learn how programming works, set up Python, and write real code with exercises checked instantly in your browser.</p>
+        <div className="grid g2">{PY_PARTS.map((p) => <PartCard key={p.id} part={p} st={st} />)}</div>
+        {(() => { const n = PY_MODULES.find((m) => !skillResult(m, st).passed); return n && <a className="btn primary" style={{ marginTop: 16 }} href={`#/skill/${n.id}`}><Terminal size={16} /> {Object.keys(st.tasks).some((k) => k.startsWith("py-")) ? "Continue" : "Start"} Python: {n.title}</a>; })()}
       </section>
 
       <section className="section grid g2">

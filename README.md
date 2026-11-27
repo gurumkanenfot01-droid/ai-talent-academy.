@@ -25,6 +25,17 @@ Training for AI platform jobs: **AI trainers, AI evaluators, subject-matter expe
 | 7. AI Development | RAG, Vector Databases & Embeddings, AI APIs, Building AI Apps in Python, AI Safety & Quality Assessment |
 | 8. Professional & Remote Work | Following Guidelines, Remote Work & Productivity, Building Your AI Platform Profile |
 
+## Course 2: Python Programming, Beginner to Advanced
+Its own tab (**Python**), following the course syllabus. No coding experience needed.
+
+| Part | Modules |
+|---|---|
+| 1. Introduction to Programming | How Programming and Computers Work · Programming Logic, Flowcharts and Pseudocode (with the tea algorithm + flowchart exercise) |
+| 2. Setting Up Python and Your First Program | Installing Python and VS Code · Terminal, IDLE, Jupyter and Running Scripts · Your First Python Program |
+| 3. Strings: Working with Text | Creating and Combining Strings · String Formatting, F-strings, Escapes and Unicode · String Methods |
+
+More parts are added in `src/data/python/` and listed in `PY_PARTS` in `src/data/catalog.js`. Each part earns a certificate.
+
 ## Run locally
 ```bash
 npm install

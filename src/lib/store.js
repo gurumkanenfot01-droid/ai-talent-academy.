@@ -58,9 +58,9 @@ export function partResult(part, st = state) {
   const rs = part.skills.map((s) => skillResult(s, st));
   return { passed: rs.filter((r) => r.passed).length, total: rs.length, complete: rs.every((r) => r.passed), score: rs.reduce((a, r) => a + r.score, 0) / rs.length };
 }
-export function overall(st = state) {
-  const rs = SKILLS.map((s) => skillResult(s, st));
-  return { passed: rs.filter((r) => r.passed).length, total: SKILLS.length, score: rs.reduce((a, r) => a + r.score, 0) / rs.length };
+export function overall(st = state, list = SKILLS) {
+  const rs = list.map((s) => skillResult(s, st));
+  return { passed: rs.filter((r) => r.passed).length, total: list.length, score: rs.reduce((a, r) => a + r.score, 0) / rs.length };
 }
 export function streak(days = state.days) {
   const set = new Set(days);

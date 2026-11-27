@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { House, LayoutGrid, FileText, Award, Moon, Sun, Users, UserRound } from "lucide-react";
+import { House, LayoutGrid, FileText, Award, Moon, Sun, Users, Terminal } from "lucide-react";
 import Home from "./screens/Home.jsx";
 import Modules from "./screens/Modules.jsx";
 import Skill from "./screens/Skill.jsx";
@@ -38,15 +38,15 @@ export default function App() {
   const [dark, toggle] = useTheme();
   const auth = useAuth();
   const isTeacher = auth.profile?.role === "teacher";
-  const top = route[0] === "skill" ? "modules" : route[0] || "";
+  const top = route[0] === "skill" ? (route[1]?.startsWith("py-") ? "python" : "modules") : route[0] || "";
 
-  const nav = [["", "Home", House], ["modules", "Modules", LayoutGrid], ["cv", "My CV", FileText], ["certificates", "Certificates", Award]];
+  const nav = [["", "Home", House], ["modules", "AI Skills", LayoutGrid], ["python", "Python", Terminal], ["cv", "My CV", FileText], ["certificates", "Certificates", Award]];
   if (isTeacher) nav.push(["teacher", "Teacher", Users]);
-  if (cloudEnabled && !isTeacher) nav.push(["account", "Account", UserRound]);
 
   let page;
   switch (route[0]) {
-    case "modules": page = <Modules />; break;
+    case "modules": page = <Modules key="skills" />; break;
+    case "python": page = <Modules key="python" course="python" />; break;
     case "skill": page = <Skill key={route[1]} id={route[1]} />; break;
     case "cv": page = <Cv />; break;
     case "certificates": page = <Certificates />; break;
@@ -62,7 +62,7 @@ export default function App() {
         <div className="topbar-in">
           <a href="#/" className="logo"><span className="logo-mark"><LogoMark /></span>AI Talent Academy</a>
           <nav className="nav">
-            {nav.filter(([p]) => p !== "account").map(([p, label, I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""}><I size={17} />{label}</a>)}
+            {nav.map(([p, label, I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""}><I size={17} />{label}</a>)}
           </nav>
           <div className="top-actions">
             <button className="icon-btn" onClick={toggle} aria-label={dark ? "Light mode" : "Dark mode"}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
