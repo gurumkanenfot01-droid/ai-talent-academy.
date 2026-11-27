@@ -5,6 +5,8 @@ import Editor from "./Editor.jsx";
 import Output from "./Output.jsx";
 import CodeBlock from "./CodeBlock.jsx";
 import { runPython } from "../lib/python.js";
+import { runSql, sameRows } from "../lib/sql.js";
+import { SqlResult, TablesPreview } from "./SqlBlock.jsx";
 
 // Every task gets: task, saved ({score} or undefined), onResult(score 0..1)
 
@@ -228,8 +230,42 @@ export function CodeTask({ task, onResult }) {
   );
 }
 
-const TYPES = { choice: ChoiceTask, label: LabelTask, rank: RankTask, rate: RateTask, written: WrittenTask, code: CodeTask };
-const NAMES = { choice: "Multiple choice", label: "Labelling", rank: "Ranking (RLHF)", rate: "Rating", written: "Written answer", code: "Coding" };
+export function SqlTask({ task, onResult }) {
+  const [src, setSrc] = useState(task.starter || "SELECT ");
+  const [res, setRes] = useState(null);
+  const [ok, setOk] = useState(null);
+  const [hint, setHint] = useState(false);
+  const [sol, setSol] = useState(false);
+  const check = async () => {
+    const mine = await runSql(task.setup, src);
+    // For changes (INSERT/UPDATE/DELETE) compare the table afterwards.
+    const after = task.verify ? await runSql(task.setup, `${src};${task.verify}`) : mine;
+    const want = await runSql(task.setup, task.verify ? `${task.solution};${task.verify}` : task.solution);
+    const good = !after.error && sameRows(after.rows, want.rows, task.ordered);
+    setRes(task.verify ? after : mine);
+    setOk(good);
+    onResult(good ? 1 : 0);
+  };
+  return (
+    <>
+      <TablesPreview setup={task.setup} />
+      <Editor value={src} onChange={setSrc} onRun={check} minLines={4} label="Your SQL" />
+      <div className="runner-bar">
+        <button className="btn primary" onClick={check}><CheckCircle2 size={16} /> Check my query</button>
+        <span className="grow" />
+        <button className="btn sm ghost" onClick={() => setHint(!hint)}><Lightbulb size={14} /> Hint</button>
+      </div>
+      {hint && <div className="callout tip"><Lightbulb size={18} /><div><Rich text={task.hint} /></div></div>}
+      <SqlResult res={res} />
+      {ok !== null && <Feedback ok={ok}><strong>{ok ? "Correct result!" : "The result doesn't match yet."}</strong>{!ok && task.verify && " (Checked by looking at the table after your change.)"}</Feedback>}
+      {ok === false && !sol && <button className="btn sm ghost" onClick={() => setSol(true)}><Eye size={14} /> Show a solution</button>}
+      {sol && <pre className="code-static">{task.solution}</pre>}
+    </>
+  );
+}
+
+const TYPES = { sql: SqlTask, choice: ChoiceTask, label: LabelTask, rank: RankTask, rate: RateTask, written: WrittenTask, code: CodeTask };
+const NAMES = { sql: "SQL query", choice: "Multiple choice", label: "Labelling", rank: "Ranking (RLHF)", rate: "Rating", written: "Written answer", code: "Coding" };
 
 export default function Task({ task, index, saved, onResult }) {
   const C = TYPES[task.type];

@@ -2,6 +2,7 @@ import { p, h, list, tip, warn, flow, choice, rank, label, written } from "../he
 
 export default {
   id: "py-intro",
+  syllabus: 1,
   title: "Introduction to Programming",
   color: "violet",
   icon: "Cpu",

@@ -3,8 +3,11 @@
 importScripts("/pyodide/pyodide.js");
 
 let pyodide = null;
-const ready = loadPyodide({ indexURL: "/pyodide/" }).then((p) => {
+// Extra libraries (numpy, pandas, sqlite3, matplotlib, scikit-learn...) download
+// from the official Pyodide CDN the first time a lesson imports them.
+const ready = loadPyodide({ indexURL: "/pyodide/", packageBaseUrl: "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/" }).then((p) => {
   pyodide = p;
+  pyodide.runPython("import os; os.environ['MPLBACKEND'] = 'AGG'");
   self.postMessage({ type: "ready" });
 });
 
@@ -32,15 +35,35 @@ self.onmessage = async (e) => {
   pyodide.setStdin({ stdin: () => (inputIdx < inputs.length ? inputs[inputIdx++] : "") });
 
   const ns = pyodide.globals.get("dict")();
+  const setup = [];
   let error = null;
   let results = null;
   try {
-    await pyodide.loadPackagesFromImports(code);
+    await pyodide.loadPackagesFromImports(code, { messageCallback: (m) => setup.push(m), errorCallback: (m) => setup.push(m) });
     await pyodide.runPythonAsync(code, { globals: ns });
   } catch (err) {
     error = tidyError(err);
+    if (setup.length && /ModuleNotFoundError|load/i.test(error)) error += "\n(Library download: " + setup.slice(-2).join(" ") + ". Check your internet connection.)";
   }
   const output = out.join("\n");
+
+  // Charts: turn any open matplotlib figures into PNG images.
+  let images = [];
+  try {
+    images = pyodide.runPython(`
+import sys
+_imgs = []
+if "matplotlib.pyplot" in sys.modules:
+    import io, base64
+    import matplotlib.pyplot as _plt
+    for _n in _plt.get_fignums():
+        _buf = io.BytesIO()
+        _plt.figure(_n).savefig(_buf, format="png", dpi=90, bbox_inches="tight")
+        _imgs.append(base64.b64encode(_buf.getvalue()).decode())
+    _plt.close("all")
+_imgs
+`).toJs();
+  } catch { images = []; }
 
   if (tests && tests.length) {
     results = [];
@@ -57,5 +80,5 @@ self.onmessage = async (e) => {
     }
   }
   ns.destroy();
-  self.postMessage({ type: "result", id, output, error, results });
+  self.postMessage({ type: "result", id, output, error, results, images });
 };

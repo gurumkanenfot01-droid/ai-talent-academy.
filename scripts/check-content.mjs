@@ -1,6 +1,7 @@
 // Checks all content: unique ids, valid answers, runnable examples, and
 // code tasks whose solutions pass and starters fail.
 import { loadPyodide } from "pyodide";
+import { runSql, sameRows } from "../src/lib/sql.js";
 import { PARTS, SKILLS as AI, PY_PARTS, PY_MODULES } from "../src/data/catalog.js";
 const SKILLS = [...AI, ...PY_MODULES];
 
@@ -28,11 +29,13 @@ async function run(src, tests = [], stdin = "") {
 const bad = [];
 const ids = new Set();
 for (const s of SKILLS) {
+  if (process.env.VERBOSE) console.log('…', s.id);
   if (ids.has(s.id)) bad.push(`duplicate id ${s.id}`);
   ids.add(s.id);
   if (!s.tasks.length) bad.push(`${s.id}: no tasks`);
-  for (const b of s.blocks) if (b.t === "code" && b.run !== false && !b.expectError) {
-    const r = await run(b.x, [], b.stdin || ""); if (r.error) bad.push(`${s.id} example: ${r.error}`);
+  for (const b of s.blocks) if (b.lang === "sql" && !b.expectError) { const r = await runSql(b.setup, b.x); if (r.error) bad.push(`${s.id} sql example: ${r.error}`); }
+  for (const b of s.blocks) if (b.t === "code" && b.run !== false && !b.expectError && !b.online && b.lang !== "sql") {
+    const r = await run(b.x, [], b.stdin || ""); if (out.join("\n").includes("NO TESTS RAN")) bad.push(`${s.id} example ran no tests`); if (r.error) bad.push(`${s.id} example: ${r.error}`);
   }
   for (const t of s.tasks) {
     const where = `${s.id} task ${t.id}`;
@@ -41,7 +44,13 @@ for (const s of SKILLS) {
     if (t.type === "label") for (const it of t.items) if (!t.labels.includes(it.answer)) bad.push(`${where}: bad label ${it.answer}`);
     if (t.type === "rate" && !(t.ok[0] >= 1 && t.ok[1] <= 5 && t.ok[0] <= t.ok[1])) bad.push(`${where}: bad range`);
     if (t.type === "written" && !(t.model && t.points?.length)) bad.push(`${where}: needs model + points`);
-    if (t.type === "code") {
+    if (t.type === "sql") {
+      const want = await runSql(t.setup, t.verify ? `${t.solution};${t.verify}` : t.solution);
+      if (want.error || !want.rows?.length) bad.push(`${where}: solution error ${want.error || "no rows"}`);
+      const st = await runSql(t.setup, t.verify ? `${t.starter || "SELECT 1"};${t.verify}` : (t.starter || "SELECT 1"));
+      if (!st.error && sameRows(st.rows, want.rows, t.ordered)) bad.push(`${where}: starter already correct`);
+    }
+    if (t.type === "code" && !t.online) {
       const sol = await run(t.solution, t.tests, t.stdin || "");
       if (sol.error || sol.res.includes(false)) bad.push(`${where}: solution fails ${sol.error || sol.res}`);
       const st = await run(t.starter, t.tests, t.stdin || "");

@@ -26,21 +26,33 @@ Training for AI platform jobs: **AI trainers, AI evaluators, subject-matter expe
 | 8. Professional & Remote Work | Following Guidelines, Remote Work & Productivity, Building Your AI Platform Profile |
 
 ## Course 2: Python Programming, Beginner to Advanced
-Its own tab (**Python**), following the course syllabus. No coding experience needed.
+Its own tab (**Python**): 27 modules following the course syllabus, from zero experience to databases, web, data and AI.
 
-| Part | Modules |
-|---|---|
-| 1. Introduction to Programming | How Programming and Computers Work · Programming Logic, Flowcharts and Pseudocode (with the tea algorithm + flowchart exercise) |
-| 2. Setting Up Python and Your First Program | Installing Python and VS Code · Terminal, IDLE, Jupyter and Running Scripts · Your First Python Program |
-| 3. Strings: Working with Text | Creating and Combining Strings · String Formatting, F-strings, Escapes and Unicode · String Methods |
-| 4. User Input and Interactive Programs | Getting Input, Handling Invalid Inputs and Interactive Programs |
-| Module 9: Conditional Statements | Conditions, Booleans and if/else/elif · Multiple Conditions, Logical Operators, Ternary and match-case |
-| Module 10: Loops and Repetition | for, while and range() · break, continue, pass and Nested Loops · Looping Through Collections and Comprehensions · Practice Projects (times table, guessing game, grade checker, ATM, login counter) |
-| Module 11: Data Structures | Lists and Tuples · Dictionaries · Sets |
-| Module 12: Functions | Creating and Calling Functions · Scope, Lambda, Recursion and Higher-Order Functions · *args, **kwargs, Docs, Type Hints and Built-ins |
+| # | Module | # | Module |
+|---|---|---|---|
+| 1 | Introduction to Programming (incl. tea algorithm flowchart) | 15 | Object-Oriented Programming |
+| 2 | Setting Up Python | 16 | Modules, Packages and Libraries |
+| 3 | Your First Python Program | 17 | Algorithms and Data Structures |
+| 4 | Variables, Comments and Syntax | 18 | Dates, Regular Expressions and Automation |
+| 5 | Data Types and Type Conversion | 19 | Database Management and SQL (runnable SQL) |
+| 6 | Operators and Numbers | 20 | Working with APIs |
+| 7 | Strings | 21 | Web Development with Python (Flask) |
+| 8 | User Input and Interactive Programs | 22 | Building Applications (CLI, Tkinter, PyInstaller) |
+| 9 | Conditional Statements | 23 | Testing and Code Quality |
+| 10 | Loops and Repetition (+ 5 practice projects) | 24 | Data Analysis and Visualisation (NumPy, pandas, Matplotlib) |
+| 11 | Lists, Tuples, Dictionaries and Sets | 25 | Machine Learning and AI with Python |
+| 12 | Functions | 26 | Git and GitHub |
+| 13 | Error Handling and Debugging | 27 | Capstone Projects and Career Next Steps |
+| 14 | File Handling | | |
+
+How code runs:
+- **Python** runs in the browser (Pyodide). Standard-library code, files and folders (a private in-browser file system), `input()` with typed test answers, and `unittest` all work offline.
+- Lessons marked *"uses extra libraries"* (pandas, NumPy, Matplotlib, scikit-learn, sqlite3) download them from the official Pyodide CDN (cdn.jsdelivr.net) the first time; charts appear as images.
+- **SQL** lessons and tasks run in the browser with alasql. Each SQL task is checked by comparing the learner's result with the model answer's result.
+- Flask, Tkinter, requests and the AI API examples are shown as code to run on your own computer.
 
 Parts with a `syllabus` number show as "Module N". Code tasks and examples can set `stdin` to feed typed answers to `input()`.
-More parts are added in `src/data/python/` and listed in `PY_PARTS` in `src/data/catalog.js`. Each part earns a certificate.
+Add modules in `src/data/python/` and list them in `PY_PARTS` in `src/data/catalog.js`.
 
 ## Run locally
 ```bash

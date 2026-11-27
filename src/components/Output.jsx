@@ -3,14 +3,16 @@ import { CheckCircle2, XCircle } from "lucide-react";
 export default function Output({ result, running }) {
   if (running) return <div className="output faint">Running…</div>;
   if (!result) return null;
-  const { output, error, results } = result;
+  const { error, results, images } = result;
+  const output = result.output || "";
   return (
     <>
       <div className="output" role="status">
         <div className="lbl">Output</div>
-        {output ? output : !error && <span className="faint">(nothing printed)</span>}
+        {output ? output : !error && !images?.length && <span className="faint">(nothing printed)</span>}
         {error && <div className="err">{output ? "\n" : ""}{error}</div>}
       </div>
+      {images?.length > 0 && images.map((b64, i) => <img key={i} className="plot" alt={`Chart ${i + 1}`} src={`data:image/png;base64,${b64}`} />)}
       {results && (
         <div className="tests">
           {results.map((r, i) => (

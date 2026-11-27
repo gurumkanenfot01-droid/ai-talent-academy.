@@ -8,6 +8,7 @@ import CodeBlock from "../components/CodeBlock.jsx";
 import Task from "../components/Tasks.jsx";
 import PartIcon from "../components/PartIcon.jsx";
 import Flowchart from "../components/Flowchart.jsx";
+import SqlBlock from "../components/SqlBlock.jsx";
 
 function Block({ b }) {
   if (b.t === "p") return <p><Rich text={b.x} /></p>;
@@ -15,7 +16,8 @@ function Block({ b }) {
   if (b.t === "list") return <ul>{b.x.map((x, i) => <li key={i}><Rich text={x} /></li>)}</ul>;
   if (b.t === "tip") return <div className="callout tip"><Lightbulb size={18} /><div><Rich text={b.x} /></div></div>;
   if (b.t === "warn") return <div className="callout warn"><AlertTriangle size={18} /><div><Rich text={b.x} /></div></div>;
-  if (b.t === "code") return <CodeBlock code={b.x} run={b.run !== false} stdin={b.stdin} />;
+  if (b.t === "code" && b.lang === "sql") return <SqlBlock code={b.x} setup={b.setup} />;
+  if (b.t === "code") return <>{b.online && <div className="online-note">Uses extra libraries that download from the internet the first time you press Run (about 10–30 seconds).</div>}<CodeBlock code={b.x} run={b.run !== false} stdin={b.stdin} /></>;
   if (b.t === "flow") return <Flowchart title={b.title} steps={b.steps} note={b.note} />;
   return null;
 }

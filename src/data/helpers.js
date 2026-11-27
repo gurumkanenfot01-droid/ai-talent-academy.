@@ -25,3 +25,6 @@ export const written = (q, model, points, context) => ({ type: "written", q, mod
 export const codeTask = (o) => ({ type: "code", ...o });
 // flowchart: steps = [[shape, text], ...]; shape: start | end | process | io | decision
 export const flow = (title, steps, note) => ({ t: "flow", title, steps, note });
+// SQL: runnable example (with setup tables) and a query task checked against the solution's result
+export const sql = (x, setup) => ({ t: "code", lang: "sql", x, setup });
+export const sqlTask = (o) => ({ type: "sql", ...o });

@@ -2,6 +2,7 @@ import { py, p, h, list, tip, warn, code, test, choice, label, codeTask } from "
 
 export default {
   id: "py-input",
+  syllabus: 8,
   title: "User Input and Interactive Programs",
   color: "teal",
   icon: "Code2",

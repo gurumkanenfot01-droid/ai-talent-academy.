@@ -2,6 +2,7 @@ import { py, p, h, list, tip, warn, code, test, choice, label, codeTask } from "
 
 export default {
   id: "py-strings",
+  syllabus: 7,
   title: "Strings: Working with Text",
   color: "orange",
   icon: "PenLine",

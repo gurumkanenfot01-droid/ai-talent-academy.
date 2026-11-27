@@ -230,3 +230,8 @@ table.data th { color: var(--faint); font-weight: 600; font-size: .78rem; text-t
 .flow-shape.decision { border: 0; padding: 26px 40px; min-width: 220px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: color-mix(in srgb, var(--c-orange) 30%, var(--surface)); }
 .flow-branch { font-size: .8rem; color: var(--muted); margin-top: 6px; text-align: center; }
 .flow-note { font-size: .85rem; color: var(--muted); text-align: center; margin: 14px 0 0; max-width: 520px; }
+.plot { display: block; max-width: 100%; margin-top: 10px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.online-note { font-size: .8rem; color: var(--warn); background: var(--warn-soft); padding: 6px 10px; border-radius: 8px; }
+table.sqlres { border-collapse: collapse; font-family: "JetBrains Mono", monospace; font-size: 13px; margin-top: 4px; }
+table.sqlres th, table.sqlres td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+table.sqlres th { background: var(--surface); }
