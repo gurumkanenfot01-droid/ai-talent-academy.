@@ -22,6 +22,13 @@ export default function Modules({ course = "skills" }) {
           ? "From zero coding experience to writing Python programs on your own. Every lesson has examples you can run in the browser and exercises that check your code. New parts are added as the course grows."
           : "Each module has a short lesson and practice tasks. Score 70% or more on a module to pass it and mark the skill as verified on your CV."}
       </p>
+      {course === "python" && (
+        <div className="card row wrap" style={{ marginTop: 16, gap: 14 }}>
+          <span style={{ fontSize: "1.6rem" }} aria-hidden="true">🎬</span>
+          <div className="grow small"><strong>New to coding? Use the learning tools in every lesson:</strong> pictures of each idea, <strong>Explain line by line</strong> in simple English, and <strong>Watch it run</strong>, an animated, step-by-step replay narrated by Pip (with voice).</div>
+          <a className="btn sm" href="#/pictures">Open the picture guide</a>
+        </div>
+      )}
       {c.parts.map((part) => {
         const r = partResult(part, st);
         return (

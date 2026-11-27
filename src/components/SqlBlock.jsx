@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Play, RotateCcw, Database } from "lucide-react";
+import { Play, RotateCcw, Database, MessageSquareText } from "lucide-react";
+import { LineByLine } from "./Walkthrough.jsx";
 import Editor from "./Editor.jsx";
 import { runSql } from "../lib/sql.js";
 
@@ -38,6 +39,7 @@ export function TablesPreview({ setup }) {
 export default function SqlBlock({ code, setup }) {
   const [src, setSrc] = useState(code);
   const [res, setRes] = useState(null);
+  const [explain, setExplain] = useState(false);
   const go = async () => setRes(await runSql(setup, src));
   return (
     <div>
@@ -45,8 +47,10 @@ export default function SqlBlock({ code, setup }) {
       <div style={{ marginTop: 8 }}><Editor value={src} onChange={setSrc} onRun={go} minLines={1} label="SQL example" /></div>
       <div className="runner-bar">
         <button className="btn sm primary" onClick={go}><Play size={15} /> Run SQL</button>
+        <button className={`btn sm ${explain ? "on-soft" : "ghost"}`} onClick={() => setExplain(!explain)}><MessageSquareText size={15} /> Explain line by line</button>
         {src !== code && <button className="btn sm ghost" onClick={() => { setSrc(code); setRes(null); }}><RotateCcw size={15} /> Reset</button>}
       </div>
+      {explain && <LineByLine code={src} lang="sql" />}
       <SqlResult res={res} />
     </div>
   );

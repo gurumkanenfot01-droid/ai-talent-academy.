@@ -28,3 +28,6 @@ export const flow = (title, steps, note) => ({ t: "flow", title, steps, note });
 // SQL: runnable example (with setup tables) and a query task checked against the solution's result
 export const sql = (x, setup) => ({ t: "code", lang: "sql", x, setup });
 export const sqlTask = (o) => ({ type: "sql", ...o });
+// A cartoon illustration (see components/Illustrations.jsx) or a YouTube video
+export const illus = (name, caption) => ({ t: "illus", name, caption });
+export const video = (youtubeId, title) => ({ t: "video", id: youtubeId, title });

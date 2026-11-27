@@ -45,6 +45,12 @@ Its own tab (**Python**): 27 modules following the course syllabus, from zero ex
 | 13 | Error Handling and Debugging | 27 | Capstone Projects and Career Next Steps |
 | 14 | File Handling | | |
 
+Learning tools for beginners (in every lesson, both courses):
+- **Pictures**: cartoon illustrations with Pip, the course's robot guide (variable = labelled box, list = train, if = fork in the road, loop = running track, function = machine, API = waiter, and more). All of them are on the **Picture guide** page (`#/pictures`). Attach one to a lesson in `PICTURES` in `src/data/catalog.js`, or add `illus("loop")` to a lesson's blocks.
+- **Explain line by line**: every code example gets a plain-English explanation of each line (Python, SQL, terminal/Git commands, pseudocode, HTML). Automatic, from `src/lib/explain.js`; a lesson can override any line with `code(..., { explain: { 3: "..." } })`.
+- **Watch it run**: an animated, video-style replay of any Python example. The current line is highlighted, variables appear as labelled memory boxes, output builds up, and Pip narrates each step (optional voice using the device's speech, free and offline). Powered by `public/tracer.py`.
+- **Videos**: add your own YouTube video to any lesson with `video("YOUTUBE_ID", "Title")`.
+
 How code runs:
 - **Python** runs in the browser (Pyodide). Standard-library code, files and folders (a private in-browser file system), `input()` with typed test answers, and `unittest` all work offline.
 - Lessons marked *"uses extra libraries"* (pandas, NumPy, Matplotlib, scikit-learn, sqlite3) download them from the official Pyodide CDN (cdn.jsdelivr.net) the first time; charts appear as images.

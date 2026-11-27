@@ -24,9 +24,23 @@ function tidyError(err) {
   return keep.join("\n").replace(/File "<exec>", /g, "");
 }
 
+let tracerReady = null;
+async function traceRun(id, code, stdin) {
+  if (!tracerReady) {
+    tracerReady = fetch("/tracer.py").then((r) => r.text()).then((src) => pyodide.runPython(src + "\n"));
+  }
+  await tracerReady;
+  try { await pyodide.loadPackagesFromImports(code); } catch { /* reported by the trace */ }
+  const fn = pyodide.globals.get("trace_program");
+  const json = fn(code, pyodide.toPy((stdin || "").split("\n").filter((l, i, a) => l !== "" || i < a.length - 1)));
+  fn.destroy();
+  self.postMessage({ type: "result", id, ...JSON.parse(json) });
+}
+
 self.onmessage = async (e) => {
-  const { id, code, tests, stdin } = e.data;
+  const { id, code, tests, stdin, trace } = e.data;
   await ready;
+  if (trace) return traceRun(id, code, stdin);
   const out = [];
   pyodide.setStdout({ batched: (s) => out.push(s) });
   pyodide.setStderr({ batched: (s) => out.push(s) });

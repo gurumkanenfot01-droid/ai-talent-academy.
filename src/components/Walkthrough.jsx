@@ -1,0 +1,181 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight, Volume2, VolumeX, X, Loader2 } from "lucide-react";
+import { runPython } from "../lib/python.js";
+import { highlight } from "../lib/highlight.js";
+import { narrate, explainLines } from "../lib/explain.js";
+import Pip from "./Pip.jsx";
+import Rich from "./Rich.jsx";
+
+// ---- speaking (device voice, free and offline) ----
+const plain = (t) => t.replace(/`/g, "").replace(/\*\*/g, "").replace(/[“”]/g, "\"");
+function speak(text, onEnd) {
+  if (!("speechSynthesis" in window)) { onEnd?.(); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(plain(text));
+  u.rate = 0.95;
+  const en = window.speechSynthesis.getVoices().find((v) => /^en/i.test(v.lang));
+  if (en) u.voice = en;
+  u.onend = () => onEnd?.();
+  u.onerror = () => onEnd?.();
+  window.speechSynthesis.speak(u);
+}
+export function stopSpeaking() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }
+export function SpeakButton({ text }) {
+  return <button className="icon-btn sm" aria-label="Read aloud" title="Read aloud" onClick={() => speak(text)}><Volume2 size={15} /></button>;
+}
+
+const SPEEDS = { slow: 4200, normal: 2600, fast: 1300 };
+
+function MemoryBox({ name, value, kind, changed }) {
+  return (
+    <div className={`mem-box kind-${kind} ${changed ? "changed" : ""}`}>
+      <div className="mem-name">{name}</div>
+      <div className="mem-val">{value}</div>
+      <div className="mem-kind">{kind === "none" ? "None" : kind}</div>
+    </div>
+  );
+}
+
+export default function Walkthrough({ code, stdin, onClose }) {
+  const [data, setData] = useState(null);
+  const [i, setI] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState("normal");
+  const [voice, setVoice] = useState(false);
+  const timer = useRef(null);
+
+  useEffect(() => {
+    let live = true;
+    runPython(code, { trace: true, stdin }).then((r) => {
+      if (!live) return;
+      const steps = (r.steps || []).filter((s, k, a) => !(s.event === "return" && k === a.length - 1 && s.frames.length === 1));
+      steps.push({ event: "done", line: steps.at(-1)?.line || 1, frames: steps.at(-1)?.frames || [], out: (r.output || "").length });
+      setData({ ...r, steps });
+    });
+    return () => { live = false; clearTimeout(timer.current); stopSpeaking(); };
+  }, [code, stdin]);
+
+  const steps = data?.steps || [];
+  const step = steps[i];
+  const prev = steps[i - 1];
+  const text = useMemo(() => {
+    if (!step) return "";
+    if (step.event === "done") return data.error ? `The program stopped with an error: ${data.error}` : "Finished! That's the whole program. The full output is below. Press ⏮ to watch it again.";
+    return narrate(step, code, prev);
+  }, [step, prev, code, data]);
+
+  // autoplay: wait, or wait for the voice to finish
+  useEffect(() => {
+    clearTimeout(timer.current);
+    if (!playing || !step) return;
+    if (i >= steps.length - 1) { setPlaying(false); if (voice) speak(text); return; }
+    const next = () => setI((k) => Math.min(k + 1, steps.length - 1));
+    if (voice) {
+      let done = false;
+      const go = () => { if (!done) { done = true; timer.current = setTimeout(next, 350); } };
+      speak(text, go);
+      timer.current = setTimeout(go, Math.max(9000, text.length * 85));
+    } else {
+      timer.current = setTimeout(next, SPEEDS[speed]);
+    }
+  }, [playing, i, speed, voice, text, step, steps.length]);
+
+  const go = (k) => { stopSpeaking(); setI(Math.max(0, Math.min(steps.length - 1, k))); };
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+      if (e.key === "ArrowRight") go(i + 1);
+      if (e.key === "ArrowLeft") go(i - 1);
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  });
+
+  if (!data) return <div className="walk card"><Loader2 className="spin" size={18} /> Pip is getting ready to run your code…</div>;
+  if (steps.length <= 1 && data.error) return <div className="walk card"><div className="notice bad">{data.error}</div><button className="btn sm" onClick={onClose}>Close</button></div>;
+
+  const lines = code.split("\n");
+  const mood = step.event === "exception" || (step.event === "done" && data.error) ? "oops" : step.event === "return" || step.event === "done" ? "wow" : i % 3 === 2 ? "think" : "point";
+  const before = Object.fromEntries((prev?.frames || []).flatMap(([f, vars]) => vars.map(([k, v]) => [`${f}.${k}`, v])));
+  const shownOut = step.event === "done" ? data.output : data.output.slice(0, step.out);
+
+  return (
+    <div className="walk card" role="region" aria-label="Step-by-step walkthrough">
+      <div className="walk-head">
+        <strong>▶ Watch it run</strong>
+        <span className="faint small">Step {i + 1} of {steps.length}</span>
+        <span className="grow" />
+        <button className="icon-btn sm" onClick={() => { stopSpeaking(); onClose(); }} aria-label="Close walkthrough"><X size={16} /></button>
+      </div>
+      <div className="walk-grid">
+        <div className="walk-code" aria-label="Code">
+          {lines.map((l, k) => {
+            const n = k + 1;
+            const cls = step.line === n && step.event !== "done" ? "cur" : prev && prev.line === n ? "prev" : "";
+            return (
+              <div key={k} className={`wl ${cls}`}>
+                <span className="wl-n">{cls === "cur" ? "▶" : n}</span>
+                <code dangerouslySetInnerHTML={{ __html: highlight(l) || " " }} />
+              </div>
+            );
+          })}
+        </div>
+        <div className="walk-stage">
+          <div className="pip-say">
+            <Pip size={64} mood={mood} />
+            <div className="say-bubble" aria-live="polite"><Rich text={text} /></div>
+          </div>
+          <div className="mem">
+            <div className="lbl">Memory (variables)</div>
+            {step.frames.every(([, v]) => !v.length) && <div className="faint small">Empty so far. Boxes appear here when variables are created.</div>}
+            {step.frames.map(([fname, vars]) => vars.length > 0 && (
+              <div key={fname} className="mem-frame">
+                <div className="mem-frame-name">{fname === "Main program" ? "Main program" : `Inside ${fname}`}</div>
+                <div className="mem-boxes">
+                  {vars.map(([k, v, kind]) => <MemoryBox key={k} name={k} value={v} kind={kind} changed={before[`${fname}.${k}`] !== v} />)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="walk-out">
+        <div className="lbl">Screen (output)</div>
+        <pre>{shownOut || <span className="faint">Nothing printed yet</span>}{step.event === "done" && data.error && <span className="err">{"\n"}{data.error}</span>}</pre>
+      </div>
+      <div className="walk-controls">
+        <button className="icon-btn" onClick={() => { go(0); setPlaying(false); }} aria-label="Restart"><SkipBack size={17} /></button>
+        <button className="icon-btn" onClick={() => go(i - 1)} aria-label="Previous step"><ChevronLeft size={18} /></button>
+        <button className="btn primary play-btn" onClick={() => { if (i >= steps.length - 1) go(0); setPlaying(!playing); }}>
+          {playing ? <><Pause size={16} /> Pause</> : <><Play size={16} /> {i === 0 ? "Play" : "Continue"}</>}
+        </button>
+        <button className="icon-btn" onClick={() => go(i + 1)} aria-label="Next step"><ChevronRight size={18} /></button>
+        <button className="icon-btn" onClick={() => go(steps.length - 1)} aria-label="Skip to the end"><SkipForward size={17} /></button>
+        <input type="range" className="grow" min="0" max={steps.length - 1} value={i} onChange={(e) => go(+e.target.value)} aria-label="Scrub through the steps" />
+        <select className="input" style={{ width: "auto", padding: "6px 8px" }} value={speed} onChange={(e) => setSpeed(e.target.value)} aria-label="Speed">
+          <option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option>
+        </select>
+        <button className={`icon-btn ${voice ? "on" : ""}`} onClick={() => { setVoice(!voice); if (voice) stopSpeaking(); else speak(text); }} aria-label={voice ? "Turn voice off" : "Turn voice on"} title="Pip reads each step aloud">
+          {voice ? <Volume2 size={17} /> : <VolumeX size={17} />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Every line with a simple explanation next to it.
+export function LineByLine({ code, lang = "auto", explain = {} }) {
+  const rows = explainLines(code, lang, explain);
+  return (
+    <div className="lbl-table" role="table" aria-label="Line by line explanation">
+      {rows.map((r, k) => r.text && (
+        <div key={k} className="lbl-row" role="row">
+          <span className="wl-n">{k + 1}</span>
+          <code dangerouslySetInnerHTML={{ __html: lang === "sql" ? r.line.replace(/</g, "&lt;") : highlight(r.line.trim()) }} />
+          <div className="lbl-text"><Rich text={r.text} /></div>
+          <SpeakButton text={r.text} />
+        </div>
+      ))}
+    </div>
+  );
+}

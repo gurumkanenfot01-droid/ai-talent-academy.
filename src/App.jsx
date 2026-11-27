@@ -7,6 +7,7 @@ import Cv from "./screens/Cv.jsx";
 import Certificates from "./screens/Certificates.jsx";
 import Account from "./screens/Account.jsx";
 import Teacher from "./screens/Teacher.jsx";
+import Pictures from "./screens/Pictures.jsx";
 import LogoMark from "./components/Logo.jsx";
 import { useAuth } from "./lib/auth.js";
 import { cloudEnabled } from "./lib/supa.js";
@@ -52,6 +53,7 @@ export default function App() {
     case "certificates": page = <Certificates />; break;
     case "account": page = <Account />; break;
     case "teacher": page = <Teacher />; break;
+    case "pictures": page = <Pictures />; break;
     default: page = <Home />;
   }
   const initial = (auth.profile?.full_name || auth.session?.user?.email || "?").trim()[0]?.toUpperCase();

@@ -57,5 +57,20 @@ export const COURSES = {
   skills: { id: "skills", title: "AI Platform Skills", parts: PARTS, modules: SKILLS, route: "modules" },
   python: { id: "python", title: "Python Programming: Beginner to Advanced", parts: PY_PARTS, modules: PY_MODULES, route: "python" },
 };
+// Cartoon illustrations shown at the top of these lessons ("Picture it").
+const PICTURES = {
+  "py-how-programming-works": "computer", "py-programming-logic": "algorithm", "py-first-program": "computer",
+  "py-variables-lesson": "variable", "py-datatypes-lesson": "variable", "py-strings-basics": "string",
+  "py-input-basics": "computer", "py-if-else": "if", "py-logic-match": "if", "py-loops-basics": "loop",
+  "py-loop-control": "loop", "py-lists-tuples": "list", "py-dictionaries": "dict", "py-functions-basics": "function",
+  "py-functions-scope": "function", "py-exceptions": "error", "py-debugging": "error", "py-files-basics": "file",
+  "py-files-paths": "file", "py-classes": "class", "py-oop-pillars": "class", "py-data-structures": "stackqueue",
+  "py-algo-thinking": "algorithm", "py-db-concepts": "database", "py-sql-advanced": "database", "py-apis-lesson": "api",
+  "python": "variable", "sql": "database", "debugging": "error", "ai-apis": "api", "data-analysis": "list",
+};
+for (const m of [...SKILLS, ...PY_MODULES]) {
+  if (PICTURES[m.id] && !m.blocks.some((b) => b.t === "illus")) m.blocks.unshift({ t: "illus", name: PICTURES[m.id] });
+}
+
 export const moduleById = Object.fromEntries([...SKILLS, ...PY_MODULES].map((m) => [m.id, m]));
 export const PASS_MARK = 0.7;

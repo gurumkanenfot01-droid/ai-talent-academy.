@@ -28,7 +28,7 @@ function start() {
 export function warmUp() { if (!worker) start(); return readyPromise; }
 export function onReady(f) { listeners.add(f); return () => listeners.delete(f); }
 
-export async function runPython(code, { tests, stdin } = {}) {
+export async function runPython(code, { tests, stdin, trace } = {}) {
   warmUp();
   await readyPromise;
   const id = ++seq;
@@ -40,6 +40,6 @@ export async function runPython(code, { tests, stdin } = {}) {
       resolve({ output: "", error: "Stopped: your code ran for more than 12 seconds. Is there a loop that never ends?", results: tests ? tests.map((t) => ({ name: t.name, pass: false, msg: "Timed out" })) : null });
     }, TIMEOUT_MS);
     pending.set(id, { resolve, timer });
-    worker.postMessage({ id, code, tests, stdin });
+    worker.postMessage({ id, code, tests, stdin, trace });
   });
 }

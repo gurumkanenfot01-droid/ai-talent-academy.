@@ -63,7 +63,7 @@ export default function Home() {
       <section className="section">
         <div className="section-head">
           <div><div className="eyebrow">Second course</div><h2>Python Programming: Beginner to Advanced</h2></div>
-          <a href="#/python" className="btn sm">Open the course <ArrowRight size={15} /></a>
+          <div className="row" style={{ gap: 8 }}><a href="#/pictures" className="btn sm">Picture guide</a><a href="#/python" className="btn sm">Open the course <ArrowRight size={15} /></a></div>
         </div>
         <p className="muted" style={{ marginTop: -6, maxWidth: 720 }}>No coding experience needed. Learn how programming works, set up Python, and write real code with exercises checked instantly in your browser.</p>
         <div className="grid g2">{PY_PARTS.map((p) => <PartCard key={p.id} part={p} st={st} />)}</div>
