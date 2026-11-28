@@ -39,7 +39,7 @@ function sectionCards(sec, fallbackTitle) {
   const theme = matchTheme(sec.title || fallbackTitle, sec.blocks.map((b) => (Array.isArray(b.x) ? b.x.join(" ") : typeof b.x === "string" ? b.x : "")).join(" "));
   const cards = [];
   let cur = null;
-  const fresh = () => { cur = { kind: "content", title: sec.title || fallbackTitle, theme, parts: [], w: 0 }; cards.push(cur); };
+  const fresh = () => { cur = { kind: "content", title: sec.title || fallbackTitle, theme, parts: [], w: 0, first: !cards.length }; cards.push(cur); };
   for (const b of sec.blocks) {
     if (b.t === "p") {
       for (const line of splitLines(plain(b.x), 12)) {
@@ -84,6 +84,10 @@ function assemble({ title, meta, learn, secs, questions, exampleOnce = true }) {
     quiz.forEach((q, k) => cards.push({ kind: "quiz", question: q, n: k + 1, of: quiz.length }));
   }
   cards.push({ kind: "result" });
+  // Photos: the intro has one; a content card gets one when its topic changes.
+  let last = cards.find((c) => c.theme)?.theme?.id;
+  cards[0].theme = cards.find((c) => c.theme)?.theme;
+  for (const c of cards) if (c.kind === "content" && c.first && c.theme?.id !== last) { c.photo = true; last = c.theme.id; }
   return { cards, quiz, need: Math.ceil(quiz.length * 0.6) };
 }
 

@@ -8,6 +8,7 @@ import Certificates from "./screens/Certificates.jsx";
 import Account from "./screens/Account.jsx";
 import Teacher from "./screens/Teacher.jsx";
 import Pictures from "./screens/Pictures.jsx";
+import Credits from "./screens/Credits.jsx";
 import Practice from "./screens/Practice.jsx";
 import Career from "./screens/Career.jsx";
 import CvLab from "./screens/CvLab.jsx";
@@ -73,6 +74,7 @@ export default function App() {
     case "account": page = <Account />; break;
     case "teacher": page = <Teacher />; break;
     case "pictures": page = <Pictures />; break;
+    case "credits": page = <Credits />; break;
     case "practice": page = <Practice route={route} />; break;
     case "career": page = <Career />; break;
     case "cvlab": page = <CvLab />; break;

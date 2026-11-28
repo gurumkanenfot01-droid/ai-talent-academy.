@@ -102,6 +102,7 @@ export default function Home() {
           </div>
         ))}
       </section>
+      <p className="small faint" style={{ textAlign: "center", margin: "28px 0 8px" }}><a href="#/credits">Photo credits</a></p>
     </>
   );
 }

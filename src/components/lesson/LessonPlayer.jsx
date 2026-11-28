@@ -1,7 +1,7 @@
 // Focused, card-by-card lesson player: one idea per screen, quick checks, a final quiz.
 import { useEffect, useMemo, useState } from "react";
 import { X, ChevronLeft, CheckCircle2, XCircle, Volume2, Lightbulb, RotateCcw, ArrowRight, Trophy, AlertTriangle, Sparkles } from "lucide-react";
-import ConceptArt from "../visual/ConceptArt.jsx";
+import LessonPhoto from "../visual/LessonPhoto.jsx";
 import Illustration from "../Illustrations.jsx";
 import Flowchart from "../Flowchart.jsx";
 import Pip from "../Pip.jsx";
@@ -71,14 +71,14 @@ export default function LessonPlayer({ deck, onClose, onAnswer, onFinish, nextHr
   if (card.kind === "intro") body = (
     <div className="lp-intro">
       <div className="lp-meta">{card.meta}</div>
-      <div className="lp-hero"><ConceptArt theme={cards.find((c) => c.theme)?.theme || { id: "default", hero: "📘", around: ["💡", "⭐", "✅"], colors: ["#99F6E4", "#0E8C83"], label: "Lesson" }} compact /></div>
+      <div className="lp-hero"><LessonPhoto theme={card.theme || { id: "default", hero: "📘", around: ["💡", "⭐", "✅"], colors: ["#99F6E4", "#0E8C83"], label: "Lesson" }} seed={card.title} compact /></div>
       <h1>{card.title}</h1>
       {card.learn?.length > 0 && <><div className="lp-sub">In this lesson you'll learn</div><ul>{card.learn.map((l, k) => <li key={k}>{l}</li>)}</ul></>}
     </div>
   );
   else if (card.kind === "content" || card.kind === "example" || card.kind === "tip" || card.kind === "warn") body = (
     <div className={`lp-card ${card.kind}`}>
-      {card.kind !== "tip" && card.kind !== "warn" && <div className="lp-hero"><ConceptArt theme={card.theme} compact /></div>}
+      {card.photo && <div className="lp-hero"><LessonPhoto theme={card.theme} seed={card.title} compact /></div>}
       <h2 className="lp-title"><span className="lp-emoji">{card.kind === "tip" ? "💡" : card.kind === "warn" ? "⚠️" : card.kind === "example" ? "🌍" : card.theme?.hero}</span>{card.title}</h2>
       <div className="lp-text">{card.parts.map((p, k) => p.t === "list" ? <ul key={k}>{p.x.map((x, j) => <li key={j}><Rich text={x} /></li>)}</ul> : <p key={k}><Rich text={p.x} /></p>)}</div>
       <div className="lp-tools">

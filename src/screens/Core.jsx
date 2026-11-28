@@ -8,7 +8,7 @@ import { CORE, GROUPS, INTRO, ORDER, RATINGS, coreById } from "../core/index.js"
 import { stepById } from "../pathway/steps.js";
 import { useStore, savePath } from "../lib/store.js";
 import LessonVideo from "../components/visual/LessonVideo.jsx";
-import ConceptArt from "../components/visual/ConceptArt.jsx";
+import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import SimpleExample from "../components/visual/SimpleExample.jsx";
 import { lessonSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
@@ -217,7 +217,7 @@ function SkillPage({ s, st, locks }) {
         </div>
       </div>
 
-      <div style={{ marginTop: 14 }}><ConceptArt theme={matchTheme(s.title, `${s.def} ${s.example}`)} title={s.title} height={150} /></div>
+      <div style={{ marginTop: 14 }}><LessonPhoto theme={matchTheme(s.title, `${s.def} ${s.example}`)} title={s.title} seed={s.title} height={190} /></div>
       <div className="card" style={{ marginTop: 14 }}>
         <div className="row"><h3 className="grow">Line by line, in simple words</h3><button className="btn sm ghost" onClick={() => speak(s.simple.join(" "))}><Volume2 size={15} /> Read all</button></div>
         <ol className="simple-lines">{s.simple.map((l, k) => <li key={k}>{l}</li>)}</ol>

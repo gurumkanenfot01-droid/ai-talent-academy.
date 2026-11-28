@@ -930,3 +930,18 @@ body.rc-live .ai-fab { display: none; }
 .cp-leads-n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--navy); font-weight: 800; font-size: .82rem; }
 .cp-leads-t { display: block; font-size: .85rem; opacity: .75; margin-top: 2px; }
 .cp-cta { width: 100%; margin-top: 14px; justify-content: center; }
+
+/* ---------- Real lesson photos */
+.lesson-photo { position: relative; margin: 0; border-radius: 20px; overflow: hidden; background: var(--surface-2); box-shadow: var(--shadow); }
+.lesson-photo img { display: block; width: 100%; height: var(--h, auto); aspect-ratio: 16 / 9; object-fit: cover; }
+.lesson-photo[style*="--h"] img { aspect-ratio: auto; }
+.lesson-photo::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(transparent, rgba(4, 14, 30, .55)); pointer-events: none; }
+.lesson-photo figcaption { position: absolute; left: 14px; bottom: 12px; right: 14px; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #fff; font-weight: 700; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+.lesson-photo figcaption .ca-tag { text-shadow: none; }
+.lp-credit { position: absolute; z-index: 2; right: 8px; top: 8px; max-width: 70%; padding: 2px 8px; border-radius: 999px; background: rgba(4, 14, 30, .5); color: #fff !important; font-size: .64rem; font-weight: 600; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; backdrop-filter: blur(4px); opacity: .85; }
+.lp-hero .lesson-photo { margin: 0 0 16px; }
+.lp-hero .lesson-photo img { aspect-ratio: 16 / 10; }
+.credit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
+.credit-card { margin: 0; padding: 0; overflow: hidden; }
+.credit-card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.credit-card figcaption { padding: 10px 12px; line-height: 1.5; overflow-wrap: anywhere; }

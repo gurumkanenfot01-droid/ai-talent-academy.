@@ -16,7 +16,7 @@ import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
 import { stepDeck } from "../lesson/decks.js";
 import { Play } from "lucide-react";
 import LessonVideo from "../components/visual/LessonVideo.jsx";
-import ConceptArt from "../components/visual/ConceptArt.jsx";
+import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import SimpleExample from "../components/visual/SimpleExample.jsx";
 import { lessonSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
@@ -94,7 +94,7 @@ function Learn({ step, nextTab, gates }) {
       <LessonVideo key={step.id} title={`Video lesson: Step ${step.number} ${step.name}`} slides={lessonSlides({ title: `Step ${step.number}: ${step.name}`, summary: step.tagline, sections: step.learn.map(([h, t]) => ({ title: h, blocks: [{ t: "p", x: t }] })) })} />
       {step.learn.map(([h, text], i) => (
         <section key={i} className="card learn-card">
-          <ConceptArt theme={matchTheme(h, text)} title={h} height={120} compact />
+          <LessonPhoto theme={matchTheme(h, text)} title={h} seed={h} height={150} compact />
           <div className="learn-head"><span className="learn-num">{i + 1}</span><h3>{h}</h3></div>
           <div className="learn-actions">
             <button className="chip-btn" onClick={() => openExplain(text)}><Lightbulb size={15} /> Explain line by line</button>

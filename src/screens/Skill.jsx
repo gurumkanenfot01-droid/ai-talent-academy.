@@ -11,7 +11,7 @@ import Flowchart from "../components/Flowchart.jsx";
 import SqlBlock from "../components/SqlBlock.jsx";
 import Illustration from "../components/Illustrations.jsx";
 import LessonVideo from "../components/visual/LessonVideo.jsx";
-import ConceptArt from "../components/visual/ConceptArt.jsx";
+import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import SimpleExample from "../components/visual/SimpleExample.jsx";
 import { lessonSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
@@ -48,7 +48,7 @@ function Sections({ skill }) {
     return (
       <section key={k} className="lesson-sec">
         {sec.title && <h3>{sec.title}</h3>}
-        {sec.title && !hasPicture && <ConceptArt theme={theme} title={sec.title} height={150} />}
+        {sec.title && !hasPicture && <LessonPhoto theme={theme} title={sec.title} seed={sec.title} height={190} />}
         {sec.blocks.map((b, j) => <Block key={j} b={b} />)}
         {shows && <SimpleExample theme={fresh ? theme : { ...theme, example: null }} title={sec.title || skill.title} text={text.slice(0, 2500)} />}
       </section>
