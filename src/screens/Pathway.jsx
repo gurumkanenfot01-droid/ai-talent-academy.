@@ -10,6 +10,11 @@ import { pathwayProgress, trackReady, LIVE_SHARE } from "../pathway/progress.js"
 import { PLATFORMS, TRACKS } from "../pathway/platforms.js";
 import { useStore, savePath } from "../lib/store.js";
 import { openExplain } from "../components/ai/bus.js";
+import LessonVideo from "../components/visual/LessonVideo.jsx";
+import ConceptArt from "../components/visual/ConceptArt.jsx";
+import SimpleExample from "../components/visual/SimpleExample.jsx";
+import { lessonSlides } from "../visual/slides.js";
+import { matchTheme } from "../visual/themes.js";
 import { Lightbulb, ListChecks } from "lucide-react";
 
 const pctTxt = (x) => `${Math.round(x * 100)}%`;
@@ -67,12 +72,17 @@ function Learn({ step, nextTab }) {
   const read = (i, text) => { if (on === i) { stopSpeaking(); setOn(null); } else { setOn(i); speak(text, () => setOn(null)); } };
   return (
     <div className="stack" style={{ marginTop: 16 }}>
+      <LessonVideo key={step.id} title={`Video lesson: Step ${step.number} ${step.name}`} slides={lessonSlides({ title: `Step ${step.number}: ${step.name}`, summary: step.tagline, sections: step.learn.map(([h, t]) => ({ title: h, blocks: [{ t: "p", x: t }] })) })} />
       {step.learn.map(([h, text], i) => (
         <section key={i} className="card learn-card">
+          <ConceptArt theme={matchTheme(h, text)} title={h} height={120} compact />
           <div className="row"><span className="learn-num">{i + 1}</span><h3 className="grow">{h}</h3>
             <button className="btn sm ghost" onClick={() => openExplain(text)}><Lightbulb size={15} /> Explain line by line</button>
             <button className="btn sm ghost" onClick={() => read(i, `${h}. ${text}`)}><Volume2 size={15} /> {on === i ? "Stop" : "Read aloud"}</button></div>
           <div className="learn-text">{text}</div>
+          {matchTheme(h, text).example && step.learn.findIndex(([hh, tt]) => matchTheme(hh, tt).example) === i
+            ? <div style={{ marginTop: 12 }}><SimpleExample theme={matchTheme(h, text)} title={h} text={text} /></div>
+            : null}
         </section>
       ))}
       {step.site && <a className="btn" href={step.site} target="_blank" rel="noreferrer" style={{ width: "fit-content" }}><ExternalLink size={16} /> {step.platform}'s official website</a>}

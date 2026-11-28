@@ -83,6 +83,12 @@ Upload a CV (PDF, Word .docx or text, or paste it). The analysis runs **on the d
 ## 30 Core Skills Checklist (`#/core`)
 Built from the guide *Core Skills for AI & Data Work Platforms*: Group A core skills (1–10), Group B AI training, evaluation and data skills (11–20), Group C technical and specialist skills (21–30), plus the recommended learning order and "how to use this checklist". Each skill (`#/core/1`–`#/core/30`) has the guide's definition, a line-by-line simple explanation, a task example, common mistakes, practice links, a self-rating (Beginner / Developing / Confident) and a two-question quick check where every option is explained. Each skill belongs to a Pathway step and must be passed there. Learners can download their checklist as CSV; the page warns when someone rates a skill Confident without passing its check. Content: `src/core/`.
 
+## Video lessons, colour pictures and simple examples
+Every lecture (all 92 lessons, the 30 core skills and every Pathway step) now has:
+- **A video lesson** at the top: a narrated, animated slideshow built automatically from the lesson itself: colour pictures, points appearing as they're spoken, code slides with explanations, tips, a simple example and a recap. Captions, 0.75×/1×/1.25× speed, voice on/off and full screen. It uses the device's voice, so it works offline. (`src/visual/slides.js`, `src/components/visual/LessonVideo.jsx`)
+- **A colour picture for each section**, picked by topic from 45 themes (labelling, fact-checking, loops, databases, medicine and more). The 15 hand-drawn cartoon scenes are kept where they exist. (`src/visual/themes.js`, `ConceptArt.jsx`)
+- **A "Simple example" card** with an everyday comparison (a variable is a labelled box, a loop is washing every plate, a rubric is a marking scheme), with read-aloud and line-by-line. When the AI is on, **Another simple example** asks Claude for a fresh one. (`SimpleExample.jsx`, `api/ai.js` mode `example`)
+
 ## Explain mode and Ask AI
 - **Explain** (lightbulb in the top bar): when on, tapping any sentence, paragraph, heading, list item, task, answer or code block opens a line-by-line panel: each line in simple words, an example, words to know, and read-aloud. Selecting any words shows an **Explain** button too.
 - **Ask AI** (bottom right): Pip answers questions about the current page and the whole site, in simple English, with links. Answers can be read aloud or explained line by line.

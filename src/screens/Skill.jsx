@@ -10,6 +10,46 @@ import PartIcon from "../components/PartIcon.jsx";
 import Flowchart from "../components/Flowchart.jsx";
 import SqlBlock from "../components/SqlBlock.jsx";
 import Illustration from "../components/Illustrations.jsx";
+import LessonVideo from "../components/visual/LessonVideo.jsx";
+import ConceptArt from "../components/visual/ConceptArt.jsx";
+import SimpleExample from "../components/visual/SimpleExample.jsx";
+import { lessonSlides } from "../visual/slides.js";
+import { matchTheme } from "../visual/themes.js";
+
+// Group the lesson into sections (one per heading) so each gets a picture and a simple example.
+function sections(blocks) {
+  const out = [];
+  let cur = { title: null, blocks: [] };
+  for (const b of blocks) {
+    if (b.t === "h") { if (cur.title || cur.blocks.length) out.push(cur); cur = { title: b.x, blocks: [] }; }
+    else cur.blocks.push(b);
+  }
+  if (cur.title || cur.blocks.length) out.push(cur);
+  return out;
+}
+const textOf = (bs) => bs.map((b) => (Array.isArray(b.x) ? b.x.join(" ") : typeof b.x === "string" && b.t !== "code" ? b.x : "")).join(" ");
+
+function Sections({ skill }) {
+  const secs = sections(skill.blocks);
+  const used = new Set();
+  return secs.map((sec, k) => {
+    const text = textOf(sec.blocks);
+    let theme = matchTheme(sec.title || skill.title, text);
+    if (theme.id === "default") theme = matchTheme(skill.title, `${skill.summary} ${text}`);
+    const shows = !!sec.title || k === secs.length - 1;
+    const fresh = shows && theme.example && !used.has(theme.id);
+    if (fresh) used.add(theme.id);
+    const hasPicture = sec.blocks.some((b) => b.t === "illus" || b.t === "flow");
+    return (
+      <section key={k} className="lesson-sec">
+        {sec.title && <h3>{sec.title}</h3>}
+        {sec.title && !hasPicture && <ConceptArt theme={theme} title={sec.title} height={150} />}
+        {sec.blocks.map((b, j) => <Block key={j} b={b} />)}
+        {shows && <SimpleExample theme={fresh ? theme : { ...theme, example: null }} title={sec.title || skill.title} text={text.slice(0, 2500)} />}
+      </section>
+    );
+  });
+}
 
 function Block({ b }) {
   if (b.t === "p") return <p><Rich text={b.x} /></p>;
@@ -73,8 +113,12 @@ export default function Skill({ id }) {
         <Briefcase size={15} /> Used by: {skill.roles.map((role) => <span key={role} className="chip">{role}</span>)}
       </div>
 
+      <div style={{ marginTop: 22 }}>
+        <LessonVideo key={skill.id} title={`Video lesson: ${skill.title}`} slides={lessonSlides({ title: skill.title, summary: skill.summary, blocks: skill.blocks })} />
+      </div>
+
       <div className="lesson-body" style={{ marginTop: 24 }}>
-        {skill.blocks.map((b, k) => <Block key={k} b={b} />)}
+        <Sections skill={skill} />
       </div>
 
       <div className="section">

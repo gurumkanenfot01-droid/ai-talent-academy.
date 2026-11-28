@@ -7,6 +7,11 @@ import { openExplain } from "../components/ai/bus.js";
 import { CORE, GROUPS, INTRO, ORDER, RATINGS, coreById } from "../core/index.js";
 import { stepById } from "../pathway/steps.js";
 import { useStore, savePath } from "../lib/store.js";
+import LessonVideo from "../components/visual/LessonVideo.jsx";
+import ConceptArt from "../components/visual/ConceptArt.jsx";
+import SimpleExample from "../components/visual/SimpleExample.jsx";
+import { lessonSlides } from "../visual/slides.js";
+import { matchTheme } from "../visual/themes.js";
 
 const passed = (st, s) => (st.path?.[s.id]?.best ?? 0) >= 1;
 const rating = (st, s) => st.path?.[`rate:${s.id}`] || null;
@@ -157,6 +162,16 @@ function SkillPage({ s, st }) {
       <a href="#/core" className="btn ghost sm"><ArrowLeft size={16} /> All 30 skills</a>
       <div className="eyebrow" style={{ marginTop: 12 }}>Group {s.group} · Skill {s.n} of 30 · Pathway Step {step.number}: {step.name}</div>
       <h1 style={{ fontSize: "2rem", marginTop: 6 }}>{s.title}</h1>
+      <div style={{ marginTop: 16 }}>
+        <LessonVideo key={s.id} title={`Video lesson: ${s.title}`} slides={lessonSlides({
+          title: s.title, summary: s.def,
+          sections: [
+            { title: "In simple words", blocks: [{ t: "list", x: s.simple }] },
+            { title: "In a real task", blocks: [{ t: "p", x: s.example }] },
+            { title: "Common mistakes", blocks: [{ t: "warn", x: s.mistakes.join(" ") }] },
+          ],
+        })} />
+      </div>
 
       <div className="card stack" style={{ marginTop: 16 }}>
         <div className="lbl">What the skill means</div>
@@ -167,6 +182,7 @@ function SkillPage({ s, st }) {
         </div>
       </div>
 
+      <div style={{ marginTop: 14 }}><ConceptArt theme={matchTheme(s.title, `${s.def} ${s.example}`)} title={s.title} height={150} /></div>
       <div className="card" style={{ marginTop: 14 }}>
         <div className="row"><h3 className="grow">Line by line, in simple words</h3><button className="btn sm ghost" onClick={() => speak(s.simple.join(" "))}><Volume2 size={15} /> Read all</button></div>
         <ol className="simple-lines">{s.simple.map((l, k) => <li key={k}>{l}</li>)}</ol>
@@ -177,6 +193,7 @@ function SkillPage({ s, st }) {
         <div className="card"><div className="lbl">Common mistakes</div><ul style={{ margin: "6px 0 0", paddingLeft: 20 }}>{s.mistakes.map((m, k) => <li key={k}>{m}</li>)}</ul></div>
       </div>
 
+      <div style={{ marginTop: 14 }}><SimpleExample theme={matchTheme(s.title, `${s.def} ${s.example}`)} title={s.title} text={`${s.def}\n${s.example}`} /></div>
       <div className="card" style={{ marginTop: 14 }}>
         <div className="lbl">Practise it here until you're confident</div>
         <div className="chips" style={{ marginTop: 8 }}>{s.practise.map(([label, href]) => <a key={href} href={href} className="pick">{label} →</a>)}</div>
