@@ -82,13 +82,18 @@ function CvStep({ iv, next }) {
 function RoleStep({ iv, next }) {
   return (
     <div className="stack">
-      <div className="grid g2">
-        {ROLES.map((r) => (
-          <button key={r.id} className={`card iv-role${iv.role === r.id ? " on" : ""}`} onClick={() => setInterview({ role: r.id })} aria-pressed={iv.role === r.id}>
-            <b>{r.name}</b><span className="small muted">{r.blurb}</span>
-          </button>
-        ))}
-      </div>
+      {[["Platform interviews", ROLES.filter((r) => !r.domain)], ["Domain (expert) interviews", ROLES.filter((r) => r.domain)]].map(([label, list]) => (
+        <div key={label} className="stack">
+          <div className="lbl">{label}</div>
+          <div className="grid g2">
+            {list.map((r) => (
+              <button key={r.id} className={`card iv-role${iv.role === r.id ? " on" : ""}`} onClick={() => setInterview({ role: r.id })} aria-pressed={iv.role === r.id}>
+                <b>{r.name}</b><span className="small muted">{r.blurb}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
       <div className="row wrap">
         <b>Length:</b>
         {[[5, "Quick: 5 questions"], [8, "Full: 8 questions"]].map(([n, l]) => <button key={n} className={`pick${iv.length === n ? " on" : ""}`} onClick={() => setInterview({ length: n })}>{l}</button>)}

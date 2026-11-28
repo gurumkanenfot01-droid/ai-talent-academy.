@@ -10,6 +10,7 @@ import { STEPS } from "../pathway/steps.js";
 import { HowLive } from "./Pathway.jsx";
 import Illustration from "../components/Illustrations.jsx";
 import Rich from "../components/Rich.jsx";
+import { GuideGrid, GuidePage } from "./Guides.jsx";
 import { openExplain } from "../components/ai/bus.js";
 import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import { matchTheme } from "../visual/themes.js";
@@ -58,9 +59,19 @@ function Hub() {
           <p className="muted" style={{ margin: "6px 0 0" }}>Four core task types. <strong>Learn first</strong> (definitions, a short lesson and a narrated video), then practise Easy, Medium and Hard sets with instant feedback that explains <strong>every option</strong>, step by step.</p>
         </div>
       </div>
-      <section className="live-hub">
+      <nav className="pr-tabs" aria-label="Practice sections">
+        <a href="#pr-howto" onClick={(e) => { e.preventDefault(); document.getElementById("pr-howto")?.scrollIntoView({ behavior: "smooth" }); }}><BookOpen size={16} /> How-to guides</a>
+        <a href="#pr-live" onClick={(e) => { e.preventDefault(); document.getElementById("pr-live")?.scrollIntoView({ behavior: "smooth" }); }}><Play size={16} /> Live tasks</a>
+        <a href="#pr-drills" onClick={(e) => { e.preventDefault(); document.getElementById("pr-drills")?.scrollIntoView({ behavior: "smooth" }); }}><Target size={16} /> Practice drills</a>
+        <a href="#/assessments"><CheckCircle2 size={16} /> Tests</a>
+      </nav>
+      <section className="section" id="pr-howto" style={{ scrollMarginTop: 90 }}>
+        <div className="section-head"><div><div className="eyebrow">Step 1</div><h2>How to do each task</h2><p className="muted" style={{ margin: "4px 0 0" }}>A clear method for every common task type, with do's, don'ts, a video and where to practise.</p></div></div>
+        <GuideGrid />
+      </section>
+      <section className="live-hub" id="pr-live" style={{ scrollMarginTop: 90 }}>
         <div className="section-head" style={{ marginBottom: 10 }}>
-          <div><div className="eyebrow">Live tasks</div><h2>Do real platform tasks, live and timed</h2>
+          <div><div className="eyebrow">Step 2 · Live tasks</div><h2>Do real platform tasks, live and timed</h2>
             <p className="muted" style={{ margin: "4px 0 0" }}>The same workflow as real AI-training platforms: instructions, task type, timer, your answer, then full feedback. One free sample per platform:</p></div>
         </div>
         <div className="grid g3">
@@ -93,7 +104,8 @@ function Hub() {
           <a className="btn primary" href={`#/practice/${cur.type}/${cur.tier}`}>Resume session</a>
         </div>
       )}
-      <div className="stack" style={{ marginTop: 24 }}>
+      <div className="section-head" id="pr-drills" style={{ marginTop: 32, scrollMarginTop: 90 }}><div><div className="eyebrow">Step 3</div><h2>Practice drills: Easy, Medium, Hard</h2></div></div>
+      <div className="stack">
         {TYPES.map((t) => {
           const I = ICONS[t.icon] || Tags;
           const mastered = TIERS.reduce((a, tier) => a + tierStats(p, t.id, tier.id).correct, 0);
@@ -254,6 +266,7 @@ function Session({ type, tier }) {
 }
 
 export default function Practice({ route }) {
+  if (route[1] === "how-to") return route[2] ? <GuidePage key={route[2]} id={route[2]} /> : <div className="page"><a href="#/practice" className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> Practice</a><div className="eyebrow" style={{ marginTop: 12 }}>How to do tasks</div><h1 style={{ marginTop: 6 }}>Step-by-step task guides</h1><div style={{ marginTop: 18 }}><GuideGrid /></div></div>;
   const type = typeById[route[1]];
   if (!type) return <Hub />;
   if (route[2] && TIERS.some((t) => t.id === route[2])) return <Session key={`${type.id}-${route[2]}`} type={type} tier={route[2]} />;

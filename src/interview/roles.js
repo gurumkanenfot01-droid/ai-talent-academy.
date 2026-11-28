@@ -1,3 +1,4 @@
+import { DOMAIN_DEFS } from "./domainQs.js";
 // Interview types and their question banks. Each question has a kind:
 // intro | story (answer with STAR) | knowledge (explain a concept) | scenario (what would you do) | motivation
 // checks: what a strong answer mentions (words or /regex/).
@@ -80,4 +81,12 @@ export const ROLES = [
   { id: "coding", name: "Coding & AI code evaluation", blurb: "Evaluating and writing code for AI models.", focus: ["Python basics explained clearly", "Testing and edge cases", "Debugging process", "Comparing two code answers fairly"], pool: [INTRO, CODE_EVAL, DEBUG, LIST_TUPLE, MISTAKE, WHY_AI] },
   { id: "general", name: "General AI trainer / annotator", blurb: "Entry-level labelling, rating and writing tasks.", focus: ["Attention to detail", "Following instructions", "Reliability", "Clear, simple writing"], pool: [INTRO, WHY_AI, AMBIGUOUS, MISTAKE, AVAIL, FEEDBACK] },
 ];
+// Domain interviews (data in domainQs.js), built from the shared questions above.
+const SHARED = { INTRO, WHY_AI, MISTAKE, PRESSURE, FEEDBACK, DISAGREE_RULE, AMBIGUOUS, COMPARE_HOW, HALLUC, RUBRIC_Q, DOMAIN, AVAIL };
+export const DOMAINS = DOMAIN_DEFS.map((d) => ({ ...d, domain: true, pool: [SHARED[d.common[0]], ...d.questions, ...d.common.slice(1).map((k) => SHARED[k])] }));
+ROLES.push(...DOMAINS);
+export const PLATFORM_ROLES = ROLES.filter((r) => !r.domain);
 export const roleById = Object.fromEntries(ROLES.map((r) => [r.id, r]));
+
+// Shared building blocks for the domain interviews (see domains.js).
+export { q, C, INTRO, WHY_AI, MISTAKE, PRESSURE, FEEDBACK, DISAGREE_RULE, AMBIGUOUS, COMPARE_HOW, HALLUC, RUBRIC_Q, DOMAIN, AVAIL };

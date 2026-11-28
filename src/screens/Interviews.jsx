@@ -1,0 +1,160 @@
+// Interviews hub: ways to practise, interviews by domain and by platform, a question bank and tips.
+import { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3, Briefcase, Mic, MessagesSquare, Building2, ArrowRight, ArrowLeft, Volume2, Lightbulb, CheckCircle2, ListChecks, Star } from "lucide-react";
+import { ROLES, DOMAINS, PLATFORM_ROLES, roleById } from "../interview/roles.js";
+import { useInterview, setInterview } from "../interview/storage.js";
+import { speak } from "../components/Walkthrough.jsx";
+import { openExplain } from "../components/ai/bus.js";
+import LessonPhoto from "../components/visual/LessonPhoto.jsx";
+import { matchTheme } from "../visual/themes.js";
+
+const ICONS = { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3 };
+const KIND = { intro: "Introduction", story: "Experience (STAR)", knowledge: "Knowledge", scenario: "Scenario", motivation: "Motivation" };
+
+function practise(role) {
+  setInterview({ role: role.id, mode: "coach" });
+  location.hash = "#/interview";
+}
+function recruiter(role, iv) {
+  const rec = iv.recruiter || {};
+  const title = role.domain ? `AI Trainer (${role.name})` : role.name.replace(/-style.*$/, " AI trainer");
+  setInterview({ mode: "recruiter", recruiter: { ...rec, setup: { ...(rec.setup || {}), title: rec.setup?.title || title } } });
+  location.hash = "#/interview/recruiter";
+}
+
+function best(iv, id) {
+  const a = (iv.attempts || []).filter((x) => x.role === id);
+  return a.length ? Math.max(...a.map((x) => x.score)) : null;
+}
+
+function RoleCard({ r, iv }) {
+  const I = ICONS[r.icon] || (r.domain ? Star : Building2);
+  const b = best(iv, r.id);
+  return (
+    <a className="card iv-hub-card" href={`#/interviews/${r.id}`}>
+      <span className="iv-hub-ico"><I size={22} /></span>
+      <span className="grow">
+        <b>{r.name}</b>
+        <span className="small muted">{r.blurb}</span>
+        <span className="iv-hub-meta small">{r.pool.length} questions{b != null ? ` · best ${b}/100` : ""}</span>
+      </span>
+      <ArrowRight size={18} className="faint" />
+    </a>
+  );
+}
+
+function Hub() {
+  const iv = useInterview();
+  return (
+    <div className="page">
+      <div className="eyebrow">Interviews</div>
+      <h1 style={{ marginTop: 8 }}>Interview preparation, by domain and platform</h1>
+      <p className="muted" style={{ maxWidth: 720 }}>Practise the interviews AI-training platforms actually run: choose your field, study the questions with tips and model answers, then practise out loud with feedback.</p>
+
+      <div className="grid g3 section" style={{ marginTop: 20 }}>
+        <a className="card iv-way" href="#/interview" onClick={() => setInterview({ mode: "coach" })}>
+          <Mic size={22} /><b>Coached mock interview</b><span className="small muted">Add your CV, get a plan, answer by voice, feedback after every answer.</span>
+        </a>
+        <a className="card iv-way" href="#/interview/recruiter" onClick={() => setInterview({ mode: "recruiter" })}>
+          <MessagesSquare size={22} /><b>Recruiter mock interview</b><span className="small muted">Paste a real job ad. A recruiter stays in character, then debriefs you.</span>
+        </a>
+        <a className="card iv-way" href="#/cvlab">
+          <ListChecks size={22} /><b>Fix your CV first</b><span className="small muted">Interviewers ask about your CV. Make sure it shows real evidence.</span>
+        </a>
+      </div>
+
+      <section className="section">
+        <div className="section-head"><div><div className="eyebrow">By field</div><h2>Domain (expert) interviews</h2></div><span className="small muted">{DOMAINS.length} domains</span></div>
+        <div className="grid g2">{DOMAINS.map((r) => <RoleCard key={r.id} r={r} iv={iv} />)}</div>
+      </section>
+
+      <section className="section">
+        <div className="section-head"><div><div className="eyebrow">By platform and role</div><h2>Platform interviews</h2></div></div>
+        <div className="grid g2">{PLATFORM_ROLES.map((r) => <RoleCard key={r.id} r={r} iv={iv} />)}</div>
+      </section>
+
+      <section className="section card iv-tips">
+        <h2>Answer any interview question well</h2>
+        <div className="grid g2" style={{ marginTop: 12 }}>
+          <div><div className="lbl">The STAR method</div><ol className="small">
+            <li><b>Situation</b>: where and when, in one sentence.</li>
+            <li><b>Task</b>: what you had to do.</li>
+            <li><b>Action</b>: what <i>you</i> did. Spend most of your time here.</li>
+            <li><b>Result</b>: what happened, with a number if you can.</li>
+          </ol></div>
+          <div><div className="lbl">Before, during and after</div><ul className="small">
+            <li>Prepare 5 stories from your CV that show accuracy, judgement and learning.</li>
+            <li>Test your camera, microphone and a quiet room for recorded or AI interviews.</li>
+            <li>Answer in 60 to 120 seconds. Pause to think; it's fine.</li>
+            <li>Never invent experience. Say what you'd do and how you'd learn it.</li>
+          </ul></div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function RolePage({ id }) {
+  const iv = useInterview();
+  const r = roleById[id];
+  if (!r) return <div className="page card">That interview doesn't exist. <a href="#/interviews" style={{ color: "var(--brand)" }}>All interviews</a></div>;
+  const I = ICONS[r.icon] || (r.domain ? Star : Building2);
+  const tries = (iv.attempts || []).filter((x) => x.role === r.id).slice(-5);
+  return (
+    <div className="page narrow">
+      <a href="#/interviews" className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> All interviews</a>
+      <div className="row" style={{ marginTop: 10, alignItems: "flex-start" }}>
+        <span className="iv-hub-ico big"><I size={28} /></span>
+        <div className="grow"><div className="eyebrow">{r.domain ? "Domain interview" : "Platform interview"}</div><h1 style={{ marginTop: 6, fontSize: "clamp(1.7rem, 5vw, 2.4rem)" }}>{r.name}</h1></div>
+      </div>
+      <p className="muted">{r.blurb}</p>
+      {r.who && <p className="small"><b>Who it's for:</b> {r.who}</p>}
+      <LessonPhoto theme={matchTheme(r.name, `${r.blurb} ${r.focus.join(" ")}`)} title={r.name} seed={r.id} height={200} />
+
+      <div className="row wrap" style={{ marginTop: 16, gap: 10 }}>
+        <button className="btn primary" onClick={() => practise(r)}><Mic size={16} /> Practise this interview</button>
+        <button className="btn" onClick={() => recruiter(r, iv)}><MessagesSquare size={16} /> Recruiter mock for this field</button>
+      </div>
+
+      <section className="section card">
+        <h2>What the interviewer is looking for</h2>
+        <ul style={{ marginTop: 10 }}>{r.focus.map((f) => <li key={f}><CheckCircle2 size={15} color="var(--ok)" style={{ verticalAlign: -2, marginRight: 6 }} />{f}</li>)}</ul>
+      </section>
+
+      <section className="section">
+        <div className="section-head"><h2>Question bank</h2><span className="small muted">Tap a question for the tip and a model answer</span></div>
+        <div className="stack">
+          {r.pool.map((qq, k) => (
+            <details key={k} className="card iv-q">
+              <summary><span className="iv-q-n">{k + 1}</span><span className="grow"><span className="iv-q-kind">{KIND[qq.kind] || qq.kind}</span>{qq.text}</span></summary>
+              <div className="stack" style={{ marginTop: 12 }}>
+                <div className="callout tip"><Lightbulb size={18} /><div><b>How to answer:</b> {qq.tip}</div></div>
+                {qq.checks?.length > 0 && <div><div className="lbl">A strong answer includes</div><ul className="small">{qq.checks.map((c) => <li key={c.label}>{c.label}</li>)}</ul></div>}
+                {qq.model && <div><div className="lbl">Model answer</div><p className="model-text">{qq.model}</p></div>}
+                <div className="row wrap" style={{ gap: 8 }}>
+                  <button className="chip-btn" onClick={() => speak(qq.text)}><Volume2 size={15} /> Hear the question</button>
+                  {qq.model && <button className="chip-btn" onClick={() => speak(qq.model)}><Volume2 size={15} /> Hear the model answer</button>}
+                  <button className="chip-btn" onClick={() => openExplain(`${qq.text}\n${qq.tip}`)}><Lightbulb size={15} /> Explain simply</button>
+                </div>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {tries.length > 0 && <section className="section card">
+        <h2>Your attempts</h2>
+        <div className="iv-history" style={{ marginTop: 12 }}>{tries.map((h) => <div key={h.at} className="iv-bar"><i style={{ height: `${Math.max(6, h.score)}%` }} /><span className="small">{h.score}</span></div>)}</div>
+      </section>}
+
+      <div className="row wrap section" style={{ gap: 10 }}>
+        <button className="btn primary" onClick={() => practise(r)}><Mic size={16} /> Practise now</button>
+        <a className="btn" href="#/assessments">Take a screening test <ArrowRight size={16} /></a>
+      </div>
+    </div>
+  );
+}
+
+export default function Interviews({ route }) {
+  return route[1] ? <RolePage id={route[1]} /> : <Hub />;
+}
+export { ROLES };

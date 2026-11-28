@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon } from "lucide-react";
+import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award } from "lucide-react";
 import Search, { openSearch } from "./components/Search.jsx";
 import Home from "./screens/Home.jsx";
 import Modules from "./screens/Modules.jsx";
@@ -16,6 +16,8 @@ import CvLab from "./screens/CvLab.jsx";
 import Pathway from "./screens/Pathway.jsx";
 import Core from "./screens/Core.jsx";
 import Interview from "./screens/Interview.jsx";
+import Interviews from "./screens/Interviews.jsx";
+import Assessments from "./screens/Assessments.jsx";
 import Community from "./screens/hub/Community.jsx";
 import Classroom from "./screens/hub/Classroom.jsx";
 import Calendar from "./screens/hub/Calendar.jsx";
@@ -50,7 +52,8 @@ function useTheme() {
   return [dark, () => setTheme(dark ? "light" : "dark")];
 }
 
-const CAREER = ["career", "cv", "certificates", "pictures", "account", "teacher", "cvlab", "interview"];
+const CAREER = ["career", "cv", "certificates", "pictures", "account", "teacher", "cvlab", "credits"];
+const INTERVIEWS = ["interviews", "interview"];
 const CLASSROOM = ["classroom", "modules", "python", "skill", "core"];
 const COMMUNITY = ["community", "calendar", "members"];
 
@@ -60,10 +63,13 @@ export default function App() {
   const { explainOn } = useAi();
   const auth = useAuth();
   const isTeacher = auth.profile?.role === "teacher";
-  const top = CLASSROOM.includes(route[0]) ? "classroom" : COMMUNITY.includes(route[0]) ? "community" : CAREER.includes(route[0]) ? "career" : route[0] || "";
+  const [more, setMore] = useState(false);
+  const top = CLASSROOM.includes(route[0]) ? "classroom" : COMMUNITY.includes(route[0]) ? "community" : CAREER.includes(route[0]) ? "career" : INTERVIEWS.includes(route[0]) ? "interviews" : route[0] || "";
 
   // [route, label, short label for the phone bar, icon]
-  const nav = [["", "Home", "Home", House], ["pathway", "Pathway", "Pathway", Route], ["classroom", "Classroom", "Learn", GraduationCap], ["practice", "Practice", "Practice", Target], ["community", "Community", "Community", MessagesSquare], ["career", "Career", "Career", Briefcase]];
+  const nav = [["", "Home", "Home", House], ["pathway", "Pathway", "Pathway", Route], ["classroom", "Learn", "Learn", GraduationCap], ["practice", "Practice", "Practice", Target], ["interviews", "Interviews", "Interviews", Mic], ["assessments", "Tests", "Tests", ClipboardCheck], ["community", "Community", "Community", MessagesSquare], ["career", "Career", "Career", Briefcase]];
+  // Phones: five main tabs plus a "More" sheet.
+  const phoneMain = ["", "classroom", "practice", "interviews", "assessments"];
 
   let page;
   switch (route[0]) {
@@ -82,6 +88,8 @@ export default function App() {
     case "pathway": page = <Pathway route={route} />; break;
     case "core": page = <Core route={route} />; break;
     case "interview": page = <Interview />; break;
+    case "interviews": page = <Interviews route={route} />; break;
+    case "assessments": page = <Assessments />; break;
     case "community": page = <Community route={route} />; break;
     case "classroom": page = <Classroom route={route} />; break;
     case "calendar": page = <Calendar />; break;
@@ -118,8 +126,20 @@ export default function App() {
       <Assistant />
       <Search />
       <nav className="bottom-nav" aria-label="Main menu">
-        {nav.map(([p, , short, I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} aria-current={top === p ? "page" : undefined}><span className="bn-ico"><I size={20} /></span><span className="bn-label">{short}</span></a>)}
+        {nav.filter(([p]) => phoneMain.includes(p)).map(([p, , short, I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} aria-current={top === p ? "page" : undefined}><span className="bn-ico"><I size={20} /></span><span className="bn-label">{short}</span></a>)}
+        <a href="#" role="button" className={more || !phoneMain.includes(top) ? "on" : ""} onClick={(e) => { e.preventDefault(); setMore(!more); }} aria-expanded={more}><span className="bn-ico">{more ? <X size={20} /> : <LayoutGrid size={20} />}</span><span className="bn-label">More</span></a>
       </nav>
+      {more && <div className="more-sheet" onClick={() => setMore(false)}>
+        <div className="more-panel" onClick={(e) => e.stopPropagation()}>
+          <div className="more-grid">
+            {nav.filter(([p]) => !phoneMain.includes(p)).map(([p, label, , I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} onClick={() => setMore(false)}><span className="more-ico"><I size={22} /></span>{label}</a>)}
+            <a href="#/cvlab" onClick={() => setMore(false)}><span className="more-ico"><FileText size={22} /></span>CV Lab</a>
+            <a href="#/core" onClick={() => setMore(false)}><span className="more-ico"><Award size={22} /></span>Core skills</a>
+            <a href="#/calendar" onClick={() => setMore(false)}><span className="more-ico"><CalendarDays size={22} /></span>Calendar</a>
+            <button onClick={() => { setMore(false); openSearch(); }}><span className="more-ico"><SearchIcon size={22} /></span>Search</button>
+          </div>
+        </div>
+      </div>}
     </>
   );
 }

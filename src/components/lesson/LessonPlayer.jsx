@@ -13,7 +13,8 @@ import { openExplain } from "../ai/bus.js";
 const LETTERS = "ABCDEFGH";
 const textOf = (c) => [c.title, ...(c.parts || []).map((p) => (Array.isArray(p.x) ? p.x.join(". ") : p.x))].join(". ");
 
-function Question({ q, picked, onPick, label }) {
+function Question({ q, picked, onPick, label, exam }) {
+  if (exam) return <ExamQuestion q={q} picked={picked} onPick={onPick} label={label} />;
   const done = picked !== undefined;
   return (
     <div className="lp-q">
@@ -39,7 +40,27 @@ function Question({ q, picked, onPick, label }) {
   );
 }
 
-export default function LessonPlayer({ deck, onClose, onAnswer, onFinish, nextHref, nextLabel, onPractice }) {
+// Assessment mode: pick an answer (you can change it), no right/wrong until the end.
+function ExamQuestion({ q, picked, onPick, label }) {
+  return (
+    <div className="lp-q">
+      <div className="lp-qtag">{label}</div>
+      <h2 className="lp-qtitle"><Rich text={q.q} /></h2>
+      {q.context && <div className="lp-context"><Rich text={q.context} /></div>}
+      <div className="lp-opts">
+        {q.options.map((o, i) => (
+          <button key={i} className={`lp-opt${picked === i ? " chosen" : ""}`} onClick={() => onPick(i)}>
+            <span className="lp-letter">{LETTERS[i]}</span><span className="grow"><Rich text={o} /></span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+export default function LessonPlayer({ deck, onClose, onAnswer, onFinish, nextHref, nextLabel, onPractice, onRetake }) {
   const [i, setI] = useState(0);
   const [picks, setPicks] = useState({}); // card index -> option
   const [retry, setRetry] = useState(null); // list of quiz card indexes to retry
@@ -50,6 +71,17 @@ export default function LessonPlayer({ deck, onClose, onAnswer, onFinish, nextHr
   const card = cards[i];
   const right = quizIdx.filter((k) => picks[k] === cards[k].question.answer).length;
   const passed = right >= deck.need;
+  const exam = !!deck.exam;
+  const [left, setLeft] = useState(exam ? deck.exam.minutes * 60 : null);
+  const started = exam && (card.kind === "quiz" || card.kind === "result");
+  useEffect(() => {
+    if (!exam || !started || card.kind === "result") return undefined;
+    const t = setInterval(() => setLeft((s) => {
+      if (s <= 1) { clearInterval(t); setI(cards.length - 1); return 0; }
+      return s - 1;
+    }), 1000);
+    return () => clearInterval(t);
+  }, [started, card.kind === "result"]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -62,9 +94,9 @@ export default function LessonPlayer({ deck, onClose, onAnswer, onFinish, nextHr
 
   const close = () => { stopSpeaking(); onClose(); };
   const isQ = card.kind === "check" || card.kind === "quiz";
-  const canGo = !isQ || picks[i] !== undefined;
+  const canGo = !isQ || picks[i] !== undefined || !!deck.exam;
   const go = (d) => { const n = order[pos + d]; if (n !== undefined) setI(n); };
-  const pick = (opt) => { setPicks({ ...picks, [i]: opt }); onAnswer?.(card.question, opt === card.question.answer); };
+  const pick = (opt) => { if (exam) { setPicks({ ...picks, [i]: opt }); return; } setPicks({ ...picks, [i]: opt }); onAnswer?.(card.question, opt === card.question.answer); };
   const progress = (pos + 1) / order.length;
 
   let body;
@@ -98,16 +130,28 @@ export default function LessonPlayer({ deck, onClose, onAnswer, onFinish, nextHr
   else if (card.kind === "flow") body = <div className="lp-card"><Flowchart title={card.flow.title} steps={card.flow.steps} note={card.flow.note} /></div>;
   else if (card.kind === "check") body = <Question q={card.question} picked={picks[i]} onPick={pick} label="Quick check" />;
   else if (card.kind === "quiz-intro") body = (
-    <div className="lp-center"><Pip size={110} mood="point" /><h1>Quiz time</h1><p className="muted">{card.count} questions. Get {card.need} or more right to pass. There's no limit on tries.</p></div>
+    <div className="lp-center"><Pip size={110} mood="point" /><h1>{exam ? "Ready?" : "Quiz time"}</h1><p className="muted">{exam ? `${card.count} questions in ${deck.exam.minutes} minutes. Get ${card.need} or more right to pass. You'll see the answers at the end.` : `${card.count} questions. Get ${card.need} or more right to pass. There's no limit on tries.`}</p></div>
   );
-  else if (card.kind === "quiz") body = <Question q={card.question} picked={picks[i]} onPick={pick} label={`Quiz · ${card.n} of ${card.of}`} />;
+  else if (card.kind === "quiz") body = <Question q={card.question} picked={picks[i]} onPick={pick} exam={exam} label={`${exam ? "Question" : "Quiz"} · ${card.n} of ${card.of}`} />;
   else body = (
     <div className="lp-center">
       <Pip size={120} mood={passed || !quizIdx.length ? "wow" : "oops"} />
       {quizIdx.length ? <>
         <h1>{passed ? "Passed! 🎉" : "Not passed yet"}</h1>
         <p className="muted">{right} of {quizIdx.length} right{passed ? "" : ` · you need ${deck.need}`}</p>
-        <p className="small muted">{passed ? "Great work. Your result has been saved." : "Your right answers count already. There is no limit on tries."}</p>
+        <p className="small muted">{exam ? (left === 0 ? "Time ran out. Unanswered questions count as wrong." : `Finished with ${mmss(left)} to spare.`) : passed ? "Great work. Your result has been saved." : "Your right answers count already. There is no limit on tries."}</p>
+        {exam && <div className="lp-review">{quizIdx.map((k, n) => {
+          const qq = cards[k].question, ok = picks[k] === qq.answer;
+          return (
+            <details key={k} className={`lp-rev ${ok ? "ok" : "bad"}`}>
+              <summary>{ok ? <CheckCircle2 size={16} /> : <XCircle size={16} />}<span className="grow">{n + 1}. <Rich text={qq.q} /></span></summary>
+              {qq.context && <div className="lp-context small"><Rich text={qq.context} /></div>}
+              <p className="small"><b>Your answer:</b> {picks[k] === undefined ? "No answer" : <Rich text={qq.options[picks[k]]} />}</p>
+              {!ok && <p className="small"><b>Correct:</b> <Rich text={qq.options[qq.answer]} /></p>}
+              {(qq.whyEach?.[qq.answer] || qq.why) && <p className="small muted"><Rich text={qq.whyEach?.[qq.answer] || qq.why} /></p>}
+            </details>
+          );
+        })}</div>}
       </> : <><h1>Lesson complete! 🎉</h1><p className="muted">Nice work. Keep going.</p></>}
     </div>
   );
@@ -115,16 +159,18 @@ export default function LessonPlayer({ deck, onClose, onAnswer, onFinish, nextHr
   const missed = quizIdx.filter((k) => picks[k] !== cards[k].question.answer);
   const footer = card.kind === "result" ? (
     <div className="lp-foot col">
-      {quizIdx.length > 0 && !passed && <button className="btn primary lp-cta" onClick={() => { const p = { ...picks }; missed.forEach((k) => delete p[k]); setPicks(p); setRetry(missed); setI(missed[0]); }}><RotateCcw size={16} /> Retry the {missed.length} you missed</button>}
+      {exam && onRetake && <button className="btn primary lp-cta" onClick={onRetake}><RotateCcw size={16} /> Take a new set of questions</button>}
+      {exam && <button className="btn ghost lp-cta" onClick={close}>Close</button>}
+      {!exam && quizIdx.length > 0 && !passed && <button className="btn primary lp-cta" onClick={() => { const p = { ...picks }; missed.forEach((k) => delete p[k]); setPicks(p); setRetry(missed); setI(missed[0]); }}><RotateCcw size={16} /> Retry the {missed.length} you missed</button>}
       {passed && nextHref && <a className="btn primary lp-cta" href={nextHref} onClick={close}>{nextLabel || "Next"} <ArrowRight size={16} /></a>}
-      {onPractice && <button className="btn lp-cta" onClick={() => { close(); onPractice(); }}><Sparkles size={16} /> Practice tasks for this lesson</button>}
-      <button className="btn ghost lp-cta" onClick={() => { setRetry(null); setI(0); }}>Review lesson</button>
-      {!nextHref && passed && <button className="btn ghost lp-cta" onClick={close}>Close</button>}
+      {!exam && onPractice && <button className="btn lp-cta" onClick={() => { close(); onPractice(); }}><Sparkles size={16} /> Practice tasks for this lesson</button>}
+      {!exam && <button className="btn ghost lp-cta" onClick={() => { setRetry(null); setI(0); }}>Review lesson</button>}
+      {!exam && !nextHref && passed && <button className="btn ghost lp-cta" onClick={close}>Close</button>}
     </div>
   ) : (
     <div className="lp-foot">
       <button className="icon-btn lp-back" onClick={() => go(-1)} disabled={pos === 0} aria-label="Back"><ChevronLeft size={20} /></button>
-      <button className="btn primary lp-cta" disabled={!canGo} onClick={() => go(1)}>{card.kind === "intro" ? "Start" : card.kind === "quiz-intro" ? "Start quiz" : isQ && !canGo ? "Choose an answer" : "Continue"}</button>
+      <button className="btn primary lp-cta" disabled={!canGo} onClick={() => go(1)}>{card.kind === "intro" ? "Start" : card.kind === "quiz-intro" ? "Start quiz" : isQ && !canGo ? "Choose an answer" : deck.exam && isQ && picks[i] === undefined ? "Skip for now" : deck.exam && card.n === card.of ? "Finish test" : "Continue"}</button>
     </div>
   );
 
@@ -133,7 +179,7 @@ export default function LessonPlayer({ deck, onClose, onAnswer, onFinish, nextHr
       <div className="lp-top">
         <button className="icon-btn sm lp-x" onClick={close} aria-label="Close lesson"><X size={18} /></button>
         <div className="lp-bar"><i style={{ width: `${progress * 100}%` }} /></div>
-        {card.kind === "result" && quizIdx.length > 0 ? <Trophy size={18} color={passed ? "var(--c-amber)" : "var(--faint)"} /> : <span className="lp-count">{pos + 1}/{order.length}</span>}
+        {exam && started && card.kind !== "result" ? <span className={`lp-timer${left <= 60 ? " low" : ""}`}>⏱ {mmss(left)}</span> : card.kind === "result" && quizIdx.length > 0 ? <Trophy size={18} color={passed ? "var(--c-amber)" : "var(--faint)"} /> : <span className="lp-count">{pos + 1}/{order.length}</span>}
       </div>
       <div className="lp-body"><div className="lp-inner fadeup" key={i}>{body}</div></div>
       {footer}

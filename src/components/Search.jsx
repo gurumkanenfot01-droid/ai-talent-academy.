@@ -1,9 +1,9 @@
 // Search window: opens from the header button, Ctrl/Cmd+K, "/", or any search box on the site.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search as SearchIcon, X, BookOpen, Layers, Star, Route, Building2, Target, FileText, CornerDownLeft } from "lucide-react";
+import { Search as SearchIcon, X, BookOpen, Layers, Star, Route, Building2, Target, FileText, CornerDownLeft, Mic, ClipboardCheck, ListChecks } from "lucide-react";
 import { search, snippet, SUGGESTIONS } from "../lib/search.js";
 
-const ICON = { Lesson: BookOpen, Module: Layers, "Core skill": Star, "Pathway step": Route, Platform: Building2, Practice: Target, Page: FileText };
+const ICON = { Lesson: BookOpen, Module: Layers, "Core skill": Star, "Pathway step": Route, Platform: Building2, Practice: Target, Page: FileText, Interview: Mic, Assessment: ClipboardCheck, "How-to guide": ListChecks };
 let openFn = null;
 export const openSearch = (q = "") => openFn?.(q);
 

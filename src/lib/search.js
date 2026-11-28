@@ -4,6 +4,9 @@ import { CORE } from "../core/index.js";
 import { STEPS } from "../pathway/steps.js";
 import { PLATFORMS } from "../pathway/platforms.js";
 import { TYPES } from "../practice/types.js";
+import { GUIDES } from "../guides/howto.js";
+import { ROLES } from "../interview/roles.js";
+import { TESTS } from "../assess/tests.js";
 
 const plain = (s) => String(s || "").replace(/\*\*|`|\*/g, "");
 const blockText = (blocks = []) => blocks.map((b) => (Array.isArray(b.x) ? b.x.join(" ") : typeof b.x === "string" ? b.x : "")).join(" ");
@@ -16,6 +19,9 @@ const PAGES = [
   ["Python Programming", "Beginner to advanced, with AI", "#/python", "python coding programming course"],
   ["30 Core Skills", "The skills every AI training platform tests", "#/core", "core skills checklist"],
   ["Practice", "Preference rating, labelling, image tasks and live tasks", "#/practice", "practice exercises tasks"],
+  ["Interviews", "Interviews by domain and platform, question banks and model answers", "#/interviews", "interview domain medicine law finance questions"],
+  ["Assessments", "Timed screening tests and every check in one place", "#/assessments", "assessment test exam screening quiz"],
+  ["How-to task guides", "Step-by-step methods for every task type", "#/practice/how-to", "how to guide tasks method"],
   ["Interview Prep", "CV-based plan, coached mock interview and recruiter mock interview", "#/interview", "interview mock recruiter questions practice job"],
   ["CV Intelligence Lab", "Analyse and improve your CV", "#/cvlab", "cv resume analyse improve"],
   ["My CV", "Build your CV from verified skills", "#/cv", "cv resume builder"],
@@ -42,6 +48,9 @@ function build() {
   for (const st of STEPS) add("Pathway step", `Step ${st.number}: ${st.name}`, st.tagline || "", `#/pathway/${st.id}`, (st.learn || []).map((l) => l.join(" ")).join(" ").slice(0, 3000));
   for (const p of PLATFORMS) add("Platform", p.name, `${p.track || ""}${p.desc ? ` · ${p.desc}` : ""}`, p.step ? `#/pathway/${p.step}` : "#/pathway/more", p.note || "");
   for (const t of TYPES) add("Practice", t.title, t.blurb || "", `#/practice/${t.id}`, (t.video || []).map((v) => `${v.title} ${v.text}`).join(" "));
+  for (const g of GUIDES) add("How-to guide", g.title, g.what, `#/practice/how-to/${g.id}`, g.steps.join(" "));
+  for (const r of ROLES) add("Interview", r.name, r.blurb, `#/interviews/${r.id}`, [...r.focus, ...r.pool.map((x) => x.text)].join(" "));
+  for (const t of TESTS) add("Assessment", t.title, t.blurb, "#/assessments", `${t.level} test screening`);
   for (const [title, sub, href, text] of PAGES) add("Page", title, sub, href, text);
   return out;
 }
