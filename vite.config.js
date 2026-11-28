@@ -24,6 +24,7 @@ export default defineConfig(({ mode }) => {
   // Make ANTHROPIC_API_KEY etc. from a local .env file available to the dev AI function.
   Object.assign(process.env, { ...loadEnv(mode, process.cwd(), ''), ...process.env })
   return {
+    base: './', // relative paths: works at a domain root (Vercel) and inside a sub-folder
     plugins: [react(), devApi()],
     build: {
       // Older iPhones/iPads need code compiled down, or they show a blank page.

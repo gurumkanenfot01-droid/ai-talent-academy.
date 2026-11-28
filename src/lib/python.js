@@ -9,7 +9,7 @@ const listeners = new Set();
 export let pythonReady = false;
 
 function start() {
-  worker = new Worker("/py-worker.js");
+  worker = new Worker(new URL("py-worker.js", document.baseURI));
   pythonReady = false;
   readyPromise = new Promise((resolve) => {
     worker.onmessage = (e) => {

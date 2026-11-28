@@ -1,11 +1,11 @@
 // Runs learners' Python in a Web Worker (Pyodide), so the page never freezes
 // and a runaway loop can be stopped by terminating the worker.
-importScripts("/pyodide/pyodide.js");
+importScripts("pyodide/pyodide.js");
 
 let pyodide = null;
 // Extra libraries (numpy, pandas, sqlite3, matplotlib, scikit-learn...) download
 // from the official Pyodide CDN the first time a lesson imports them.
-const ready = loadPyodide({ indexURL: "/pyodide/", packageBaseUrl: "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/" }).then((p) => {
+const ready = loadPyodide({ indexURL: new URL("pyodide/", self.location.href).href, packageBaseUrl: "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/" }).then((p) => {
   pyodide = p;
   pyodide.runPython("import os; os.environ['MPLBACKEND'] = 'AGG'");
   self.postMessage({ type: "ready" });
@@ -27,7 +27,7 @@ function tidyError(err) {
 let tracerReady = null;
 async function traceRun(id, code, stdin) {
   if (!tracerReady) {
-    tracerReady = fetch("/tracer.py").then((r) => r.text()).then((src) => pyodide.runPython(src + "\n"));
+    tracerReady = fetch("tracer.py").then((r) => r.text()).then((src) => pyodide.runPython(src + "\n"));
   }
   await tracerReady;
   try { await pyodide.loadPackagesFromImports(code); } catch { /* reported by the trace */ }
