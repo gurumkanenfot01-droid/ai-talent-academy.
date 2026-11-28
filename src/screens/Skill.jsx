@@ -15,6 +15,9 @@ import ConceptArt from "../components/visual/ConceptArt.jsx";
 import SimpleExample from "../components/visual/SimpleExample.jsx";
 import { lessonSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
+import { useLocks } from "../lib/useLocks.js";
+import Locked, { NextStep } from "../components/Locked.jsx";
+import { Lock } from "lucide-react";
 
 // Group the lesson into sections (one per heading) so each gets a picture and a simple example.
 function sections(blocks) {
@@ -73,6 +76,7 @@ function Block({ b }) {
 export default function Skill({ id }) {
   const skill = moduleById[id];
   const st = useStore();
+  const locks = useLocks();
   const [toast, setToast] = useState(null);
   const wasPassed = useRef(skill ? skillResult(skill, st).passed : false);
 
@@ -82,6 +86,15 @@ export default function Skill({ id }) {
 
   if (!skill) return <div className="card page">Module not found. <a href="#/modules" style={{ color: "var(--brand)" }}>See all modules</a></div>;
 
+  if (!locks.lessonOpen(skill)) {
+    const b = locks.lessonBlocker(skill);
+    return (
+      <div className="page narrow">
+        <Locked title={`${skill.title} is locked`} reason={`Lessons open one at a time. Pass "${b.title}" first (70% or more on its tasks), then this lesson unlocks.`} href={`#/skill/${b.id}`} action={`Go to ${b.title}`} />
+        <div style={{ marginTop: 14 }}><NextStep next={locks.next()} /></div>
+      </div>
+    );
+  }
   const r = skillResult(skill, st);
   const course = COURSES[skill.course];
   const list = course.modules;
@@ -138,8 +151,11 @@ export default function Skill({ id }) {
 
       <nav className="row" style={{ marginTop: 24, justifyContent: "space-between", gap: 12 }}>
         {prev ? <a className="btn" href={`#/skill/${prev.id}`}><ArrowLeft size={16} /> Previous</a> : <span />}
-        {next && <a className={`btn ${r.passed ? "primary" : ""}`} style={{ textAlign: "left" }} href={`#/skill/${next.id}`}>Next: {next.title} <ArrowRight size={16} /></a>}
+        {next && (r.passed || locks.lessonOpen(next)
+          ? <a className={`btn ${r.passed ? "primary" : ""}`} style={{ textAlign: "left" }} href={`#/skill/${next.id}`}>Next: {next.title} <ArrowRight size={16} /></a>
+          : <span className="btn locked-next" title="Pass this lesson to unlock the next one"><Lock size={15} /> Next: {next.title}</span>)}
       </nav>
+      <div style={{ marginTop: 16 }}><NextStep next={locks.next()} /></div>
       {toast && <div className="toast"><PartyPopper size={18} />{toast}</div>}
     </article>
   );

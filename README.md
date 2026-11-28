@@ -82,6 +82,12 @@ Upload a CV (PDF, Word .docx or text, or paste it). The analysis runs **on the d
 - domain expertise with years, alignment % with AI-training roles (with development areas)
 - CV quality score with 8 bands, recommended improvements, and saved CV versions
 
+## Fully step by step
+- **Pathway:** steps unlock in order; inside a step the tabs open in order (Learn → "I've finished reading" → Practise → Live tasks → Readiness); practise items open one at a time; live tasks open one after another.
+- **Courses:** each lesson (AI skills, Python, 30 core skills) opens when the one before it is passed. A lesson the Pathway is currently asking for is always open.
+- **"Your next step"** (Home, Pathway, lessons) always links to the single next thing to do.
+- **Teachers** can open everything. Rules live in `src/lib/unlock.js`.
+
 ## 30 Core Skills Checklist (`#/core`)
 Built from the guide *Core Skills for AI & Data Work Platforms*: Group A core skills (1–10), Group B AI training, evaluation and data skills (11–20), Group C technical and specialist skills (21–30), plus the recommended learning order and "how to use this checklist". Each skill (`#/core/1`–`#/core/30`) has the guide's definition, a line-by-line simple explanation, a task example, common mistakes, practice links, a self-rating (Beginner / Developing / Confident) and a two-question quick check where every option is explained. Each skill belongs to a Pathway step and must be passed there. Learners can download their checklist as CSV; the page warns when someone rates a skill Confident without passing its check. Content: `src/core/`.
 

@@ -12,6 +12,9 @@ import ConceptArt from "../components/visual/ConceptArt.jsx";
 import SimpleExample from "../components/visual/SimpleExample.jsx";
 import { lessonSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
+import { useLocks } from "../lib/useLocks.js";
+import Locked, { NextStep } from "../components/Locked.jsx";
+import { Lock } from "lucide-react";
 
 const passed = (st, s) => (st.path?.[s.id]?.best ?? 0) >= 1;
 const rating = (st, s) => st.path?.[`rate:${s.id}`] || null;
@@ -34,7 +37,7 @@ function downloadChecklist(st) {
   a.click();
 }
 
-function Overview({ st }) {
+function Overview({ st, locks }) {
   const done = CORE.filter((s) => passed(st, s)).length;
   const rated = CORE.filter((s) => rating(st, s)).length;
   const overclaim = CORE.filter((s) => rating(st, s) === "confident" && !passed(st, s));
@@ -61,6 +64,9 @@ function Overview({ st }) {
       </div>
       {overclaim.length > 0 && <div className="notice" style={{ marginTop: 14 }}><b>Check your claims:</b> you rated {overclaim.map((s) => s.title).join(", ")} as Confident but haven't passed the quick check yet. The guide says: do not claim a skill you cannot demonstrate.</div>}
 
+      <div style={{ marginTop: 16 }}><NextStep next={locks.next()} /></div>
+      <p className="small muted" style={{ margin: "8px 0 0" }}>Skills open one at a time, in the order of your Pathway steps. Pass a skill's quick check to unlock the next.</p>
+
       <section className="section">
         <div className="section-head"><div><div className="eyebrow">Recommended learning order</div><h2>Five stages</h2></div><a className="btn sm" href="#/pathway"><Route size={15} /> Follow it step by step in the Pathway</a></div>
         <ol className="order-list">
@@ -80,8 +86,8 @@ function Overview({ st }) {
           <div className="section-head"><div><div className="eyebrow">Group {g.id}</div><h2>{g.title}</h2><p className="muted" style={{ margin: "4px 0 0" }}>{g.blurb}</p></div></div>
           <div className="stack">
             {CORE.filter((s) => s.group === g.id).map((s) => (
-              <div key={s.id} className="card core-row">
-                <a href={`#/core/${s.n}`} className="core-n">{passed(st, s) ? <CheckCircle2 size={20} /> : s.n}</a>
+              <div key={s.id} className={`card core-row${locks.coreOpen(s.n) ? "" : " is-locked"}`}>
+                <a href={`#/core/${s.n}`} className="core-n">{passed(st, s) ? <CheckCircle2 size={20} /> : locks.coreOpen(s.n) ? s.n : <Lock size={15} />}</a>
                 <a href={`#/core/${s.n}`} className="grow" style={{ minWidth: 0 }}>
                   <b>{s.n}. {s.title}</b>
                   <div className="small muted">{s.def}</div>
@@ -152,8 +158,17 @@ function QuickCheck({ s, st }) {
   );
 }
 
-function SkillPage({ s, st }) {
+function SkillPage({ s, st, locks }) {
   const i = CORE.indexOf(s);
+  if (!locks.coreOpen(s.n)) {
+    const b = CORE[i - 1];
+    return (
+      <div className="page narrow">
+        <Locked title={`Skill ${s.n}: ${s.title} is locked`} reason={`Core skills open one at a time. Pass the quick check for skill ${b.n}, "${b.title}", first. Or follow your Pathway: it opens each skill when you need it.`} href={`#/core/${b.n}`} action={`Go to skill ${b.n}`} />
+        <div style={{ marginTop: 14 }}><NextStep next={locks.next()} /></div>
+      </div>
+    );
+  }
   const prev = CORE[i - 1], next = CORE[i + 1];
   const step = stepById[s.step];
   const r = rating(st, s);
@@ -211,7 +226,10 @@ function SkillPage({ s, st }) {
       <div className="row" style={{ marginTop: 20 }}>
         {prev && <a className="btn ghost" href={`#/core/${prev.n}`}><ArrowLeft size={16} /> {prev.n}. {prev.title}</a>}
         <span className="grow" />
-        {next ? <a className="btn primary" href={`#/core/${next.n}`}>{next.n}. {next.title} <ArrowRight size={16} /></a> : <a className="btn primary" href="#/core">Back to the checklist</a>}
+        {next ? (passed(st, s) || locks.coreOpen(next.n)
+          ? <a className="btn primary" href={`#/core/${next.n}`}>{next.n}. {next.title} <ArrowRight size={16} /></a>
+          : <span className="btn locked-next" title="Pass this quick check to unlock the next skill"><Lock size={15} /> {next.n}. {next.title}</span>)
+          : <a className="btn primary" href="#/core">Back to the checklist</a>}
       </div>
     </div>
   );
@@ -219,6 +237,7 @@ function SkillPage({ s, st }) {
 
 export default function Core({ route }) {
   const st = useStore();
+  const locks = useLocks();
   const s = route[1] && coreById[`core-${route[1]}`];
-  return s ? <SkillPage s={s} st={st} /> : <Overview st={st} />;
+  return s ? <SkillPage key={s.id} s={s} st={st} locks={locks} /> : <Overview st={st} locks={locks} />;
 }

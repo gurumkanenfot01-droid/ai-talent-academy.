@@ -10,6 +10,8 @@ import { pathwayProgress, trackReady, LIVE_SHARE } from "../pathway/progress.js"
 import { PLATFORMS, TRACKS } from "../pathway/platforms.js";
 import { useStore, savePath } from "../lib/store.js";
 import { openExplain } from "../components/ai/bus.js";
+import { useLocks } from "../lib/useLocks.js";
+import Locked, { NextStep } from "../components/Locked.jsx";
 import LessonVideo from "../components/visual/LessonVideo.jsx";
 import ConceptArt from "../components/visual/ConceptArt.jsx";
 import SimpleExample from "../components/visual/SimpleExample.jsx";
@@ -19,7 +21,7 @@ import { Lightbulb, ListChecks } from "lucide-react";
 
 const pctTxt = (x) => `${Math.round(x * 100)}%`;
 
-function Roadmap({ prog }) {
+function Roadmap({ prog, next }) {
   return (
     <div className="page">
       <div className="row" style={{ alignItems: "flex-end" }}>
@@ -27,6 +29,7 @@ function Roadmap({ prog }) {
         <div className="grow"><div className="eyebrow">Platform Pathway</div><h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>Step by step to your first AI platform job</h1></div>
       </div>
       <p className="muted" style={{ maxWidth: 720 }}>Each step: <b>1 Learn</b> how it works → <b>2 Practise</b> each skill until you pass → <b>3 Live tasks</b> in a realistic timed workflow → <b>4 Readiness check</b>. Pass it to unlock the next step.</p>
+      <div style={{ maxWidth: 820, marginBottom: 12 }}><NextStep next={next} /></div>
       <a href="#/core" className="card row core-link" style={{ maxWidth: 820, marginBottom: 12 }}><ListChecks size={22} color="var(--c-amber)" /><span className="grow"><b>30 Core Skills Checklist</b><br /><span className="small muted">Every step below includes the core skills it needs. See them all, rate yourself, and pass the quick checks.</span></span><ArrowRight size={18} className="faint" /></a>
       <div className="notice small" style={{ maxWidth: 720 }}>Unofficial training. We're not affiliated with any platform named here, and their processes change often. Always follow each platform's own instructions.</div>
       <div className="road">
@@ -51,7 +54,10 @@ function Roadmap({ prog }) {
   );
 }
 
-function StepTabs({ step, tab, row }) {
+const TAB_NAMES = { learn: "Learn", practise: "Practise skills", live: "Live tasks", platforms: "Platforms", ready: "Readiness" };
+const TAB_NEEDS = { practise: "Finish reading Learn first, then press \"I've finished reading\" at the bottom.", platforms: "Finish reading Learn first, then press \"I've finished reading\" at the bottom.", live: "Pass every item in Practise skills first.", ready: "Finish the live tasks first." };
+
+function StepTabs({ step, tab, gates }) {
   const tabs = step.id === "more"
     ? [["learn", "1 Learn", BookOpen], ["platforms", "2 Platforms", Search], ["ready", "3 Readiness", Flag]]
     : step.id === "apply"
@@ -60,14 +66,14 @@ function StepTabs({ step, tab, row }) {
   return (
     <div className="hub-tabs step-tabs">
       {tabs.map(([id, label, I]) => {
-        const locked = !row.unlocked && id !== "learn";
+        const locked = !gates.tabs[id];
         return <a key={id} href={locked ? undefined : `#/pathway/${step.id}/${id}`} className={`${tab === id ? "on" : ""}${locked ? " locked" : ""}`}>{locked ? <Lock size={14} /> : <I size={16} />}{label}</a>;
       })}
     </div>
   );
 }
 
-function Learn({ step, nextTab }) {
+function Learn({ step, nextTab, gates }) {
   const [on, setOn] = useState(null);
   const read = (i, text) => { if (on === i) { stopSpeaking(); setOn(null); } else { setOn(i); speak(text, () => setOn(null)); } };
   return (
@@ -86,36 +92,47 @@ function Learn({ step, nextTab }) {
         </section>
       ))}
       {step.site && <a className="btn" href={step.site} target="_blank" rel="noreferrer" style={{ width: "fit-content" }}><ExternalLink size={16} /> {step.platform}'s official website</a>}
-      <a className="btn primary" href={nextTab} style={{ width: "fit-content" }}>Next <ArrowRight size={16} /></a>
+      {!gates.row.unlocked ? <div className="notice"><Lock size={14} /> This step opens after you finish the step before it.</div>
+        : gates.read ? <a className="btn primary" href={nextTab} style={{ width: "fit-content" }}>Next: {TAB_NAMES[nextTab.split("/").pop()]} <ArrowRight size={16} /></a>
+        : <button className="btn primary big-next" onClick={() => { savePath(`read:${step.id}`, Date.now()); location.hash = nextTab; }}><CheckCircle2 size={18} /> I've finished reading: go to {TAB_NAMES[nextTab.split("/").pop()]} <ArrowRight size={16} /></button>}
     </div>
   );
 }
 
-function ItemRow({ x }) {
+function ItemRow({ x, open, current, n }) {
+  if (!open) return (
+    <div className="card practise-row is-locked">
+      <Lock size={20} className="faint" />
+      <div className="grow"><b>{n}. {x.label}</b><div className="small faint">Opens after the item above is passed</div></div>
+    </div>
+  );
   return (
-    <div className="card practise-row">
+    <div className={`card practise-row${current ? " is-current" : ""}`}>
       {x.done ? <CheckCircle2 size={22} color="var(--ok)" /> : <Circle size={22} className="faint" />}
-      <div className="grow"><b>{x.label}</b><div className="small faint">{x.detail}</div>
+      <div className="grow">{current && <span className="chip coral" style={{ marginBottom: 4 }}>Do this now</span>}<b style={{ display: "block" }}>{n}. {x.label}</b><div className="small faint">{x.detail}</div>
         {x.any && <div className="chips" style={{ marginTop: 8 }}>{x.any.map((y) => <a key={y.href} href={y.href} className={`pick${y.done ? " on" : ""}`}>{y.done ? "✓ " : ""}{y.label}</a>)}</div>}
       </div>
-      {x.href && <a className="btn sm" href={x.href}>{x.done ? "Review" : "Practise"}</a>}
+      {x.href && <a className={`btn sm${current ? " primary" : ""}`} href={x.href}>{x.done ? "Review" : "Start"}</a>}
     </div>
   );
 }
 
-function Practise({ step, row }) {
+function Practise({ step, row, gates }) {
+  const cur = row.items.findIndex((x) => !x.done);
   return (
     <div style={{ marginTop: 16 }}>
-      <p className="muted">Pass each of these. Practise as many times as you like until you understand it well: every lesson and practice task has explanations, line-by-line breakdowns and read-aloud.</p>
-      <div className="stack">{row.items.map((x, i) => <ItemRow key={i} x={x} />)}</div>
-      <a className="btn primary" href={`#/pathway/${step.id}/live`} style={{ marginTop: 16 }}>Go to live tasks <ArrowRight size={16} /></a>
+      <p className="muted">Do these one at a time, in order. Each opens when the one above is passed. Practise as many times as you like: every lesson has explanations, line-by-line breakdowns and read-aloud.</p>
+      <div className="stack">{row.items.map((x, i) => <ItemRow key={i} n={i + 1} x={x} open={gates.itemOpen(i)} current={i === cur} />)}</div>
+      {gates.tabs.live
+        ? <a className="btn primary" href={`#/pathway/${step.id}/live`} style={{ marginTop: 16 }}>Next: Live tasks <ArrowRight size={16} /></a>
+        : <div className="notice" style={{ marginTop: 16 }}><Lock size={14} /> Live tasks open when all {row.items.length} items above are passed ({row.itemsDone} done).</div>}
     </div>
   );
 }
 
-function Live({ step, row, st }) {
+function Live({ step, row, st, gates }) {
   const tasks = row.live;
-  const nextTask = tasks.find((t) => (st.path?.[t.id]?.best ?? 0) < PASS) || tasks[0];
+  const nextTask = tasks.find((t, i) => gates.taskOpen(i) && (st.path?.[t.id]?.best ?? 0) < PASS) || tasks[0];
   const secs = tasks.reduce((a, t) => a + (st.path?.[t.id]?.secs || 0), 0);
   const weekAgo = Date.now() - 7 * 86400000;
   const thisWeek = tasks.filter((t) => (st.path?.[t.id]?.at || 0) > weekAgo).length;
@@ -135,12 +152,15 @@ function Live({ step, row, st }) {
         </div>
         <h3 style={{ marginTop: 20 }}>All tasks in this project</h3>
         <div className="stack" style={{ marginTop: 10 }}>
-          {tasks.map((t) => {
+          {tasks.map((t, i) => {
             const p = st.path?.[t.id];
+            if (!gates.taskOpen(i)) return (
+              <div key={t.id} className="card task-row is-locked"><Lock size={18} className="faint" /><div className="grow"><b>{i + 1}. {t.title}</b><div className="small faint">Opens after task {i} is done</div></div></div>
+            );
             return (
               <a key={t.id} className="card task-row" href={`#/pathway/${step.id}/task/${t.id}`}>
                 {(p?.best ?? 0) >= PASS ? <CheckCircle2 size={20} color="var(--ok)" /> : p ? <AlertTriangle size={20} color="var(--warn)" /> : <Circle size={20} className="faint" />}
-                <div className="grow"><b>{t.title}</b><div className="small faint"><code>{t.type}</code> · {t.limitMin} min</div></div>
+                <div className="grow"><b>{i + 1}. {t.title}</b><div className="small faint"><code>{t.type}</code> · {t.limitMin} min</div></div>
                 <span className="small">{p ? `Best ${pctTxt(p.best)}` : "Not started"}</span>
               </a>
             );
@@ -239,19 +259,20 @@ function Ready({ step, row }) {
 
 export default function Pathway({ route }) {
   const st = useStore();
+  const locks = useLocks();
   const prog = pathwayProgress(st);
   const step = stepById[route[1]];
-  if (!step) return <Roadmap prog={prog} />;
+  if (!step) return <Roadmap prog={prog} next={locks.next()} />;
   const row = prog.steps.find((s) => s.step.id === step.id);
+  const gates = locks.stepGates(step.id);
   if (route[2] === "task") {
     const task = liveById[route[3]];
-    if (!task || !row.unlocked) return <div className="page card">This task is locked or doesn't exist. <a href={`#/pathway/${step.id}`} style={{ color: "var(--brand)" }}>Back</a></div>;
     const list = LIVE[step.id];
-    const i = list.findIndex((t) => t.id === task.id);
+    const i = list.findIndex((t) => t.id === task?.id);
+    if (!task || !gates.taskOpen(i)) return <div className="page narrow"><Locked title="This task is locked" reason={!gates.tabs.live ? TAB_NEEDS.live : `Live tasks open one at a time. Do task ${i} first.`} href={`#/pathway/${step.id}/${gates.tabs.live ? "live" : "practise"}`} action={gates.tabs.live ? "Go to the task list" : "Go to Practise skills"} /></div>;
     return <div className="page"><Simulator step={step} task={task} next={list[i + 1] ? `#/pathway/${step.id}/task/${list[i + 1].id}` : `#/pathway/${step.id}/ready`} backHref={`#/pathway/${step.id}/live`} /></div>;
   }
-  let tab = route[2] || "learn";
-  if (!row.unlocked) tab = "learn";
+  const tab = route[2] || "learn";
   const order = step.id === "more" ? ["learn", "platforms", "ready"] : step.id === "apply" ? ["learn", "ready"] : ["learn", "practise", "live", "ready"];
   const nextTab = `#/pathway/${step.id}/${order[order.indexOf("learn") + 1]}`;
   const prevStep = STEPS[STEPS.indexOf(step) - 1];
@@ -264,12 +285,17 @@ export default function Pathway({ route }) {
         <div className="step-pct"><b>{pctTxt(row.pct)}</b><span className="small faint">{row.ready ? "Ready ✓" : "complete"}</span></div>
       </div>
       {!row.unlocked && <div className="notice" style={{ marginTop: 12 }}><Lock size={14} /> Locked: finish <a href={`#/pathway/${prevStep.id}`} style={{ textDecoration: "underline" }}>Step {prevStep.number}: {prevStep.name}</a> first. You can read the Learn section now.</div>}
-      <StepTabs step={step} tab={tab} row={row} />
-      {tab === "learn" && <Learn step={step} nextTab={row.unlocked ? nextTab : `#/pathway/${prevStep?.id}`} />}
-      {tab === "practise" && <Practise step={step} row={row} />}
-      {tab === "live" && row.live.length > 0 && <Live step={step} row={row} st={st} />}
-      {tab === "platforms" && <Platforms prog={prog} st={st} />}
-      {tab === "ready" && <Ready step={step} row={row} />}
+      {row.unlocked && !row.ready && <div style={{ marginTop: 12 }}><NextStep next={locks.next()} /></div>}
+      <StepTabs step={step} tab={tab} gates={gates} />
+      {tab !== "learn" && !gates.tabs[tab]
+        ? <div style={{ marginTop: 16 }}><Locked title={`${TAB_NAMES[tab] || "This part"} is locked`} reason={!row.unlocked ? `Finish Step ${prevStep?.number}: ${prevStep?.name} first.` : TAB_NEEDS[tab]} href={!row.unlocked ? `#/pathway/${prevStep?.id}` : `#/pathway/${step.id}/${tab === "ready" ? "live" : tab === "live" ? "practise" : "learn"}`} action="Go there" /></div>
+        : <>
+          {tab === "learn" && <Learn step={step} nextTab={nextTab} gates={gates} />}
+          {tab === "practise" && <Practise step={step} row={row} gates={gates} />}
+          {tab === "live" && row.live.length > 0 && <Live step={step} row={row} st={st} gates={gates} />}
+          {tab === "platforms" && <Platforms prog={prog} st={st} />}
+          {tab === "ready" && <Ready step={step} row={row} />}
+        </>}
     </div>
   );
 }

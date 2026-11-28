@@ -3,6 +3,7 @@ import { PARTS, SKILLS, PY_PARTS, PY_MODULES } from "../data/catalog.js";
 import { useStore, skillResult, partResult, overall, streak } from "../lib/store.js";
 import PartIcon from "../components/PartIcon.jsx";
 import { pathwayProgress } from "../pathway/progress.js";
+import { useLocks } from "../lib/useLocks.js";
 import { Route, CheckCircle2, Lock } from "lucide-react";
 
 const ROLES = ["AI trainers", "AI evaluators", "Subject-matter experts", "Data annotators", "Software developers", "Researchers", "Writers"];
@@ -32,6 +33,7 @@ export default function Home() {
   const all = overall(st);
   const certs = PARTS.filter((p) => partResult(p, st).complete).length;
   const path = pathwayProgress(st);
+  const nextUp = useLocks().next();
   const cur = path.current;
 
   return (
@@ -41,7 +43,7 @@ export default function Home() {
         <h1 style={{ marginTop: 12, maxWidth: 700 }}>Build the <span className="hl">40 skills</span> AI companies hire for.</h1>
         <p>Short lessons and realistic practice: label data, rate and rank AI answers, check facts, write prompts and code. Then turn what you've proven into a CV and certificates.</p>
         <div className="row wrap" style={{ marginTop: 24 }}>
-          <a className="btn coral" href={`#/pathway/${cur.step.id}`}><Play size={17} />{path.pct > 0 ? "Continue" : "Start"}: Step {cur.step.number}. {cur.step.name}</a>
+          <a className="btn coral" href={nextUp.href}><Play size={17} />{path.pct > 0 ? "Continue" : "Start"}: {nextUp.label}</a>
           <a className="btn" href="#/pathway" style={{ background: "transparent", color: "#E8EEF6", borderColor: "rgba(255,255,255,.25)" }}>See the whole pathway <ArrowRight size={16} /></a>
         </div>
         <div className="role-cloud">{ROLES.map((r) => <span key={r}>{r}</span>)}</div>

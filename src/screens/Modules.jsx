@@ -1,11 +1,14 @@
 import { useEffect } from "react";
-import { Check, Clock } from "lucide-react";
+import { Check, Clock, Lock } from "lucide-react";
+import { useLocks } from "../lib/useLocks.js";
+import { NextStep } from "../components/Locked.jsx";
 import { COURSES } from "../data/catalog.js";
 import { useStore, skillResult, partResult } from "../lib/store.js";
 import PartIcon from "../components/PartIcon.jsx";
 
 export default function Modules({ course = "skills" }) {
   const st = useStore();
+  const locks = useLocks();
   const c = COURSES[course];
   // #/modules#<part> scrolls to that part
   useEffect(() => {
@@ -21,7 +24,9 @@ export default function Modules({ course = "skills" }) {
         {course === "python"
           ? "From zero coding experience to writing Python programs on your own. Every lesson has examples you can run in the browser and exercises that check your code. New parts are added as the course grows."
           : "Each module has a short lesson and practice tasks. Score 70% or more on a module to pass it and mark the skill as verified on your CV."}
+        {" "}Lessons open one at a time: pass one to unlock the next.
       </p>
+      <NextStep next={locks.next()} />
       {course === "python" && (
         <div className="card row wrap" style={{ marginTop: 16, gap: 14 }}>
           <span style={{ fontSize: "1.6rem" }} aria-hidden="true">🎬</span>
@@ -44,10 +49,11 @@ export default function Modules({ course = "skills" }) {
             <div className="stack">
               {part.skills.map((s) => {
                 const sr = skillResult(s, st);
-                const cls = sr.passed ? "done" : sr.attempted ? "started" : "";
+                const open = locks.lessonOpen(s);
+                const cls = sr.passed ? "done" : sr.attempted ? "started" : open ? "" : "locked";
                 return (
-                  <a key={s.id} href={`#/skill/${s.id}`} className="skill-row">
-                    <span className={`mod-num ${cls}`}>{sr.passed ? <Check size={17} /> : s.number}</span>
+                  <a key={s.id} href={`#/skill/${s.id}`} className={`skill-row${open ? "" : " is-locked"}`} aria-disabled={!open}>
+                    <span className={`mod-num ${cls}`}>{sr.passed ? <Check size={17} /> : open ? s.number : <Lock size={14} />}</span>
                     <div className="grow">
                       <div style={{ fontWeight: 600 }}>{s.title}</div>
                       <div className="faint small">{s.summary}</div>

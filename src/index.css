@@ -756,3 +756,19 @@ body.explain-mode main :is(p, li, h1, h2, h3, h4, td, label, pre, .learn-text, .
 @media (prefers-reduced-motion: reduce) { .nav a, .bn-ico { transition: none; } }
 .ai-fab { background: linear-gradient(135deg, #0E8C83, #2E73D9); color: #fff; box-shadow: 0 10px 26px rgba(46, 115, 217, .35); }
 .ai-fab svg { color: #fff; }
+
+/* ===================== Step-by-step locks ===================== */
+.locked-card { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 32px 22px; }
+.locked-card h2 { font-size: 1.3rem; }
+.locked-card p { margin: 0; max-width: 460px; }
+.locked-ico { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
+.next-step { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg, #0E8C83, #2E73D9); color: #fff; font-weight: 600; box-shadow: 0 10px 26px rgba(46, 115, 217, .25); }
+.next-step:hover { filter: brightness(1.05); }
+.next-step-tag { flex: none; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.2); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
+.is-locked { opacity: .55; }
+a.is-locked { cursor: not-allowed; }
+.is-current { border-color: var(--coral); box-shadow: 0 0 0 3px var(--coral-soft), var(--shadow); }
+.mod-num.locked { background: var(--surface-2); color: var(--faint); }
+.locked-next { opacity: .6; cursor: not-allowed; }
+.big-next { width: fit-content; padding: 14px 20px; font-size: 1rem; }
+@media (max-width: 560px) { .next-step { flex-wrap: wrap; } .big-next { width: 100%; } }
