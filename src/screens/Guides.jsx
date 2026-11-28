@@ -1,6 +1,8 @@
 // How-to guides for each task type: list (in Practice) and one page per guide.
 import { Scale, SlidersHorizontal, ListChecks, PenLine, SearchCheck, Tags, Image as ImageIcon, MessageSquareText, Mic, ArrowLeft, ArrowRight, CheckCircle2, XCircle, Clock, Volume2, Lightbulb, Play } from "lucide-react";
+import { useEffect } from "react";
 import { GUIDES, guideById } from "../guides/howto.js";
+import { savePath, getState } from "../lib/store.js";
 import { speak } from "../components/Walkthrough.jsx";
 import { openExplain } from "../components/ai/bus.js";
 import LessonPhoto from "../components/visual/LessonPhoto.jsx";
@@ -30,6 +32,7 @@ export function GuideGrid() {
 
 export function GuidePage({ id }) {
   const g = guideById[id];
+  useEffect(() => { if (g && !getState().path?.[`seen:guide-${id}`]) savePath(`seen:guide-${id}`, Date.now()); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!g) return <div className="page card">Guide not found. <a href="#/practice" style={{ color: "var(--brand)" }}>Back to Practice</a></div>;
   const I = GUIDE_ICONS[g.icon] || ListChecks;
   const k = GUIDES.indexOf(g);

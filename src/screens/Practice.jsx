@@ -11,6 +11,7 @@ import { HowLive } from "./Pathway.jsx";
 import Illustration from "../components/Illustrations.jsx";
 import Rich from "../components/Rich.jsx";
 import { GuideGrid, GuidePage } from "./Guides.jsx";
+import { ContinueCard } from "./Program.jsx";
 import { BRIEFS, SESSION_FACTS } from "../practice/briefs.js";
 import { useState } from "react";
 import { openExplain } from "../components/ai/bus.js";
@@ -61,6 +62,7 @@ function Hub() {
           <p className="muted" style={{ margin: "6px 0 0" }}>Four core task types. <strong>Learn first</strong> (definitions, a short lesson and a narrated video), then practise Easy, Medium and Hard sets with instant feedback that explains <strong>every option</strong>, step by step.</p>
         </div>
       </div>
+      <div style={{ marginTop: 16 }}><ContinueCard title="Next on your path" /></div>
       <nav className="pr-tabs" aria-label="Practice sections">
         <a href="#pr-howto" onClick={(e) => { e.preventDefault(); document.getElementById("pr-howto")?.scrollIntoView({ behavior: "smooth" }); }}><BookOpen size={16} /> How-to guides</a>
         <a href="#pr-live" onClick={(e) => { e.preventDefault(); document.getElementById("pr-live")?.scrollIntoView({ behavior: "smooth" }); }}><Play size={16} /> Live tasks</a>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award } from "lucide-react";
+import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered } from "lucide-react";
 import Search, { openSearch } from "./components/Search.jsx";
 import Home from "./screens/Home.jsx";
 import Modules from "./screens/Modules.jsx";
@@ -18,6 +18,7 @@ import Core from "./screens/Core.jsx";
 import Interview from "./screens/Interview.jsx";
 import Interviews from "./screens/Interviews.jsx";
 import Assessments from "./screens/Assessments.jsx";
+import Program from "./screens/Program.jsx";
 import Community from "./screens/hub/Community.jsx";
 import Classroom from "./screens/hub/Classroom.jsx";
 import Calendar from "./screens/hub/Calendar.jsx";
@@ -67,9 +68,10 @@ export default function App() {
   const top = CLASSROOM.includes(route[0]) ? "classroom" : COMMUNITY.includes(route[0]) ? "community" : CAREER.includes(route[0]) ? "career" : INTERVIEWS.includes(route[0]) ? "interviews" : route[0] || "";
 
   // [route, label, short label for the phone bar, icon]
-  const nav = [["", "Home", "Home", House], ["pathway", "Pathway", "Pathway", Route], ["classroom", "Learn", "Learn", GraduationCap], ["practice", "Practice", "Practice", Target], ["interviews", "Interviews", "Interviews", Mic], ["assessments", "Tests", "Tests", ClipboardCheck], ["community", "Community", "Community", MessagesSquare], ["career", "Career", "Career", Briefcase]];
+  // In the order of the learning path: path → learn → practise → interview → test → platforms.
+  const nav = [["", "Home", "Home", House], ["program", "My path", "My path", ListOrdered], ["classroom", "Learn", "Learn", GraduationCap], ["practice", "Practice", "Practice", Target], ["interviews", "Interviews", "Interviews", Mic], ["assessments", "Tests", "Tests", ClipboardCheck], ["pathway", "Platforms", "Platforms", Route], ["community", "Community", "Community", MessagesSquare], ["career", "Career", "Career", Briefcase]];
   // Phones: five main tabs plus a "More" sheet.
-  const phoneMain = ["", "classroom", "practice", "interviews", "assessments"];
+  const phoneMain = ["", "program", "classroom", "practice", "interviews"];
 
   let page;
   switch (route[0]) {
@@ -90,6 +92,7 @@ export default function App() {
     case "interview": page = <Interview />; break;
     case "interviews": page = <Interviews route={route} />; break;
     case "assessments": page = <Assessments route={route} />; break;
+    case "program": page = <Program />; break;
     case "community": page = <Community route={route} />; break;
     case "classroom": page = <Classroom route={route} />; break;
     case "calendar": page = <Calendar />; break;

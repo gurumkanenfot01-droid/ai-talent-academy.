@@ -13,6 +13,7 @@ import { CORE } from "../../core/index.js";
 import { cloudEnabled } from "../../lib/supa.js";
 import { useAuth } from "../../lib/auth.js";
 import { SearchBox } from "../../components/Search.jsx";
+import { ContinueCard } from "../Program.jsx";
 import LessonVideo from "../../components/visual/LessonVideo.jsx";
 import LessonPhoto from "../../components/visual/LessonPhoto.jsx";
 import { lessonSlides } from "../../visual/slides.js";
@@ -229,7 +230,8 @@ export default function Classroom({ route }) {
       <HubTabs on="classroom" />
       <DemoNote />
       {error && <div className="notice bad" style={{ marginTop: 14 }}>{error}</div>}
-      {!id && <div style={{ marginTop: 16 }}><SearchBox placeholder="Search all courses and lessons…" /></div>}
+      {!id && <div style={{ marginTop: 16 }}><ContinueCard title="Next on your path" /></div>}
+      {!id && <div style={{ marginTop: 12 }}><SearchBox placeholder="Search all courses and lessons…" /></div>}
       {body}
     </div>
   );

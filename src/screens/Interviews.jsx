@@ -5,6 +5,10 @@ import { useInterview, setInterview } from "../interview/storage.js";
 import { speak } from "../components/Walkthrough.jsx";
 import { openExplain } from "../components/ai/bus.js";
 import LessonPhoto from "../components/visual/LessonPhoto.jsx";
+import { useEffect } from "react";
+import { savePath, getState } from "../lib/store.js";
+import { useProgram } from "./Program.jsx";
+import { OrderedSteps } from "../components/OrderedSteps.jsx";
 import { matchTheme } from "../visual/themes.js";
 
 const ICONS = { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3 };
@@ -42,6 +46,14 @@ function RoleCard({ r, iv }) {
   );
 }
 
+// The four interview-prep steps from the learning path, in order.
+function InterviewOrder() {
+  const p = useProgram();
+  const ids = ["cv", "iv-study", "iv-coached", "iv-recruiter"];
+  const steps = p.stages.flatMap((x) => x.steps).filter((x) => ids.includes(x.id));
+  return <OrderedSteps title="Prepare in this order" steps={steps} />;
+}
+
 function Hub() {
   const iv = useInterview();
   return (
@@ -50,18 +62,7 @@ function Hub() {
       <h1 style={{ marginTop: 8 }}>Interview preparation, by domain and platform</h1>
       <p className="muted" style={{ maxWidth: 720 }}>Practise the interviews AI-training platforms actually run: choose your field, study the questions with tips and model answers, then practise out loud with feedback.</p>
 
-      <div className="grid g3 section" style={{ marginTop: 20 }}>
-        <a className="card iv-way" href="#/interview" onClick={() => setInterview({ mode: "coach" })}>
-          <Mic size={22} /><b>Coached mock interview</b><span className="small muted">Add your CV, get a plan, answer by voice, feedback after every answer.</span>
-        </a>
-        <a className="card iv-way" href="#/interview/recruiter" onClick={() => setInterview({ mode: "recruiter" })}>
-          <MessagesSquare size={22} /><b>Recruiter mock interview</b><span className="small muted">Paste a real job ad. A recruiter stays in character, then debriefs you.</span>
-        </a>
-        <a className="card iv-way" href="#/cvlab">
-          <ListChecks size={22} /><b>Fix your CV first</b><span className="small muted">Interviewers ask about your CV. Make sure it shows real evidence.</span>
-        </a>
-      </div>
-
+      <InterviewOrder />
       <section className="section">
         <div className="section-head"><div><div className="eyebrow">By field</div><h2>Domain (expert) interviews</h2></div><span className="small muted">{DOMAINS.length} domains</span></div>
         <div className="grid g2">{DOMAINS.map((r) => <RoleCard key={r.id} r={r} iv={iv} />)}</div>
@@ -96,6 +97,7 @@ function Hub() {
 function RolePage({ id }) {
   const iv = useInterview();
   const r = roleById[id];
+  useEffect(() => { if (r && !getState().path?.[`seen:interview-${id}`]) savePath(`seen:interview-${id}`, Date.now()); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!r) return <div className="page card">That interview doesn't exist. <a href="#/interviews" style={{ color: "var(--brand)" }}>All interviews</a></div>;
   const I = ICONS[r.icon] || (r.domain ? Star : Building2);
   const tries = (iv.attempts || []).filter((x) => x.role === r.id).slice(-5);

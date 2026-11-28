@@ -3,6 +3,7 @@ import { PARTS, SKILLS, PY_PARTS, PY_MODULES } from "../data/catalog.js";
 import { useStore, skillResult, partResult, overall, streak } from "../lib/store.js";
 import PartIcon from "../components/PartIcon.jsx";
 import { SearchBox } from "../components/Search.jsx";
+import { useProgram, ContinueCard } from "./Program.jsx";
 import { pathwayProgress } from "../pathway/progress.js";
 import { useLocks } from "../lib/useLocks.js";
 import { Route, CheckCircle2, Lock } from "lucide-react";
@@ -35,7 +36,8 @@ export default function Home() {
   const certs = PARTS.filter((p) => partResult(p, st).complete).length;
   const locks = useLocks();
   const path = locks.prog;
-  const nextUp = locks.next();
+  const program = useProgram();
+  const nextUp = program.current ? { href: program.current.href, label: program.current.title } : locks.next();
   const cur = path.current;
 
   return (
@@ -46,25 +48,27 @@ export default function Home() {
         <p>Short lessons and realistic practice: label data, rate and rank AI answers, check facts, write prompts and code. Then turn what you've proven into a CV and certificates.</p>
         <div className="row wrap" style={{ marginTop: 24 }}>
           <a className="btn coral" href={nextUp.href}><Play size={17} />{path.pct > 0 ? "Continue" : "Start"}: {nextUp.label}</a>
-          <a className="btn" href="#/pathway" style={{ background: "transparent", color: "#E8EEF6", borderColor: "rgba(255,255,255,.25)" }}>See the whole pathway <ArrowRight size={16} /></a>
+          <a className="btn" href="#/program" style={{ background: "transparent", color: "#E8EEF6", borderColor: "rgba(255,255,255,.25)" }}>See my whole path <ArrowRight size={16} /></a>
         </div>
         <div className="role-cloud">{ROLES.map((r) => <span key={r}>{r}</span>)}</div>
       </section>
       <div className="home-search"><SearchBox placeholder="Search 300+ lessons, skills, platforms and pages…" /></div>
 
-      <section className="card home-path" style={{ marginTop: 20 }}>
-        <div className="row wrap"><Route size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Your step-by-step pathway</h2><a href="#/pathway" className="btn sm">Open <ArrowRight size={15} /></a></div>
-        <p className="small muted" style={{ margin: "8px 0 0" }}>Built around the <a href="#/core" style={{ color: "var(--brand)", fontWeight: 600 }}>30 core skills</a> AI &amp; data platforms look for, with simple line-by-line explanations everywhere. Turn on <b>Explain</b> at the top, or tap <b>Ask AI</b>.</p>
-        <div className="home-steps">
-          {path.steps.map(({ step, ready, unlocked, pct }) => (
-            <a key={step.id} href={unlocked ? `#/pathway/${step.id}` : undefined} className={`home-step${ready ? " done" : ""}${cur.step.id === step.id && !ready ? " current" : ""}${unlocked ? "" : " locked"}`}>
-              <span className="hs-dot">{ready ? <CheckCircle2 size={16} /> : unlocked ? step.number : <Lock size={13} />}</span>
-              <span className="hs-name">{step.name}</span>
-              {unlocked && !ready && <span className="hs-pct">{Math.round(pct * 100)}%</span>}
-            </a>
-          ))}
+      <section className="section" style={{ marginTop: 22 }}>
+        <ContinueCard />
+        <div className="home-stages">
+          {program.stages.map((s, k) => {
+            const done = s.done === s.total, cur = s.steps.some((x) => x.status === "current");
+            return (
+              <a key={s.id} href="#/program" className={`home-stage${done ? " done" : ""}${cur ? " current" : ""}`}>
+                <span className="home-stage-n">{done ? <CheckCircle2 size={16} /> : k + 1}</span>
+                <span className="grow"><b>{s.title}</b><span className="small faint">{s.done}/{s.total} steps</span></span>
+              </a>
+            );
+          })}
         </div>
       </section>
+
 
       <section className="grid g4 section" style={{ marginTop: 20 }}>
         <div className="card stat"><div className="num">{all.passed}<span className="faint" style={{ fontSize: "1rem" }}>/{all.total}</span></div><div className="lbl">Skills passed</div></div>

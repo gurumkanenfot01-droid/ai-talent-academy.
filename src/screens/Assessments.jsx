@@ -1,6 +1,6 @@
 // Assessments: timed screening tests, course final checks, core-skill checks and Pathway readiness, in one place.
 import { useState } from "react";
-import { Star, Scale, Tags, PenLine, Code2, GraduationCap, BarChart3, ShieldCheck, Trophy, Clock, ListChecks, Play, CheckCircle2, ArrowRight, Route, Award, Flag } from "lucide-react";
+import { Star, Scale, Tags, PenLine, Code2, GraduationCap, BarChart3, ShieldCheck, Trophy, Clock, ListChecks, Play, CheckCircle2, ArrowRight, Route, Award, Flag, Lock } from "lucide-react";
 import { TESTS, makeTest, PASS } from "../assess/tests.js";
 import { COURSES } from "../data/catalog.js";
 import { CORE } from "../core/index.js";
@@ -9,17 +9,19 @@ import { pathwayProgress } from "../pathway/progress.js";
 import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
 import PartIcon from "../components/PartIcon.jsx";
 import Generalist from "./Generalist.jsx";
+import { useAuth } from "../lib/auth.js";
 
 const ICONS = { Star, Scale, Tags, PenLine, Code2, GraduationCap, BarChart3, ShieldCheck, Trophy };
 const pct = (x) => Math.round((x || 0) * 100);
 
-function TestCard({ t, st, start }) {
+function TestCard({ t, st, start, n, locked }) {
   const I = ICONS[t.icon] || Star;
   const r = st.path?.[`assess:${t.id}`];
   const passed = (r?.best ?? 0) >= PASS;
   return (
-    <div className={`card as-card${passed ? " passed" : ""}`}>
+    <div className={`card as-card${passed ? " passed" : ""}${locked ? " is-locked" : ""}`}>
       <div className="row" style={{ alignItems: "flex-start" }}>
+        <span className="as-num">{t.optional ? "+" : n}</span>
         <span className="as-ico"><I size={22} /></span>
         <div className="grow">
           <span className="as-level">{t.level}</span>
@@ -30,7 +32,8 @@ function TestCard({ t, st, start }) {
       <p className="small muted" style={{ margin: "8px 0 0" }}>{t.blurb}</p>
       <div className="as-meta small"><span><ListChecks size={14} /> {t.count} questions</span><span><Clock size={14} /> {t.minutes} min</span><span>Pass {pct(PASS)}%</span></div>
       <div className="row" style={{ marginTop: 12 }}>
-        <button className={`btn ${passed ? "" : "primary"} sm`} onClick={() => start(t)}><Play size={14} /> {r ? "Retake" : "Start test"}</button>
+        {locked ? <span className="small faint"><Lock size={13} style={{ verticalAlign: -2 }} /> Pass the test before this one first</span>
+          : <button className={`btn ${passed ? "" : "primary"} sm`} onClick={() => start(t)}><Play size={14} /> {r ? "Retake" : "Start test"}</button>}
         {r && <span className="small faint">{passed ? <><CheckCircle2 size={14} color="var(--ok)" style={{ verticalAlign: -2 }} /> Passed</> : "Not passed yet"} · {r.tries} {r.tries === 1 ? "attempt" : "attempts"}</span>}
       </div>
     </div>
@@ -44,6 +47,7 @@ export default function Assessments({ route = [] }) {
 
 function AssessmentsHub() {
   const st = useStore();
+  const teacher = useAuth().profile?.role === "teacher";
   const [run, setRun] = useState(null); // { t, deck }
   const start = (t) => setRun({ t, deck: makeTest(t) });
   const finals = Object.values(COURSES).flatMap((c) => c.parts.map((p) => ({ c, p, best: st.path?.[`final:${p.id}`]?.best })));
@@ -73,8 +77,13 @@ function AssessmentsHub() {
       </a>
 
       <section className="section">
-        <div className="section-head"><div><div className="eyebrow">Timed</div><h2>Screening tests</h2></div><span className="small muted">Start with Foundations; finish with the full mock</span></div>
-        <div className="grid g2">{TESTS.map((t) => <TestCard key={t.id} t={t} st={st} start={start} />)}</div>
+        <div className="section-head"><div><div className="eyebrow">Timed · in order</div><h2>Screening tests</h2></div><span className="small muted">Take them in order: each one unlocks the next. Technical tests (+) are optional.</span></div>
+        <div className="grid g2">{(() => { let n = 0, blocked = false; return TESTS.map((t) => {
+          const passedT = (st.path?.[`assess:${t.id}`]?.best ?? 0) >= PASS;
+          const locked = !t.optional && blocked && !teacher;
+          if (!t.optional) { n++; if (!passedT) blocked = true; }
+          return <TestCard key={t.id} t={t} st={st} start={start} n={n} locked={locked} />;
+        }); })()}</div>
       </section>
 
       <section className="section">
