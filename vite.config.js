@@ -23,7 +23,17 @@ function devApi() {
 export default defineConfig(({ mode }) => {
   // Make ANTHROPIC_API_KEY etc. from a local .env file available to the dev AI function.
   Object.assign(process.env, { ...loadEnv(mode, process.cwd(), ''), ...process.env })
+  // Supabase settings: our own names, or the ones Vercel's Supabase integration adds automatically.
+  // Only the public URL and public (anon/publishable) key are ever put into the website.
+  const e = process.env
+  const supaUrl = e.VITE_SUPABASE_URL || e.NEXT_PUBLIC_SUPABASE_URL || e.SUPABASE_URL || ''
+  const supaKey = e.VITE_SUPABASE_ANON_KEY || e.NEXT_PUBLIC_SUPABASE_ANON_KEY || e.SUPABASE_ANON_KEY
+    || e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || e.SUPABASE_PUBLISHABLE_KEY || ''
   return {
+    define: {
+      'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(supaUrl),
+      'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(supaKey),
+    },
     base: './', // relative paths: works at a domain root (Vercel) and inside a sub-folder
     plugins: [react(), devApi()],
     build: {
