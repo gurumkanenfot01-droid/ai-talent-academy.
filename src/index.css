@@ -820,3 +820,4 @@ a.is-locked { cursor: not-allowed; }
 .iv-history { display: flex; align-items: flex-end; gap: 10px; height: 120px; margin-top: 10px; }
 .iv-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
 .iv-bar i { width: 100%; max-width: 40px; border-radius: 8px 8px 0 0; background: var(--nav-grad); }
+.mic-live { padding: 10px 12px; border-radius: 12px; background: var(--brand-soft); color: var(--text); font-style: italic; }

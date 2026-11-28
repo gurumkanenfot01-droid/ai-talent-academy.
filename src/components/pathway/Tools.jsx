@@ -136,28 +136,84 @@ export function RubricTool({ task, r, set }) {
 }
 
 // Speech-to-text where the browser supports it, so learners can practise speaking.
+const SR_ERRORS = {
+  "not-allowed": "The microphone is blocked for this site. Tap the lock (or ⓘ) next to the web address → Permissions → Microphone → Allow, then reload the page.",
+  "service-not-allowed": "Voice typing is turned off in this browser. Open the site in Google Chrome, or use your keyboard's microphone button instead.",
+  "audio-capture": "No microphone was found, or another app is using it. Close other apps that use the microphone and try again.",
+  network: "Voice typing needs internet (it uses Google's speech service). Check your connection and try again.",
+  "language-not-supported": "Your phone's language isn't supported for voice typing. Switching to English (US).",
+};
+
+// Is this an in-app browser (WhatsApp, Facebook, Instagram…) where voice typing usually doesn't work?
+export const inAppBrowser = () => typeof navigator !== "undefined" && /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|Truecaller/i.test(navigator.userAgent);
+
+// Speech to text that works on Android phones: listens phrase by phrase and restarts itself
+// after pauses, shows words while you speak, and explains any problem.
 export function useDictation(onText) {
   const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
   const rec = useRef(null);
+  const want = useRef(false);
+  const lang = useRef(typeof navigator !== "undefined" && /^en/i.test(navigator.language || "") ? navigator.language : "en-US");
+  const cb = useRef(onText);
+  cb.current = onText;
   const [on, setOn] = useState(false);
-  useEffect(() => () => rec.current?.stop(), []);
+  const [interim, setInterim] = useState("");
+  const [error, setError] = useState(null);
+  useEffect(() => () => { want.current = false; try { rec.current?.abort(); } catch { /* already stopped */ } }, []);
   if (!SR) return null;
-  const toggle = () => {
-    if (on) { rec.current?.stop(); return; }
+
+  const listen = () => {
     const r = new SR();
-    r.lang = "en-US"; r.continuous = true; r.interimResults = false;
-    r.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) onText(e.results[i][0].transcript.trim()); };
-    r.onend = () => setOn(false);
-    r.onerror = () => setOn(false);
-    rec.current = r; r.start(); setOn(true);
+    r.lang = lang.current; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = (e) => {
+      let fin = "", mid = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) fin += t; else mid += t;
+      }
+      if (fin.trim()) { cb.current(fin.trim()); setInterim(""); } else setInterim(mid);
+    };
+    r.onerror = (e) => {
+      if (e.error === "no-speech" || e.error === "aborted") return; // just silence: keep listening
+      if (e.error === "language-not-supported" && lang.current !== "en-US") { lang.current = "en-US"; setError(SR_ERRORS[e.error]); return; }
+      setError(SR_ERRORS[e.error] || `The microphone stopped (${e.error}). Tap Speak to try again.`);
+      if (["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(e.error)) want.current = false;
+    };
+    r.onend = () => {
+      setInterim("");
+      if (want.current) setTimeout(() => { if (want.current) { try { listen(); } catch { want.current = false; setOn(false); } } }, 150);
+      else setOn(false);
+    };
+    rec.current = r;
+    r.start();
   };
-  return { on, toggle };
+  const stop = () => { want.current = false; setOn(false); setInterim(""); try { rec.current?.stop(); } catch { /* already stopped */ } };
+  const toggle = () => {
+    if (want.current) return stop();
+    setError(null); want.current = true; setOn(true);
+    try { listen(); } catch { want.current = false; setOn(false); setError("Couldn't start the microphone. Tap Speak to try again."); }
+  };
+  return { on, toggle, stop, interim, error };
+}
+
+// Shown under any voice-answer box.
+export function MicHelp({ dict }) {
+  return (
+    <>
+      {dict?.on && dict.interim && <div className="mic-live" aria-live="polite">{dict.interim}…</div>}
+      {dict?.error && <div className="notice bad small">{dict.error}</div>}
+      {!dict && <div className="notice small">{inAppBrowser() ? "Voice answers don't work inside this app's browser. Tap ⋮ → \"Open in Chrome\", or use your keyboard's microphone button." : "Voice answers aren't supported in this browser. Use Google Chrome, or tap the answer box and use your keyboard's microphone button."}</div>}
+      <p className="small faint" style={{ margin: 0 }}>Tip: you can also tap the answer box and press the 🎤 on your phone's keyboard to speak.</p>
+    </>
+  );
 }
 
 export function InterviewTool({ task, r, set }) {
   const [tip, setTip] = useState(false);
   const text = r.text || "";
-  const dict = useDictation((t) => set({ text: (text ? text + " " : "") + t }));
+  const latest = useRef(text);
+  latest.current = text;
+  const dict = useDictation((t) => set({ text: (latest.current ? latest.current + " " : "") + t }));
   useEffect(() => { speak(task.question); }, [task.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
@@ -174,6 +230,7 @@ export function InterviewTool({ task, r, set }) {
         </div>
       </div>
       {dict && <button className={`btn${dict.on ? " coral" : ""}`} style={{ marginTop: 14 }} onClick={dict.toggle}>{dict.on ? <><MicOff size={16} /> Stop recording</> : <><Mic size={16} /> Answer out loud (speech to text)</>}</button>}
+      <div className="stack" style={{ marginTop: 10 }}><MicHelp dict={dict} /></div>
       <div style={{ marginTop: 12 }}>
         <Feedback value={text} onChange={(t) => set({ text: t })} min={task.minChars} label="Your answer" hint="Speak or type as you would in the real interview. Aim for 1–2 minutes spoken." placeholder="Situation → what you did → the result." />
       </div>

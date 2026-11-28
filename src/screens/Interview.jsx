@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, Upload, Loader2, CheckCircle2, ArrowRight, ArrowLeft, Mic, MicOff, Volume2, Timer, RotateCcw, Sparkles, ShieldCheck, Lightbulb, Play, Square, Trophy } from "lucide-react";
 import Pip from "../components/Pip.jsx";
 import { speak, stopSpeaking } from "../components/Walkthrough.jsx";
-import { useDictation } from "../components/pathway/Tools.jsx";
+import { useDictation, MicHelp } from "../components/pathway/Tools.jsx";
 import { openExplain } from "../components/ai/bus.js";
 import { extractText } from "../cvlab/extract.js";
 import { analyseCv } from "../cvlab/analyse.js";
@@ -163,7 +163,7 @@ function LiveStep({ iv, plan, onDone }) {
     clearInterval(timer.current);
     if (phase !== "answer") return undefined;
     timer.current = setInterval(() => setLeft((s) => {
-      if (s <= 1) { clearInterval(timer.current); if (dict?.on) dict.toggle(); return 0; }
+      if (s <= 1) { clearInterval(timer.current); dict?.stop(); return 0; }
       return s - 1;
     }), 1000);
     return () => clearInterval(timer.current);
@@ -171,7 +171,7 @@ function LiveStep({ iv, plan, onDone }) {
 
   const start = () => { stopSpeaking(); setAnswer(""); setLeft(limit); setPhase("answer"); if (dict && !dict.on) dict.toggle(); };
   const finish = async () => {
-    if (dict?.on) dict.toggle();
+    dict?.stop();
     clearInterval(timer.current);
     const r = { q: q.text, answer, ...scoreAnswer(answer, q), secs: limit - left };
     const next = [...results]; next[i] = r; setResults(next);
@@ -217,7 +217,7 @@ function LiveStep({ iv, plan, onDone }) {
         <p style={{ margin: 0 }}><b>Take a moment to think.</b> When you're ready, press Start: the timer begins{dict ? " and your microphone listens (your words appear as text)" : ""}.</p>
         <div className="row wrap"><span className="small muted">Time to answer:</span>{[90, 120, 180].map((s) => <button key={s} className={`pick${limit === s ? " on" : ""}`} onClick={() => setLimit(s)}>{mm(s)}</button>)}</div>
         <button className="btn primary big-next" onClick={start}><Mic size={18} /> Start answering</button>
-        {!dict && <p className="small faint" style={{ margin: 0 }}>Speech-to-text isn't available in this browser, so you'll type your answer. Try Chrome for voice answers.</p>}
+        {!dict && <MicHelp dict={null} />}
       </div>}
 
       {phase === "answer" && <div className="card stack">
@@ -226,6 +226,7 @@ function LiveStep({ iv, plan, onDone }) {
           {dict && <button className={`btn sm${dict.on ? " coral" : ""}`} onClick={dict.toggle}>{dict.on ? <><MicOff size={15} /> Pause mic</> : <><Mic size={15} /> Speak</>}</button>}
           {dict?.on && <span className="iv-rec"><span /> Listening…</span>}
         </div>
+        <MicHelp dict={dict} />
         {left === 0 && <div className="notice small">Time's up. Finish your sentence, then press "Finish answer".</div>}
         <textarea className="input" rows={8} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={dict ? "Speak, or type here…" : "Type your answer here…"} aria-label="Your answer" />
         <div className="row"><span className="small faint grow">{answer.trim() ? answer.trim().split(/\s+/).length : 0} words</span>
