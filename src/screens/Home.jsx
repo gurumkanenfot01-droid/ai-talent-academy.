@@ -108,7 +108,16 @@ export default function Home() {
           </div>
         ))}
       </section>
-      <p className="small faint" style={{ textAlign: "center", margin: "28px 0 8px" }}><a href="#/credits">Photo credits</a></p>
+      <section className="card founder section">
+        <div className="founder-mark" aria-hidden="true">JN</div>
+        <div className="grow">
+          <div className="eyebrow">Meet the founder</div>
+          <h2 style={{ marginTop: 8 }}>Jabari Nenfot G</h2>
+          <div className="founder-role">Founder, AI Talent Academy</div>
+          <p>Jabari founded AI Talent Academy to open the door to AI-training work for anyone willing to learn, wherever they live. AI companies need people who read carefully, judge fairly and write clearly, and those skills can be taught.</p>
+          <p>The academy brings everything into one clear path: simple lessons with pictures, videos and line-by-line explanations; realistic practice with honest feedback; interview and CV preparation; and step-by-step guidance onto the platforms that hire.</p>
+        </div>
+      </section>
     </>
   );
 }

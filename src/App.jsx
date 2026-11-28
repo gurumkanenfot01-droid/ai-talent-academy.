@@ -126,7 +126,9 @@ export default function App() {
         </div>
       </header>
       <ExplainBar />
-      <main className="shell">{route[0] && <PageNav route={route} />}{page}</main>
+      <main className="shell">{route[0] && <PageNav route={route} />}{page}
+        <footer className="site-foot">AI Talent Academy · Founded by <b>Jabari Nenfot G</b> · <a href="#/credits">Photo credits</a></footer>
+      </main>
       <ExplainMode />
       <ExplainPanel />
       <Assistant />

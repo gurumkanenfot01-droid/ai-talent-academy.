@@ -1200,3 +1200,12 @@ h3 { font-family: "Inter", system-ui, sans-serif; font-weight: 700; letter-spaci
 .page-nav-btn:hover { border-color: var(--brand); color: var(--brand); }
 .page-nav-btn.next { margin-left: auto; background: var(--brand-soft); border-color: transparent; color: var(--brand); }
 .page-nav + .page { margin-top: 14px; }
+
+/* ---------- Founder & footer */
+.founder { display: flex; gap: 20px; align-items: flex-start; border-top: 3px solid var(--gold); }
+.founder p { margin: 10px 0 0; max-width: 68ch; }
+.founder-mark { flex: none; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: #F2C66D; font: 700 1.6rem var(--serif); box-shadow: 0 0 0 4px var(--gold-soft); }
+.founder-role { font-weight: 600; color: var(--gold); margin-top: 2px; }
+@media (max-width: 560px) { .founder { flex-direction: column; gap: 12px; } .founder-mark { width: 60px; height: 60px; font-size: 1.3rem; } }
+.site-foot { margin: 40px 0 0; padding: 18px 0 6px; border-top: 1px solid var(--line); text-align: center; font-size: .85rem; color: var(--faint); }
+.site-foot a { color: var(--brand); }
