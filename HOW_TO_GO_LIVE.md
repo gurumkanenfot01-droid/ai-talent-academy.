@@ -22,6 +22,7 @@ Create a new Gmail (https://accounts.google.com/signup) or another email. Use it
 1. Sign up at https://supabase.com with the new email (or "Continue with GitHub").
 2. **New project** → name `ai-talent-academy` → set a strong database password (save it) → region close to your learners (e.g. *West EU* or *South Africa*) → Create.
 3. When it's ready, open **SQL Editor → New query**, paste everything from `supabase/schema.sql`, click **Run**. You should see "Success".
+   Then open another **New query**, paste everything from `supabase/community.sql` and click **Run**. This switches on the Community, Classroom, Calendar and Members area (posts, comments, likes, events, your own courses, member levels and picture uploads). It's safe to run again.
 4. Open **Project Settings → API** (or **Connect**). Copy:
    - **Project URL** → this is `VITE_SUPABASE_URL`
    - **anon public** key → this is `VITE_SUPABASE_ANON_KEY` (safe to use in the website; the database rules protect the data)
@@ -44,6 +45,7 @@ Create a new Gmail (https://accounts.google.com/signup) or another email. Use it
    update public.profiles set role = 'teacher' where email = 'you@example.com';
    ```
 3. Refresh the site: a **Teacher** tab appears with every learner's progress, the hardest modules and a CSV export.
+4. As teacher you can also: pin posts and write **Announcements** in Community, create **courses and lessons** in Classroom (paste YouTube, Vimeo, Loom or Google Drive video links), and add **live events** in Calendar. Members only see these after signing in.
 
 ## Learners
 Share the link. They create an account to save progress online, or just start learning (progress is then kept on that device only).

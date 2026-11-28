@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { House, LayoutGrid, Moon, Sun, Terminal, Target, FileSearch, Briefcase } from "lucide-react";
+import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap } from "lucide-react";
 import Home from "./screens/Home.jsx";
 import Modules from "./screens/Modules.jsx";
 import Skill from "./screens/Skill.jsx";
@@ -11,6 +11,11 @@ import Pictures from "./screens/Pictures.jsx";
 import Practice from "./screens/Practice.jsx";
 import Career from "./screens/Career.jsx";
 import CvLab from "./screens/CvLab.jsx";
+import Pathway from "./screens/Pathway.jsx";
+import Community from "./screens/hub/Community.jsx";
+import Classroom from "./screens/hub/Classroom.jsx";
+import Calendar from "./screens/hub/Calendar.jsx";
+import Members from "./screens/hub/Members.jsx";
 import LogoMark from "./components/Logo.jsx";
 import { useAuth } from "./lib/auth.js";
 import { cloudEnabled } from "./lib/supa.js";
@@ -37,17 +42,19 @@ function useTheme() {
   return [dark, () => setTheme(dark ? "light" : "dark")];
 }
 
-const CAREER = ["career", "cv", "certificates", "pictures", "account", "teacher"];
+const CAREER = ["career", "cv", "certificates", "pictures", "account", "teacher", "cvlab"];
+const CLASSROOM = ["classroom", "modules", "python", "skill"];
+const COMMUNITY = ["community", "calendar", "members"];
 
 export default function App() {
   const route = useRoute();
   const [dark, toggle] = useTheme();
   const auth = useAuth();
   const isTeacher = auth.profile?.role === "teacher";
-  const top = route[0] === "skill" ? (route[1]?.startsWith("py-") ? "python" : "modules") : CAREER.includes(route[0]) ? "career" : route[0] || "";
+  const top = CLASSROOM.includes(route[0]) ? "classroom" : COMMUNITY.includes(route[0]) ? "community" : CAREER.includes(route[0]) ? "career" : route[0] || "";
 
   // [route, label, short label for the phone bar, icon]
-  const nav = [["", "Home", "Home", House], ["modules", "AI Skills", "Skills", LayoutGrid], ["python", "Python", "Python", Terminal], ["practice", "Practice", "Practice", Target], ["cvlab", "CV Lab", "CV Lab", FileSearch], ["career", "Career", "Career", Briefcase]];
+  const nav = [["", "Home", "Home", House], ["pathway", "Pathway", "Pathway", Route], ["classroom", "Classroom", "Learn", GraduationCap], ["practice", "Practice", "Practice", Target], ["community", "Community", "Community", MessagesSquare], ["career", "Career", "Career", Briefcase]];
 
   let page;
   switch (route[0]) {
@@ -62,6 +69,11 @@ export default function App() {
     case "practice": page = <Practice route={route} />; break;
     case "career": page = <Career />; break;
     case "cvlab": page = <CvLab />; break;
+    case "pathway": page = <Pathway route={route} />; break;
+    case "community": page = <Community route={route} />; break;
+    case "classroom": page = <Classroom route={route} />; break;
+    case "calendar": page = <Calendar />; break;
+    case "members": page = <Members />; break;
     default: page = <Home />;
   }
   const initial = (auth.profile?.full_name || auth.session?.user?.email || "?").trim()[0]?.toUpperCase();

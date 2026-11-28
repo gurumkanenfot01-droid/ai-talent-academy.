@@ -2,6 +2,8 @@ import { ArrowRight, Play, Flame, Award, FileText, Target, Users, Terminal } fro
 import { PARTS, SKILLS, PY_PARTS, PY_MODULES } from "../data/catalog.js";
 import { useStore, skillResult, partResult, overall, streak } from "../lib/store.js";
 import PartIcon from "../components/PartIcon.jsx";
+import { pathwayProgress } from "../pathway/progress.js";
+import { Route, CheckCircle2, Lock } from "lucide-react";
 
 const ROLES = ["AI trainers", "AI evaluators", "Subject-matter experts", "Data annotators", "Software developers", "Researchers", "Writers"];
 
@@ -28,9 +30,9 @@ export function PartCard({ part, st }) {
 export default function Home() {
   const st = useStore();
   const all = overall(st);
-  const next = SKILLS.find((s) => !skillResult(s, st).passed);
-  const started = Object.keys(st.tasks).length > 0;
   const certs = PARTS.filter((p) => partResult(p, st).complete).length;
+  const path = pathwayProgress(st);
+  const cur = path.current;
 
   return (
     <>
@@ -39,10 +41,23 @@ export default function Home() {
         <h1 style={{ marginTop: 12, maxWidth: 700 }}>Build the <span className="hl">40 skills</span> AI companies hire for.</h1>
         <p>Short lessons and realistic practice: label data, rate and rank AI answers, check facts, write prompts and code. Then turn what you've proven into a CV and certificates.</p>
         <div className="row wrap" style={{ marginTop: 24 }}>
-          {next && <a className="btn coral" href={`#/skill/${next.id}`}><Play size={17} />{started ? "Continue" : "Start"}: Module {next.number}. {next.title}</a>}
-          <a className="btn" href="#/modules" style={{ background: "transparent", color: "#E8EEF6", borderColor: "rgba(255,255,255,.25)" }}>See all modules <ArrowRight size={16} /></a>
+          <a className="btn coral" href={`#/pathway/${cur.step.id}`}><Play size={17} />{path.pct > 0 ? "Continue" : "Start"}: Step {cur.step.number}. {cur.step.name}</a>
+          <a className="btn" href="#/pathway" style={{ background: "transparent", color: "#E8EEF6", borderColor: "rgba(255,255,255,.25)" }}>See the whole pathway <ArrowRight size={16} /></a>
         </div>
         <div className="role-cloud">{ROLES.map((r) => <span key={r}>{r}</span>)}</div>
+      </section>
+
+      <section className="card home-path" style={{ marginTop: 20 }}>
+        <div className="row wrap"><Route size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Your step-by-step pathway</h2><a href="#/pathway" className="btn sm">Open <ArrowRight size={15} /></a></div>
+        <div className="home-steps">
+          {path.steps.map(({ step, ready, unlocked, pct }) => (
+            <a key={step.id} href={unlocked ? `#/pathway/${step.id}` : undefined} className={`home-step${ready ? " done" : ""}${cur.step.id === step.id && !ready ? " current" : ""}${unlocked ? "" : " locked"}`}>
+              <span className="hs-dot">{ready ? <CheckCircle2 size={16} /> : unlocked ? step.number : <Lock size={13} />}</span>
+              <span className="hs-name">{step.name}</span>
+              {unlocked && !ready && <span className="hs-pct">{Math.round(pct * 100)}%</span>}
+            </a>
+          ))}
+        </div>
       </section>
 
       <section className="grid g4 section" style={{ marginTop: 20 }}>

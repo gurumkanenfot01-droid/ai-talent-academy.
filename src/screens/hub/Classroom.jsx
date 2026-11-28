@@ -1,0 +1,197 @@
+import { useState } from "react";
+import { Rocket, Route, LayoutGrid, Terminal, Target, FileSearch, Plus, Pencil, Trash2, CheckCircle2, Circle, ArrowLeft, ArrowRight, Loader2, ExternalLink, Lock, EyeOff } from "lucide-react";
+import { HubTabs, DemoNote, Banner, Modal, RichText, COLORS } from "./shared.jsx";
+import { useData, listCourses, saveCourse, deleteCourse, saveLesson, deleteLesson, uploadImage, isTeacher } from "../../community/api.js";
+import { embedUrl, isHttpUrl } from "../../community/media.js";
+import { START_HERE } from "../../community/starthere.js";
+import { useStore, overall, markLesson } from "../../lib/store.js";
+import { SKILLS, PY_MODULES } from "../../data/catalog.js";
+import { ALL as PRACTICE_ALL } from "../../practice/index.js";
+import { useCvLab } from "../../cvlab/storage.js";
+import { pathwayProgress } from "../../pathway/progress.js";
+import { cloudEnabled } from "../../lib/supa.js";
+import { useAuth } from "../../lib/auth.js";
+
+function CourseCard({ href, title, text, color, image, icon, pct, badge, seed }) {
+  return (
+    <a href={href} className="card course-card">
+      <Banner color={color} image={image} icon={icon} seed={seed || title} />
+      <div className="course-body">
+        <div className="row" style={{ gap: 8 }}><h3 className="grow">{title}</h3>{badge}</div>
+        <p className="muted small" style={{ margin: "6px 0 14px" }}>{text}</p>
+        <div className="row" style={{ marginTop: "auto" }}>
+          <div className="bar grow"><i style={{ width: `${Math.round(pct * 100)}%` }} /></div>
+          <span className="small faint" style={{ minWidth: 36, textAlign: "right" }}>{Math.round(pct * 100)}%</span>
+        </div>
+      </div>
+    </a>
+  );
+}
+
+const done = (st, lessons) => (lessons.length ? lessons.filter((l) => st.classroom?.[l.id]).length / lessons.length : 0);
+
+function CourseForm({ course, onClose }) {
+  const [f, setF] = useState({ title: "", description: "", color: "teal", image_url: "", published: true, ...course });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+  const run = async (fn) => { setBusy(true); setErr(null); try { await fn(); } catch (e) { setErr(e.message); } setBusy(false); };
+  return (
+    <Modal title={course?.id ? "Edit course" : "New course"} onClose={onClose}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); run(async () => { const id = await saveCourse(f); onClose(); if (!course?.id) location.hash = `#/classroom/${id}`; }); }}>
+        <div className="field"><label htmlFor="cf-t">Title</label><input id="cf-t" className="input" required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} autoFocus /></div>
+        <div className="field"><label htmlFor="cf-d">Short description</label><textarea id="cf-d" className="input" rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
+        <div className="field"><label>Card colour</label>
+          <div className="chips">{COLORS.map((c) => <button type="button" key={c} className={`color-dot${f.color === c ? " on" : ""}`} style={{ background: `var(--c-${c})` }} onClick={() => setF({ ...f, color: c })} aria-label={c} />)}</div>
+        </div>
+        <div className="field"><label>Banner picture (optional)</label>
+          {f.image_url ? <div className="row"><img src={f.image_url} alt="" style={{ height: 60, borderRadius: 10 }} /><button type="button" className="btn sm" onClick={() => setF({ ...f, image_url: "" })}>Remove</button></div>
+            : <label className="btn sm" style={{ width: "fit-content" }}>Choose picture<input type="file" accept="image/*" hidden onChange={(e) => { const file = e.target.files[0]; if (file) run(async () => setF({ ...f, image_url: await uploadImage(file) })); }} /></label>}
+        </div>
+        <label className="check"><input type="checkbox" checked={f.published} onChange={(e) => setF({ ...f, published: e.target.checked })} /><span>Published (members can see it)</span></label>
+        {err && <div className="notice bad">{err}</div>}
+        <div className="row" style={{ justifyContent: "flex-end" }}>
+          {course?.id && <button type="button" className="btn ghost" style={{ marginRight: "auto", color: "var(--bad)" }} onClick={() => confirm("Delete this course and all its lessons?") && run(async () => { await deleteCourse(course.id); onClose(); location.hash = "#/classroom"; })}><Trash2 size={15} /> Delete</button>}
+          <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>
+          <button className="btn primary" disabled={busy}>{busy && <Loader2 size={16} className="spin" />}Save</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function LessonForm({ lesson, courseId, position, onClose }) {
+  const [f, setF] = useState({ title: "", video_url: "", body: "", resources: "", position, course_id: courseId, ...lesson });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+  const embed = embedUrl(f.video_url);
+  return (
+    <Modal title={lesson?.id ? "Edit lesson" : "New lesson"} onClose={onClose} wide>
+      <form className="stack" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr(null); try { const id = await saveLesson(f); onClose(); location.hash = `#/classroom/${courseId}/${id}`; } catch (x) { setErr(x.message); } setBusy(false); }}>
+        <div className="field"><label htmlFor="lf-t">Lesson title</label><input id="lf-t" className="input" required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} autoFocus /></div>
+        <div className="field"><label htmlFor="lf-v">Video link (YouTube, Vimeo, Loom or Google Drive)</label><input id="lf-v" className="input" value={f.video_url || ""} placeholder="https://youtu.be/…" onChange={(e) => setF({ ...f, video_url: e.target.value })} />
+          {f.video_url && <span className="small" style={{ color: embed ? "var(--ok)" : "var(--warn)" }}>{embed ? "✓ This video will play inside the lesson." : "This link can't be embedded; learners will get a button to open it."}</span>}
+        </div>
+        <div className="field"><label htmlFor="lf-b">Lesson notes</label><textarea id="lf-b" className="input" rows={8} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></div>
+        <div className="field"><label htmlFor="lf-r">Resources: one per line, as "Name | link"</label><textarea id="lf-r" className="input" rows={3} value={f.resources} placeholder={"Slides | https://…\nWorksheet | https://…"} onChange={(e) => setF({ ...f, resources: e.target.value })} /></div>
+        {err && <div className="notice bad">{err}</div>}
+        <div className="row" style={{ justifyContent: "flex-end" }}>
+          {lesson?.id && <button type="button" className="btn ghost" style={{ marginRight: "auto", color: "var(--bad)" }} onClick={async () => { if (confirm("Delete this lesson?")) { await deleteLesson(lesson.id); onClose(); location.hash = `#/classroom/${courseId}`; } }}><Trash2 size={15} /> Delete</button>}
+          <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>
+          <button className="btn primary" disabled={busy}>{busy && <Loader2 size={16} className="spin" />}Save lesson</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function CoursePlayer({ course, lessonId, builtIn }) {
+  const st = useStore();
+  const [edit, setEdit] = useState(null);
+  const lessons = course.lessons;
+  const idx = Math.max(0, lessons.findIndex((l) => l.id === lessonId));
+  const l = lessons[idx];
+  const teacher = !builtIn && isTeacher();
+  const pct = done(st, lessons);
+  const embed = l && embedUrl(l.video_url);
+  const resources = (l?.resources || "").split("\n").map((x) => x.split("|").map((s) => s.trim())).filter((x) => x[0]);
+  return (
+    <div style={{ marginTop: 16 }}>
+      <a href="#/classroom" className="btn ghost sm"><ArrowLeft size={16} /> Classroom</a>
+      <div className="player">
+        <aside className="card player-side">
+          <h3>{course.title}</h3>
+          <div className="row" style={{ margin: "10px 0 12px" }}><div className="bar grow"><i style={{ width: `${pct * 100}%` }} /></div><span className="small faint">{Math.round(pct * 100)}%</span></div>
+          {!course.published && <div className="chip" style={{ marginBottom: 8 }}><EyeOff size={12} /> Draft: only teachers see it</div>}
+          <nav className="lesson-list">
+            {lessons.map((x, i) => (
+              <a key={x.id} href={`#/classroom/${course.id}/${x.id}`} className={i === idx ? "on" : ""}>
+                {st.classroom?.[x.id] ? <CheckCircle2 size={17} color="var(--ok)" /> : <Circle size={17} className="faint" />}
+                <span>{x.title}</span>
+              </a>
+            ))}
+          </nav>
+          {teacher && <div className="row wrap" style={{ marginTop: 12, gap: 6 }}>
+            <button className="btn sm" onClick={() => setEdit({ lesson: {} })}><Plus size={15} /> Lesson</button>
+            <button className="btn sm" onClick={() => setEdit({ course })}><Pencil size={15} /> Course</button>
+          </div>}
+        </aside>
+        <section className="card player-main">
+          {!l ? <div className="muted">No lessons yet.{teacher && " Add the first one with the + Lesson button."}</div> : <>
+            <div className="row wrap"><h2 className="grow">{l.title}</h2>{teacher && <button className="btn sm" onClick={() => setEdit({ lesson: l })}><Pencil size={15} /> Edit</button>}</div>
+            {embed && <div className="video-frame"><iframe src={embed} title={l.title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen /></div>}
+            {l.video_url && !embed && isHttpUrl(l.video_url) && <a className="btn" href={l.video_url} target="_blank" rel="noreferrer" style={{ marginTop: 14 }}><ExternalLink size={16} /> Open the video</a>}
+            <div style={{ marginTop: 16 }}><RichText text={l.body} /></div>
+            {l.action && <a className="btn primary" href={l.action[1]} style={{ marginTop: 16 }}>{l.action[0]} <ArrowRight size={16} /></a>}
+            {resources.length > 0 && <div style={{ marginTop: 20 }}><div className="lbl">Resources</div>
+              <ul>{resources.map(([n, u], i) => <li key={i}>{u ? <a href={u} target={u.startsWith("#") ? undefined : "_blank"} rel="noreferrer" style={{ color: "var(--brand)" }}>{n}</a> : n}</li>)}</ul></div>}
+            <div className="row wrap" style={{ marginTop: 24, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
+              <button className={`btn${st.classroom?.[l.id] ? "" : " primary"}`} onClick={() => markLesson(l.id, !st.classroom?.[l.id])}>
+                {st.classroom?.[l.id] ? <><CheckCircle2 size={16} color="var(--ok)" /> Completed</> : "Mark complete"}
+              </button>
+              <span className="grow" />
+              {idx > 0 && <a className="btn ghost" href={`#/classroom/${course.id}/${lessons[idx - 1].id}`}><ArrowLeft size={16} /> Previous</a>}
+              {idx < lessons.length - 1 && <a className="btn" href={`#/classroom/${course.id}/${lessons[idx + 1].id}`} onClick={() => markLesson(l.id, true)}>Next <ArrowRight size={16} /></a>}
+            </div>
+          </>}
+        </section>
+      </div>
+      {edit?.lesson && <LessonForm lesson={edit.lesson.id ? edit.lesson : null} courseId={course.id} position={lessons.length} onClose={() => setEdit(null)} />}
+      {edit?.course && <CourseForm course={edit.course} onClose={() => setEdit(null)} />}
+    </div>
+  );
+}
+
+function Grid({ courses }) {
+  const st = useStore();
+  const cv = useCvLab();
+  const [creating, setCreating] = useState(false);
+  const pyOverall = overall(st, PY_MODULES);
+  const path = pathwayProgress(st);
+  const practiced = Object.keys(st.practice?.answers || {}).length;
+  const builtIns = [
+    { href: `#/classroom/${START_HERE.id}`, title: START_HERE.title, text: START_HERE.description, color: "orange", icon: Rocket, pct: done(st, START_HERE.lessons) },
+    { href: "#/pathway", title: "Platform Pathway", text: "Step by step: core skills, then Mercor, micro1, Handshake AI and Outlier, with live timed practice tasks.", color: "teal", icon: Route, pct: path.pct },
+    { href: "#/modules", title: "AI Platform Skills", text: "The 40 skills AI companies hire for, in 8 parts.", color: "indigo", icon: LayoutGrid, pct: overall(st).passed / SKILLS.length },
+    { href: "#/python", title: "Python: Beginner to Advanced", text: "27 modules, from your first program to AI apps.", color: "blue", icon: Terminal, pct: pyOverall.passed / PY_MODULES.length },
+    { href: "#/practice", title: "AI Training Practice", text: "Rate, rank, label and caption: easy, medium and hard.", color: "pink", icon: Target, pct: practiced / PRACTICE_ALL.length },
+    { href: "#/cvlab", title: "CV Intelligence Lab", text: "Upload your CV and get an evidence-based analysis.", color: "green", icon: FileSearch, pct: (cv.versions || []).length ? 1 : 0 },
+  ];
+  return (
+    <>
+      <div className="row wrap" style={{ marginTop: 20 }}>
+        <div className="grow"><h2>Classroom</h2><p className="muted" style={{ margin: "4px 0 0" }}>All your courses in one place.</p></div>
+        {isTeacher() && <button className="btn primary" onClick={() => setCreating(true)}><Plus size={16} /> New course</button>}
+      </div>
+      <div className="grid g3" style={{ marginTop: 16 }}>
+        {builtIns.map((c) => <CourseCard key={c.href} {...c} />)}
+        {courses.map((c) => <CourseCard key={c.id} href={`#/classroom/${c.id}`} title={c.title} text={c.description || `${c.lessons.length} lessons`} color={c.color} image={c.image_url} seed={c.id} pct={done(st, c.lessons)}
+          badge={!c.published ? <span className="chip"><EyeOff size={12} /> Draft</span> : null} />)}
+      </div>
+      {creating && <CourseForm onClose={() => setCreating(false)} />}
+    </>
+  );
+}
+
+export default function Classroom({ route }) {
+  const auth = useAuth();
+  const { data, loading, error } = useData(listCourses, [auth.session?.user?.id]);
+  const courses = data || [];
+  const id = route[1];
+  let body;
+  if (!id) body = <Grid courses={courses} />;
+  else if (id === START_HERE.id) body = <CoursePlayer course={{ ...START_HERE, published: true }} lessonId={route[2]} builtIn />;
+  else {
+    const c = courses.find((x) => x.id === id);
+    body = c ? <CoursePlayer course={c} lessonId={route[2]} />
+      : loading ? <div className="muted row" style={{ marginTop: 20 }}><Loader2 className="spin" size={18} /> Loading…</div>
+      : <div className="card" style={{ marginTop: 20 }}><Lock size={16} /> {cloudEnabled && !auth.session ? "Sign in to see this course." : "This course isn't available."} <a href="#/classroom" style={{ color: "var(--brand)" }}>Back to Classroom</a></div>;
+  }
+  return (
+    <div className="page">
+      <HubTabs on="classroom" />
+      <DemoNote />
+      {error && <div className="notice bad" style={{ marginTop: 14 }}>{error}</div>}
+      {body}
+    </div>
+  );
+}

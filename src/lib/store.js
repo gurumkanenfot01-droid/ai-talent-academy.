@@ -5,7 +5,7 @@ import { SKILLS, PASS_MARK } from "../data/catalog.js";
 import { supa } from "./supa.js";
 
 const KEY = "ata-progress-v1";
-const blank = () => ({ tasks: {}, cv: { levels: {} }, days: [], practice: { answers: {}, sessions: [], current: null }, updated: 0 });
+const blank = () => ({ tasks: {}, cv: { levels: {} }, days: [], practice: { answers: {}, sessions: [], current: null }, classroom: {}, path: {}, updated: 0 });
 let state = load();
 const subs = new Set();
 let userId = null;
@@ -15,7 +15,7 @@ function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || "{}");
     const b = blank();
-    return { ...b, ...raw, practice: { ...b.practice, ...(raw.practice || {}) } };
+    return { ...b, ...raw, practice: { ...b.practice, ...(raw.practice || {}) }, classroom: raw.classroom || {}, path: raw.path || {} };
   } catch { return blank(); }
 }
 function emit() { subs.forEach((f) => f()); }
@@ -67,6 +67,22 @@ export function finishPracticeSession(summary) {
   persist();
 }
 
+// ---- Classroom lessons and Pathway steps ----
+export function markLesson(lessonId, done = true) {
+  const classroom = { ...(state.classroom || {}) };
+  if (done) classroom[lessonId] = Date.now(); else delete classroom[lessonId];
+  state = { ...state, classroom, updated: Date.now() };
+  persist();
+}
+// path: { [simTaskId]: { score, best, at, secs } , ["ready:"+stepId]: ts }
+export function savePath(key, value) {
+  const prev = (state.path || {})[key];
+  const v = value && typeof value === "object" ? { ...value, best: Math.max(value.score ?? 0, prev?.best ?? 0), tries: (prev?.tries || 0) + 1 } : value;
+  const days = state.days.includes(today()) ? state.days : [...state.days, today()].slice(-400);
+  state = { ...state, days, path: { ...(state.path || {}), [key]: v }, updated: Date.now() };
+  persist();
+}
+
 export function resetProgress() { state = blank(); persist(); }
 
 // ---- derived values ----
@@ -110,7 +126,13 @@ function merge(a, b) {
   const seen = new Set();
   const sessions = [...(pa.sessions || []), ...(pb.sessions || [])].filter((x) => !seen.has(x.at) && seen.add(x.at)).sort((x, y) => x.at - y.at).slice(-300);
   const practice = { answers, sessions, current: (newer.practice || {}).current || null };
-  return { tasks, cv, days, practice, updated: Math.max(a.updated || 0, b.updated || 0) };
+  const classroom = { ...(a.classroom || {}), ...(b.classroom || {}) };
+  const path = { ...(older.path || {}), ...(newer.path || {}) };
+  for (const k of Object.keys(path)) {
+    const x = a.path?.[k], y = b.path?.[k];
+    if (x && y && typeof x === "object" && typeof y === "object") path[k] = (x.best ?? x.score ?? 0) >= (y.best ?? y.score ?? 0) ? x : y;
+  }
+  return { tasks, cv, days, practice, classroom, path, updated: Math.max(a.updated || 0, b.updated || 0) };
 }
 
 async function pushCloud() {

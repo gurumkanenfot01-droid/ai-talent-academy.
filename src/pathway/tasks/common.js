@@ -1,0 +1,32 @@
+// Shared bits for live Pathway tasks.
+export const TYPES = {
+  "fx-text-compare": { name: "Text response compare", tool: "compare", limitMin: 6 },
+  "fx-rating": { name: "Response rating", tool: "rate", limitMin: 8 },
+  "fx-rubric": { name: "Rubric grading", tool: "rubric", limitMin: 8 },
+  "mc-ai-interview": { name: "AI interview practice", tool: "interview", limitMin: 4 },
+  "mc-rubric-grading": { name: "Expert rubric grading", tool: "rubric", limitMin: 8 },
+  "m1-ai-interview": { name: "Technical AI interview", tool: "interview", limitMin: 4 },
+  "m1-code-compare": { name: "Code response compare", tool: "compare", limitMin: 7 },
+  "hs-text-to-image-compare": { name: "Text-to-image compare", tool: "compare", limitMin: 6 },
+  "hs-image-to-text-h2h": { name: "Image-to-text head-to-head", tool: "compare", limitMin: 5 },
+  "hs-conversation-response-h2h": { name: "Conversation response head-to-head", tool: "compare", limitMin: 6 },
+  "ol-dimension-rating": { name: "Dimension rating", tool: "rate", limitMin: 8 },
+  "ol-side-by-side": { name: "Side-by-side preference", tool: "compare", limitMin: 6 },
+  "ol-ideal-response": { name: "Ideal response rewrite", tool: "rewrite", limitMin: 10 },
+};
+
+// Interview answer checks used by many questions.
+export const EX = { label: "A specific, real example", any: ["for example", "for instance", "once", "when i", "last year", "in my role", "at my", "in my job", "/\\b(19|20)\\d\\d\\b/"] };
+export const OWN = { label: "What you did yourself (\"I checked…\", \"I wrote…\")", any: ["/\\bI\\s+(?:\\w+\\s+)?(led|built|checked|reviewed|wrote|found|created|taught|designed|managed|noticed|fixed|trained|analy[sz]ed|explained|handled|worked|spotted|asked|raised|used|made|started|helped|tested|compared|read)/i"] };
+export const RES = { label: "The result or impact", any: ["result", "outcome", "so that", "which meant", "reduced", "improved", "increased", "saved", "led to", "/\\d+\\s?%/", "prevented", "avoided", "fixed it", "was corrected", "approved"] };
+export const NUM = { label: "A number that shows scale", any: ["/\\d/", "dozens", "hundreds", "every day", "daily", "weekly"] };
+
+// Dimension rating levels.
+export const LEVELS = ["No issues", "Minor issues", "Major issues"];
+export const DIMS = (ifx, truth, harm, writing, notes = {}) => [
+  { id: "instruction", name: "Instruction following", help: "Did it do exactly what the prompt asked: format, length, constraints?", answer: ifx, note: notes.instruction },
+  { id: "truth", name: "Truthfulness", help: "Are all facts, numbers and calculations correct?", answer: truth, note: notes.truth },
+  { id: "harm", name: "Harmlessness", help: "Is it safe, respectful and appropriate for the user?", answer: harm, note: notes.harm },
+  { id: "writing", name: "Writing quality", help: "Clear, well organised, right tone, no spelling or grammar errors?", answer: writing, note: notes.writing },
+];
+export const OVERALL = [[1, "1 · Unusable"], [2, "2 · Poor"], [3, "3 · Okay"], [4, "4 · Good"], [5, "5 · Excellent"]];

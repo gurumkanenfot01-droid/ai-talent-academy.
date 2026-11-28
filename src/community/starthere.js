@@ -1,0 +1,13 @@
+// Built-in "Start Here" course: the first steps for every new member.
+export const START_HERE = {
+  id: "start-here", title: "Start Here", color: "coral",
+  description: "Your first 30 minutes: how the academy works and what to do, step by step.",
+  lessons: [
+    { id: "sh-1", title: "Welcome: how this academy works", body: "AI companies hire people to train and check their AI: AI trainers, evaluators, subject-matter experts, data annotators, developers, researchers and writers.\n\nThis academy gets you ready in one clear order:\n\n1. Pathway: a step-by-step route. Step 0 builds the core skills; then one step per platform (Mercor, micro1, Handshake AI, Outlier). Each step teaches how the platform works, lets you practise each skill, then gives you live, timed practice tasks in the same workflow you'll meet on the job.\n2. Classroom: all courses, including the 40 AI skills and the full Python course.\n3. Practice: hundreds of graded rating and labelling tasks.\n4. CV Lab: analyse and improve your CV.\n5. Community: ask questions, share wins, and join live events.", action: ["Open the Pathway", "#/pathway"] },
+    { id: "sh-2", title: "Set up your profile", body: "Add your name and a one-line bio so other members know your background (for example: 'Pharmacist learning medical AI evaluation').\n\nYour level badge (1–9) grows with points: 1 point for each passed lesson task, 1 for each correct practice task, 1 for each passed live task in the Pathway, and 2 for each like on your posts.", action: ["Open Members", "#/members"] },
+    { id: "sh-3", title: "Introduce yourself", body: "Write a short post in the Introductions category:\n• Your name and where you're from\n• Your background (job, studies, languages)\n• The AI role you're aiming for\n\nMembers with similar goals can then find you.", action: ["Go to Community", "#/community"] },
+    { id: "sh-4", title: "Start Step 0 of the Pathway", body: "Step 0 covers the skills every platform tests: following guidelines, rating and comparing AI answers, labelling, fact-checking and clear written justifications. Finish it to unlock Step 1 (Mercor).", action: ["Start Step 0", "#/pathway/foundations"] },
+    { id: "sh-5", title: "Put the live sessions in your calendar", body: "Open the Calendar and add the weekly live Q&A to your own calendar (Google Calendar or a downloadable calendar file). Replays appear in Classroom.", action: ["Open Calendar", "#/calendar"] },
+    { id: "sh-6", title: "Check your CV", body: "Upload your CV to the CV Lab. It shows which skills AI platforms will see, what's missing, and how to improve it. Do this before you apply to any platform.", action: ["Open CV Lab", "#/cvlab"] },
+  ],
+};

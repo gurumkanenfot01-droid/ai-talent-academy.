@@ -80,6 +80,22 @@ Upload a CV (PDF, Word .docx or text, or paste it). The analysis runs **on the d
 - domain expertise with years, alignment % with AI-training roles (with development areas)
 - CV quality score with 8 bands, recommended improvements, and saved CV versions
 
+## Platform Pathway (`#/pathway`)
+A step-by-step route, each step unlocking the next:
+**Step 0 Foundations → 1 Mercor → 2 micro1 → 3 Handshake AI → 4 Outlier → 5 More platforms → 6 Apply.**
+Each platform step has four parts: **Learn** how it works (read-aloud), **Practise** the listed skills and practice levels until passed, **Live tasks** in a realistic timed workflow, and a **Readiness** check (all practise items passed + 80% of live tasks at 70%+).
+
+Live tasks (40, in `src/pathway/tasks/`) follow one workflow for every platform: project page → **Start task** → Important/Notes → select the certified task type (timer starts, with pause and time limit) → do the task → Submit → (Handshake-style: "I submitted my task") → **Task complete: confirm time** → feedback. Tools: 5-point A/B preference with open feedback (text, code, chat, image captions and drawn text-to-image designs), dimension ratings (No/Minor/Major issues + overall), rubric grading (Met/Not met), AI interview practice (question read aloud, answer by voice or typing) and ideal-response rewrites. Feedback explains both responses (✓ right, ✗ wrong, ~ neutral), compares your choice with the expected one, ticks the key points your justification covered, and gives a model answer and a line-by-line lesson, all with Read aloud.
+Step 5 lists 87 platforms (`src/pathway/platforms.js`) grouped into six practice tracks, with a "ready" badge per track and a personal shortlist. Platforms we couldn't verify are marked **Verify**. This is unofficial training, not affiliated with any platform.
+
+## Community, Classroom, Calendar, Members (`#/community`)
+- **Community**: posts with categories (General, Announcements, Wins, Questions, Introductions), pictures, likes, comments, search, pinned posts and a next-event banner.
+- **Classroom**: course cards with progress for every built-in course (Start Here, Pathway, AI Skills, Python, Practice, CV Lab) plus courses teachers create (video lessons, notes, resources, mark complete).
+- **Calendar**: month view and upcoming list; teachers add events with join links and weekly repeats; learners add them to Google Calendar or download an .ics file.
+- **Members**: levels 1–9 from points (passed lesson tasks, correct practice tasks, passed live tasks, likes received), bios and a leaderboard.
+
+Without Supabase this area runs in **demo mode** on the device with example content, and you're the teacher. With Supabase it's shared: run `supabase/community.sql` (see HOW_TO_GO_LIVE.md).
+
 ## Run locally
 ```bash
 npm install

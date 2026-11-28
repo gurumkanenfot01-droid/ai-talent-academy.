@@ -21,6 +21,9 @@ if (supa) {
   });
 }
 
+export const getAuth = () => current;
+export function onAuth(f) { subs.add(f); return () => subs.delete(f); }
+
 export function useAuth() {
   const [s, setS] = useState(current);
   useEffect(() => { subs.add(setS); setS(current); return () => subs.delete(setS); }, []);
