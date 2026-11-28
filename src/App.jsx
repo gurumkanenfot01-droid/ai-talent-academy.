@@ -89,9 +89,12 @@ export default function App() {
     <>
       <header className="topbar">
         <div className="topbar-in">
-          <a href="#/" className="logo"><span className="logo-mark"><LogoMark /></span>AI Talent Academy</a>
-          <nav className="nav">
-            {nav.map(([p, label, , I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""}><I size={17} />{label}</a>)}
+          <a href="#/" className="logo" aria-label="AI Talent Academy home">
+            <span className="logo-mark"><LogoMark size={22} /></span>
+            <span className="logo-text"><b>AI Talent</b><i>Academy</i></span>
+          </a>
+          <nav className="nav" aria-label="Main menu">
+            {nav.map(([p, label, , I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} aria-current={top === p ? "page" : undefined}><I size={16} />{label}</a>)}
           </nav>
           <div className="top-actions">
             <button className={`icon-btn explain-toggle${explainOn ? " on" : ""}`} onClick={() => setExplainOn(!explainOn)} aria-pressed={explainOn} aria-label="Explain mode: tap any text for a simple line-by-line explanation" title="Explain mode"><Lightbulb size={18} /><span>Explain</span></button>
@@ -107,8 +110,8 @@ export default function App() {
       <ExplainMode />
       <ExplainPanel />
       <Assistant />
-      <nav className="bottom-nav">
-        {nav.map(([p, , short, I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""}><I size={20} />{short}</a>)}
+      <nav className="bottom-nav" aria-label="Main menu">
+        {nav.map(([p, , short, I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} aria-current={top === p ? "page" : undefined}><span className="bn-ico"><I size={20} /></span><span className="bn-label">{short}</span></a>)}
       </nav>
     </>
   );
