@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CheckCircle2, XCircle, ArrowUp, ArrowDown, RotateCcw, Lightbulb, Eye, Play } from "lucide-react";
 import Rich from "./Rich.jsx";
+import { explainItem } from "../data/labelNotes.js";
 import Editor from "./Editor.jsx";
 import Output from "./Output.jsx";
 import CodeBlock from "./CodeBlock.jsx";
@@ -48,6 +49,20 @@ export function ChoiceTask({ task, onResult }) {
   );
 }
 
+// After checking: your answer, why the right label fits, and why each other label doesn't.
+function LabelWhy({ task, k, picked }) {
+  const it = task.items[k];
+  const { why, not } = explainItem(task, k);
+  const ok = picked === it.answer;
+  return (
+    <div className={`label-why ${ok ? "ok" : "bad"}`}>
+      <div className="label-verdict">{ok ? <><CheckCircle2 size={16} /> Correct: <b>{it.answer}</b></> : <><XCircle size={16} /> You chose <b>{picked}</b>. The right label is <b>{it.answer}</b>.</>}</div>
+      {why && <p className="label-because"><b>Why {it.answer}:</b> {why}</p>}
+      {not.length > 0 && <ul className="label-not">{not.map(([l, t]) => <li key={l}><b>Why not {l}:</b> {t}</li>)}</ul>}
+    </div>
+  );
+}
+
 export function LabelTask({ task, onResult }) {
   const [picks, setPicks] = useState({});
   const [checked, setChecked] = useState(false);
@@ -64,6 +79,7 @@ export function LabelTask({ task, onResult }) {
                 <button key={l} disabled={checked} className={`pick ${picks[i] === l ? "on" : ""} ${checked && l === it.answer ? "answer" : ""}`} onClick={() => setPicks({ ...picks, [i]: l })}>{l}</button>
               ))}
             </div>
+            {checked && <LabelWhy task={task} k={i} picked={picks[i]} />}
           </div>
         ))}
       </div>
@@ -71,7 +87,7 @@ export function LabelTask({ task, onResult }) {
         <button className="btn primary" disabled={Object.keys(picks).length < task.items.length} onClick={submit}>Check labels</button>
       ) : (
         <>
-          <Feedback ok={right === task.items.length} partial={right > 0} why={task.why}><strong>{right} of {task.items.length} correct.</strong> Correct labels are outlined.</Feedback>
+          <Feedback ok={right === task.items.length} partial={right > 0} why={task.why}><strong>{right} of {task.items.length} correct.</strong> Each item now explains why its label is right and why the others aren't.</Feedback>
           <button className="btn sm ghost" onClick={() => { setPicks({}); setChecked(false); }}><RotateCcw size={14} /> Try again</button>
         </>
       )}

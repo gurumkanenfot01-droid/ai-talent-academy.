@@ -164,7 +164,7 @@ textarea.input { resize: vertical; }
 .scale-btn { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 1.05rem; }
 .scale-btn.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .scale-btn.answer { outline: 2px solid var(--ok); outline-offset: 2px; }
-.answer { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--surface); resize: vertical; }
+textarea.answer, input.answer, .answer-box { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--surface); resize: vertical; }
 .model { background: var(--surface-2); border-radius: 12px; padding: 14px; }
 .model p { margin: 4px 0 0; }
 .lbl { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
@@ -1135,3 +1135,10 @@ h3 { font-family: "Inter", system-ui, sans-serif; font-weight: 700; letter-spaci
 .brief-list li + li { margin-top: 4px; }
 /* keep practice pictures a sensible size on wide screens */
 .emoji-scene { max-height: min(300px, 40vh); width: 100%; object-fit: contain; background: var(--surface-2); }
+.label-why { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: .92rem; line-height: 1.55; }
+.label-why.ok { background: var(--ok-soft); } .label-why.bad { background: var(--warn-soft); }
+.label-verdict { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.label-why.ok .label-verdict svg { color: var(--ok); } .label-why.bad .label-verdict svg { color: var(--bad); }
+.label-because { margin: 6px 0 0; }
+.label-not { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+.label-not li + li { margin-top: 3px; }

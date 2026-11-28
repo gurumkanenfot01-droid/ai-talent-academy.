@@ -2,6 +2,7 @@
 // and a final quiz. Used by the focused lesson player.
 import { matchTheme } from "../visual/themes.js";
 import { splitLines } from "../ai/glossary.js";
+import { explainItem } from "../data/labelNotes.js";
 
 const plain = (s) => String(s || "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1");
 const words = (s) => plain(s).split(/\s+/).filter(Boolean).length;
@@ -11,10 +12,15 @@ export function lessonQuestions(skill) {
   const out = [];
   for (const t of skill.tasks) {
     if (t.type === "choice") out.push({ id: t.id, save: { task: t.id }, q: t.q, context: t.context, options: t.options, answer: t.answer, why: t.why });
-    else if (t.type === "label") t.items.forEach((it, k) => out.push({
-      id: `${t.id}~${k}`, save: { label: t.id, item: k, of: t.items.length }, q: `${plain(t.q)}`, context: it.text, options: t.labels, answer: t.labels.indexOf(it.answer),
-      why: `The right label for this one is "${it.answer}".${k === t.items.length - 1 && t.why ? ` About this exercise: ${t.why}` : ""}`,
-    }));
+    else if (t.type === "label") t.items.forEach((it, k) => {
+      const ex = explainItem(t, k);
+      const notMap = Object.fromEntries(ex.not);
+      const whyEach = t.labels.map((l) => (l === it.answer ? (ex.why ? `Why ${l}: ${ex.why}` : `The right label is "${l}".`) : notMap[l] ? `Why not ${l}: ${notMap[l]}` : `Not ${l}.`));
+      out.push({
+        id: `${t.id}~${k}`, save: { label: t.id, item: k, of: t.items.length }, q: `${plain(t.q)}`, context: it.text, options: t.labels, answer: t.labels.indexOf(it.answer),
+        whyEach, why: ex.why || `The right label for this one is "${it.answer}".`,
+      });
+    });
     else if (t.type === "rank" && t.order?.length) {
       const ids = Object.keys(t.items);
       out.push({ id: `${t.id}~best`, q: `${plain(t.q)} Which one is best?`, context: t.context, options: ids.map((k) => `${k}: ${t.items[k]}`), answer: ids.indexOf(t.order[0]), why: t.why });
