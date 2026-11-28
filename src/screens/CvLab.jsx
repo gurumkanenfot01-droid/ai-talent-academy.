@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { Sparkles, Check, X, Award, Briefcase, BookOpen, Target, Lightbulb, GraduationCap, FileUp, FileText, Trash2, ShieldCheck, Volume2, Loader2, CircleDashed, CheckCircle2, ClipboardPaste } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Sparkles, Check, X, Award, Briefcase, BookOpen, Target, Lightbulb, GraduationCap, FileUp, FileText, Trash2, ShieldCheck, Volume2, Loader2, CircleDashed, CheckCircle2, ClipboardPaste, XCircle, Copy, Download, Wrench, LayoutDashboard, BookMarked, AlertTriangle, ArrowRight } from "lucide-react";
+import { CV_SECTIONS, BY_BACKGROUND, CV_TIPS, CV_TEMPLATE } from "../cvlab/guide.js";
 import { useCvLab, addVersion, updateVersion, deleteVersion } from "../cvlab/storage.js";
 import { extractText } from "../cvlab/extract.js";
 import { analyseCv } from "../cvlab/analyse.js";
@@ -58,41 +59,103 @@ function Suggestions({ version, report }) {
   );
 }
 
-function Report({ version }) {
-  const r = version.report;
+function Ring({ value, size = 110 }) {
+  const r = 46, c = 2 * Math.PI * r;
+  const col = value >= 80 ? "var(--ok)" : value >= 60 ? "var(--c-amber)" : "var(--coral)";
+  return (
+    <svg width={size} height={size} viewBox="0 0 110 110" className="cv-ring" role="img" aria-label={`CV score ${value} out of 100`}>
+      <circle cx="55" cy="55" r={r} fill="none" stroke="var(--surface-2)" strokeWidth="10" />
+      <circle cx="55" cy="55" r={r} fill="none" stroke={col} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(c * value) / 100} ${c}`} transform="rotate(-90 55 55)" />
+      <text x="55" y="58" textAnchor="middle" dominantBaseline="middle" style={{ font: "700 30px var(--serif)", fill: "var(--text)" }}>{value}</text>
+      <text x="55" y="80" textAnchor="middle" style={{ font: "600 10px Inter", fill: "var(--muted)" }}>/ 100</text>
+    </svg>
+  );
+}
+
+function copy(text, done) { navigator.clipboard?.writeText(text).then(done, () => {}); }
+
+function Overview({ r, go }) {
+  const fails = (r.checklist || []).filter((c) => !c.ok);
   return (
     <>
-      <Suggestions version={version} report={r} />
-
-      <Card icon={Sparkles} title="CV overview" speakText={r.overview}>
-        <p style={{ margin: 0 }}>{r.overview}</p>
-        <div className="grid g3" style={{ borderTop: "1px solid var(--line)", paddingTop: 12 }}>
-          {r.person.headline && <div><div className="faint small">From your CV</div><strong>{r.person.headline}</strong></div>}
-          <div><div className="faint small">Roles listed</div><strong>{r.stats.roles}</strong></div>
-          <div><div className="faint small">Qualifications</div><strong>{r.stats.qualifications}</strong></div>
-          {r.stats.years != null && <div><div className="faint small">Work experience</div><strong>~{r.stats.years} years</strong></div>}
+      <section className="card cv-hero">
+        <Ring value={r.quality.overall} />
+        <div className="grow">
+          <div className="eyebrow">CV score</div>
+          <h2 style={{ marginTop: 6 }}>{r.quality.summary}</h2>
+          <div className="cv-stats">
+            {r.stats.years != null && <span><b>~{r.stats.years}</b> yrs experience</span>}
+            <span><b>{r.stats.roles}</b> roles</span>
+            <span><b>{r.stats.qualifications}</b> qualifications</span>
+            <span><b>{r.aiSkills.length}</b> AI-relevant skills</span>
+          </div>
         </div>
-        {r.stats.languages.length > 0 && <div className="faint small">Languages: {r.stats.languages.map((l) => `${l.name}: ${l.level}`).join(", ")}</div>}
+      </section>
+      <Card icon={Sparkles} title="Summary" speakText={r.overview}><p style={{ margin: 0 }}>{r.overview}</p></Card>
+      {r.platforms && <Card icon={Target} title="Readiness by platform" sub="How well your CV shows what each kind of platform looks for. Based only on what's written in it.">
+        {r.platforms.map((p) => (
+          <div key={p.id} className="cv-item">
+            <div className="row"><strong className="grow">{p.name}</strong><span className={`cv-pct ${p.score >= 75 ? "ok" : p.score >= 50 ? "mid" : "low"}`}>{p.score}%</span></div>
+            <div className="bar" style={{ margin: "8px 0" }}><i style={{ width: `${p.score}%`, background: p.score >= 75 ? "var(--ok)" : p.score >= 50 ? "var(--c-amber)" : "var(--coral)" }} /></div>
+            <div className="muted small">{p.tip}</div>
+          </div>
+        ))}
+      </Card>}
+      <Card icon={Wrench} title="Your top fixes">
+        {r.improvements.slice(0, 3).map((i) => <div key={i.title} className="fb-note mid"><Lightbulb size={16} /><span><b>{i.title}.</b> {i.detail}</span></div>)}
+        {fails.length > 0 && <button className="btn primary" style={{ width: "fit-content" }} onClick={() => go("fix")}>See all {fails.length} checklist items and bullet rewrites <ArrowRight size={16} /></button>}
       </Card>
+    </>
+  );
+}
 
-      {r.strengths.length > 0 && (
-        <Card icon={Award} title="Professional strengths" sub="Each strength is tied to something your CV actually shows.">
-          {r.strengths.map((s) => <div key={s.name}><strong>{s.name}</strong><p className="muted" style={{ margin: "2px 0 0" }}>{s.text}</p></div>)}
-        </Card>
-      )}
-      {r.transferable.length > 0 && <Card icon={Briefcase} title="Transferable skills"><SkillList items={r.transferable} /></Card>}
-      {r.technical.length > 0 && <Card icon={BookOpen} title="Technical skills"><SkillList items={r.technical} /></Card>}
-      {r.aiSkills.length > 0 && <Card icon={Sparkles} title="AI-relevant skills" sub="Skills that map directly onto AI training work."><SkillList items={r.aiSkills} /></Card>}
-
-      <Card icon={Award} title="Capabilities" sub="Rated only from CV evidence.">
-        {r.capabilities.map((c) => (
-          <div key={c.name}>
-            <div className="row"><strong className="grow">{c.name}</strong><span className={`chip ${c.level === "Strong" ? "brand-chip" : c.level === "Moderate" ? "" : "coral"}`}>{c.level}</span></div>
-            <p className="muted small" style={{ margin: "2px 0 0" }}>{c.evidence.length ? c.evidence.join(" ") : "The CV doesn't show evidence for this yet."}</p>
+function FixIt({ r }) {
+  const [copied, setCopied] = useState(null);
+  return (
+    <>
+      {r.checklist && <Card icon={ListIcon} title="CV checklist" sub={`${r.checklist.filter((c) => c.ok).length} of ${r.checklist.length} done. The structure AI-training platforms expect.`}>
+        <div className="cv-check">
+          {r.checklist.map((c) => (
+            <div key={c.id} className={`cv-check-row ${c.ok ? "ok" : "bad"}`}>
+              {c.ok ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
+              <div><b>{c.label}</b><div className="small muted">{c.detail}</div></div>
+            </div>
+          ))}
+        </div>
+      </Card>}
+      {r.rewrites?.length > 0 && <Card icon={Wrench} title="Make these bullets stronger" sub="Fill in the [brackets] with real numbers only. Never invent results.">
+        {r.rewrites.map((w, k) => (
+          <div key={k} className="cv-rewrite">
+            <div className="small faint">Now</div><p className="cv-before">{w.original}</p>
+            <div className="small faint">Better</div><p className="cv-after">{w.better}</p>
+            <div className="row wrap" style={{ gap: 8 }}><span className="small muted grow">{w.why}</span>
+              <button className="btn sm" onClick={() => copy(w.better, () => setCopied(k))}>{copied === k ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}</button></div>
+          </div>
+        ))}
+      </Card>}
+      <Card icon={Lightbulb} title="All recommended improvements" speakText={r.improvements.map((i) => `${i.title}. ${i.detail}`).join(" ")}>
+        {r.improvements.map((i) => <div key={i.title}><strong>{i.title}</strong><p className="muted" style={{ margin: "2px 0 0" }}>{i.detail}</p></div>)}
+      </Card>
+      <Card icon={Award} title="Score breakdown" sub={r.quality.summary}>
+        {r.quality.bands.map((b) => (
+          <div key={b.name}>
+            <div className="row"><strong className="grow">{b.name}</strong><span>{b.score}</span></div>
+            <div className="bar" style={{ margin: "6px 0" }}><i style={{ width: `${b.score}%`, background: b.score >= 80 ? "var(--brand)" : b.score >= 60 ? "var(--c-amber)" : "var(--coral)" }} /></div>
+            <div className="muted small">{b.note}</div>
           </div>
         ))}
       </Card>
+    </>
+  );
+}
+const ListIcon = (p) => <CheckCircle2 {...p} />;
 
+function Evidence({ r }) {
+  return (
+    <>
+      {r.aiSkills.length > 0 && <Card icon={Sparkles} title="AI-relevant skills" sub="Skills that map directly onto AI training work, with the line from your CV that proves each one."><SkillList items={r.aiSkills} /></Card>}
+      {r.technical.length > 0 && <Card icon={BookOpen} title="Technical skills"><SkillList items={r.technical} /></Card>}
+      {r.transferable.length > 0 && <Card icon={Briefcase} title="Transferable skills"><SkillList items={r.transferable} /></Card>}
       <Card icon={Target} title="AI training relevance" sub="Where your CV does and doesn't show evidence.">
         <ul className="relevance">
           {r.relevance.map((x) => (
@@ -102,47 +165,101 @@ function Report({ version }) {
           ))}
         </ul>
       </Card>
-
-      {r.domains.length > 0 && (
-        <Card icon={GraduationCap} title="Domain expertise" sub="Domains where your CV shows real experience.">
-          {r.domains.map((d) => (
-            <div key={d.name} className="cv-item">
-              <div className="row"><strong className="grow">{d.name}</strong><span className="faint small">{d.years}</span></div>
-              <div className="bar" style={{ margin: "8px 0" }}><i style={{ width: `${Math.max(8, d.weight * 100)}%` }} /></div>
-              <div className="muted small">{d.detail}</div>
-            </div>
-          ))}
-        </Card>
-      )}
-
-      {r.alignment.length > 0 && (
-        <Card icon={Target} title="CV alignment with AI training roles" sub="Based only on what your CV shows.">
-          {r.alignment.map((a) => (
-            <div key={a.name} className="cv-item">
-              <div className="row wrap"><strong className="grow">{a.name}</strong><span className="chip">{a.score}% CV alignment</span></div>
-              <div className="bar" style={{ margin: "8px 0" }}><i style={{ width: `${a.score}%` }} /></div>
-              {a.demonstrate.length > 0 && <><div className="small" style={{ fontWeight: 600 }}>You already demonstrate</div><ul className="ticks">{a.demonstrate.map((d) => <li key={d}><CheckCircle2 size={15} color="var(--brand)" /> {d}</li>)}</ul></>}
-              <div className="small" style={{ fontWeight: 600, marginTop: 6 }}>Development areas</div>
-              <div className="muted small">{a.gaps.length ? a.gaps.join(", ") : "No required skills missing."}</div>
-            </div>
-          ))}
-        </Card>
-      )}
-
-      <Card icon={Award} title="CV quality" sub={r.quality.summary}>
-        <div><span className="display" style={{ fontSize: "2.6rem", fontWeight: 700 }}>{r.quality.overall}</span> <span className="muted">/ 100 overall</span></div>
-        {r.quality.bands.map((b) => (
-          <div key={b.name}>
-            <div className="row"><strong className="grow">{b.name}</strong><span>{b.score}</span></div>
-            <div className="bar" style={{ margin: "6px 0" }}><i style={{ width: `${b.score}%`, background: b.score >= 80 ? "var(--brand)" : b.score >= 60 ? "var(--c-amber)" : "var(--coral)" }} /></div>
-            <div className="muted small">{b.note}</div>
+      <Card icon={Award} title="Capabilities" sub="Rated only from CV evidence.">
+        {r.capabilities.map((c) => (
+          <div key={c.name}>
+            <div className="row"><strong className="grow">{c.name}</strong><span className={`chip ${c.level === "Strong" ? "brand-chip" : c.level === "Moderate" ? "" : "coral"}`}>{c.level}</span></div>
+            <p className="muted small" style={{ margin: "2px 0 0" }}>{c.evidence.length ? c.evidence.join(" ") : "The CV doesn't show evidence for this yet."}</p>
           </div>
         ))}
       </Card>
+    </>
+  );
+}
 
-      <Card icon={Lightbulb} title="Recommended improvements" speakText={r.improvements.map((i) => `${i.title}. ${i.detail}`).join(" ")}>
-        {r.improvements.map((i) => <div key={i.title}><strong>{i.title}</strong><p className="muted" style={{ margin: "2px 0 0" }}>{i.detail}</p></div>)}
+function RoleMatch({ r }) {
+  return (
+    <>
+      {r.domains.length > 0 && <Card icon={GraduationCap} title="Your fields (domain expertise)" sub="Fields where your CV shows real experience or study.">
+        {r.domains.map((d) => (
+          <div key={d.name} className="cv-item">
+            <div className="row"><strong className="grow">{d.name}</strong><span className="faint small">{d.years}</span></div>
+            <div className="bar" style={{ margin: "8px 0" }}><i style={{ width: `${Math.max(8, d.weight * 100)}%` }} /></div>
+            <div className="muted small">{d.detail}</div>
+          </div>
+        ))}
+      </Card>}
+      {r.alignment.length > 0 && <Card icon={Target} title="Best-matching AI training roles" sub="Based only on what your CV shows.">
+        {r.alignment.map((a) => (
+          <div key={a.name} className="cv-item">
+            <div className="row wrap"><strong className="grow">{a.name}</strong><span className="chip">{a.score}% match</span></div>
+            <div className="bar" style={{ margin: "8px 0" }}><i style={{ width: `${a.score}%` }} /></div>
+            {a.demonstrate.length > 0 && <><div className="small" style={{ fontWeight: 600 }}>You already show</div><ul className="ticks">{a.demonstrate.map((d) => <li key={d}><CheckCircle2 size={15} color="var(--brand)" /> {d}</li>)}</ul></>}
+            <div className="small" style={{ fontWeight: 600, marginTop: 6 }}>To add (only if true)</div>
+            <div className="muted small">{a.gaps.length ? a.gaps.join(", ") : "Nothing required is missing."}</div>
+          </div>
+        ))}
+        <div className="row wrap"><a className="btn sm" href="#/interviews">Practise the interview for these roles</a><a className="btn sm" href="#/assessments">Take a screening test</a></div>
+      </Card>}
+    </>
+  );
+}
+
+export function CvGuide() {
+  const [copied, setCopied] = useState(false);
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([CV_TEMPLATE], { type: "text/plain" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "cv-template-ai-training.txt" });
+    a.click(); URL.revokeObjectURL(url);
+  };
+  return (
+    <>
+      <Card icon={BookMarked} title="How to write a CV for AI-training platforms" sub="Clarity, honesty and relevance matter more than length. Reviewers should see in seconds what you know, what you can do and how it fits the work.">
+        <ol className="cv-order">{CV_SECTIONS.map((x) => <li key={x.title}>{x.title.replace(/ \(.*\)$/, "")}</li>)}</ol>
+        <div className="row wrap" style={{ gap: 8 }}>
+          <button className="btn primary sm" onClick={() => copy(CV_TEMPLATE, () => setCopied(true))}>{copied ? <><Check size={14} /> Template copied</> : <><Copy size={14} /> Copy the CV template</>}</button>
+          <button className="btn sm" onClick={download}><Download size={14} /> Download template</button>
+          <a className="btn sm" href="#/cv">Build it in My CV</a>
+        </div>
       </Card>
+      {CV_SECTIONS.map((x, k) => (
+        <details key={x.title} className="card cv-guide-sec" open={k === 0}>
+          <summary><span className="cv-guide-n">{k + 1}</span><b className="grow">{x.title}</b></summary>
+          <p className="muted">{x.why}</p>
+          <div className="grid g2">
+            <div><div className="lbl" style={{ color: "var(--ok)" }}>Include</div>{x.include.map((i) => <div key={i} className="fb-note ok"><CheckCircle2 size={15} /><span>{i}</span></div>)}</div>
+            <div><div className="lbl" style={{ color: "var(--bad)" }}>Avoid</div>{x.avoid.map((i) => <div key={i} className="fb-note bad"><XCircle size={15} /><span>{i}</span></div>)}</div>
+          </div>
+          <div className="lbl" style={{ marginTop: 10 }}>Example</div>
+          <pre className="cv-example">{x.example}</pre>
+        </details>
+      ))}
+      <Card icon={GraduationCap} title="Hard skills to highlight, by background">
+        <div className="cv-bg">{BY_BACKGROUND.map(([b, k]) => <div key={b} className="cv-bg-row"><b>{b}</b><span className="muted small">{k}</span></div>)}</div>
+      </Card>
+      <Card icon={Lightbulb} title="Before you send it">
+        {CV_TIPS.map((t) => <div key={t} className="fb-note ok"><CheckCircle2 size={15} /><span>{t}</span></div>)}
+      </Card>
+    </>
+  );
+}
+
+const TABS = [["overview", "Overview", LayoutDashboard], ["fix", "Fix it", Wrench], ["evidence", "Skills & evidence", Sparkles], ["roles", "Role match", Target], ["guide", "CV guide", BookMarked]];
+
+function Report({ version }) {
+  const r = version.report;
+  const [tab, setTab] = useState("overview");
+  const go = (t) => { setTab(t); document.querySelector(".cv-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  return (
+    <>
+      <nav className="cv-tabs" role="tablist">
+        {TABS.map(([id, label, I]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}><I size={15} /> {label}</button>)}
+      </nav>
+      {tab === "overview" && <><Overview r={r} go={go} /><Suggestions version={version} report={r} /></>}
+      {tab === "fix" && <FixIt r={r} />}
+      {tab === "evidence" && <Evidence r={r} />}
+      {tab === "roles" && <RoleMatch r={r} />}
+      {tab === "guide" && <CvGuide />}
     </>
   );
 }
@@ -157,12 +274,17 @@ export default function CvLab() {
   const [viewId, setViewId] = useState(null);
   const fileRef = useRef(null);
   const primary = lab.versions.find((v) => v.id === viewId) || lab.versions.find((v) => v.primary);
+  const [showGuide, setShowGuide] = useState(false);
+  // Reports made by the old analyser are refreshed automatically when we still have the text.
+  useEffect(() => {
+    for (const v of lab.versions) if ((v.report?.version || 1) < 2 && v.text) { try { updateVersion(v.id, { report: analyseCv(v.text) }); } catch { /* keep old */ } }
+  }, [lab.versions]);
 
   const run = async (raw, name, size) => {
     setBusy(true); setErr(null);
     try {
       const report = analyseCv(raw);
-      addVersion({ id: String(Date.now()), name, size, at: Date.now(), report, decided: {} });
+      addVersion({ id: String(Date.now()), name, size, at: Date.now(), report, text: raw.slice(0, 40000), decided: {} });
       setViewId(null);
       window.scrollTo(0, 0);
     } catch (e) { setErr(e.message); }
@@ -183,12 +305,13 @@ export default function CvLab() {
           <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>CV Intelligence Lab</h1>
         </div>
       </div>
-      <p className="muted">Upload your CV and we'll turn it into structured career intelligence: evidenced skills, domain expertise, a quality score and alignment with AI-training roles. Every finding is tied to what your CV actually says.</p>
-      <div className="row wrap"><a className="btn sm" href="#/practice">AI Training Practice</a><a className="btn sm" href="#/cv">My CV builder</a></div>
+      <p className="muted">Upload your CV for an honest, evidence-based report: a score, a checklist of what AI-training platforms expect, stronger versions of your weak bullets, your best-matching roles and readiness for Mercor, Handshake AI, Outlier and micro1-style platforms.</p>
+      <div className="row wrap"><a className="btn sm" href="#/cv">My CV builder</a><button className="btn sm" onClick={() => setShowGuide(!showGuide)}><BookMarked size={14} /> {showGuide ? "Hide" : "Read"} the CV guide</button></div>
+      {showGuide && !primary && <CvGuide />}
 
-      {primary ? <Report key={primary.id} version={primary} /> : (
-        <div className="card row" style={{ marginTop: 16 }}><Pip size={56} mood="think" /><div>No CV analysed yet. Upload your CV below to see your report.</div></div>
-      )}
+      {primary ? ((primary.report?.version || 1) < 2 && !primary.text
+        ? <div className="notice" style={{ marginTop: 16 }}><AlertTriangle size={15} /> This report was made by an older, less accurate version of the CV Lab. Upload your CV again below for the new report.</div>
+        : <Report key={primary.id} version={primary} />) : null}
 
       <section className="card stack" style={{ marginTop: 16 }}>
         <h2 style={{ fontSize: "1.2rem" }}>Upload your CV</h2>
