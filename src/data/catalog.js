@@ -28,6 +28,7 @@ import py14 from "./python/p14-automation.js";
 import py15 from "./python/p15-sql.js";
 import { apis as py16a, web as py16w, apps as py16p } from "./python/p16-dev.js";
 import { testing as py17t, data as py17d, ml as py17m } from "./python/p17-data-ai.js";
+import py17b from "./python/p17b-ai-coding-workflows.js";
 import { git as py18g, capstone as py18c } from "./python/p18-final.js";
 
 // Two courses. Each has parts; each part has modules ("skills") with a lesson and practice tasks.
@@ -53,7 +54,7 @@ export const SKILLS = build("skills", PARTS);
 export const skillById = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 
 // Course 2: Python Programming, Beginner to Advanced (grows as parts are added)
-export const PY_PARTS = [py0, py0b, py1, py2, py3a, py3v, py3d, py3o, py3, py4, py5, py6, py7, py8, py8b, py9, py10, py11, py12, py13, py14, py15, py16a, py16w, py16p, py17t, py17d, py17m, py18g, py18c];
+export const PY_PARTS = [py0, py0b, py1, py2, py3a, py3v, py3d, py3o, py3, py4, py5, py6, py7, py8, py8b, py9, py10, py11, py12, py13, py14, py15, py16a, py16w, py16p, py17t, py17d, py17m, py17b, py18g, py18c];
 export const PY_MODULES = build("python", PY_PARTS);
 
 export const COURSES = {
