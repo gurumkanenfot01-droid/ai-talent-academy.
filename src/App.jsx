@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered } from "lucide-react";
+import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered, Users, UserCircle } from "lucide-react";
 import Search, { openSearch } from "./components/Search.jsx";
-import Home from "./screens/Home.jsx";
+import Home from "./screens/Dashboard.jsx";
 import Modules from "./screens/Modules.jsx";
 import Skill from "./screens/Skill.jsx";
 import Cv from "./screens/Cv.jsx";
@@ -106,6 +106,27 @@ export default function App() {
 
   return (
     <>
+      <aside className="sidebar" aria-label="Sidebar menu">
+        <a href="#/" className="logo side-logo" aria-label="AI Talent Academy home">
+          <span className="logo-mark"><LogoMark size={22} /></span>
+          <span className="logo-text"><b>AI Talent</b><i>Academy</i></span>
+        </a>
+        {[["Main", nav.slice(0, 6)], ["Grow", [...nav.slice(6, 7), nav[8], ["cvlab", "CV Lab", "CV Lab", FileText], ["certificates", "Certificates", "Certificates", Award]]], ["Community", [nav[7], ["calendar", "Calendar", "Calendar", CalendarDays], ["members", "Members", "Members", Users]]]].map(([g, items]) => (
+          <div key={g} className="side-group">
+            <div className="side-label">{g}</div>
+            {items.map(([p, label, , I]) => { const on = p === top || (p === route[0] && p !== ""); return <a key={p} href={`#/${p}`} className={on ? "on" : ""} aria-current={on ? "page" : undefined}><I size={18} />{label}</a>; })}
+          </div>
+        ))}
+        <div className="side-group">
+          <div className="side-label">Account</div>
+          <a href="#/account" className={route[0] === "account" ? "on" : ""}><UserCircle size={18} />Account</a>
+        </div>
+        <div className="side-card">
+          <b>Keep going</b>
+          <span>Pick up your learning path where you left off.</span>
+          <a href="#/program" className="btn primary sm">Open my path</a>
+        </div>
+      </aside>
       <header className="topbar">
         <div className="topbar-in">
           <a href="#/" className="logo" aria-label="AI Talent Academy home">
@@ -115,6 +136,7 @@ export default function App() {
           <nav className="nav" aria-label="Main menu">
             {nav.map(([p, label, , I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} aria-current={top === p ? "page" : undefined}><I size={16} />{label}</a>)}
           </nav>
+          <button className="top-search" onClick={() => openSearch()} aria-label="Search lessons, practice, interviews"><SearchIcon size={17} /><span>Search lessons, practice, interviews…</span><kbd>Ctrl K</kbd></button>
           <div className="top-actions">
             <button className="icon-btn search-btn" onClick={() => openSearch()} aria-label="Search (Ctrl K)" title="Search (Ctrl K)"><SearchIcon size={18} /><span>Search</span></button>
             <button className={`icon-btn explain-toggle${explainOn ? " on" : ""}`} onClick={() => setExplainOn(!explainOn)} aria-pressed={explainOn} aria-label="Explain mode: tap any text for a simple line-by-line explanation" title="Explain mode"><Lightbulb size={18} /><span>Explain</span></button>
