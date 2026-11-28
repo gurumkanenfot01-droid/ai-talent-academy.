@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb } from "lucide-react";
+import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon } from "lucide-react";
+import Search, { openSearch } from "./components/Search.jsx";
 import Home from "./screens/Home.jsx";
 import Modules from "./screens/Modules.jsx";
 import Skill from "./screens/Skill.jsx";
@@ -101,6 +102,7 @@ export default function App() {
             {nav.map(([p, label, , I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} aria-current={top === p ? "page" : undefined}><I size={16} />{label}</a>)}
           </nav>
           <div className="top-actions">
+            <button className="icon-btn search-btn" onClick={() => openSearch()} aria-label="Search (Ctrl K)" title="Search (Ctrl K)"><SearchIcon size={18} /><span>Search</span></button>
             <button className={`icon-btn explain-toggle${explainOn ? " on" : ""}`} onClick={() => setExplainOn(!explainOn)} aria-pressed={explainOn} aria-label="Explain mode: tap any text for a simple line-by-line explanation" title="Explain mode"><Lightbulb size={18} /><span>Explain</span></button>
             <button className="icon-btn" onClick={toggle} aria-label={dark ? "Light mode" : "Dark mode"}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
             {cloudEnabled && (auth.session
@@ -114,6 +116,7 @@ export default function App() {
       <ExplainMode />
       <ExplainPanel />
       <Assistant />
+      <Search />
       <nav className="bottom-nav" aria-label="Main menu">
         {nav.map(([p, , short, I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} aria-current={top === p ? "page" : undefined}><span className="bn-ico"><I size={20} /></span><span className="bn-label">{short}</span></a>)}
       </nav>

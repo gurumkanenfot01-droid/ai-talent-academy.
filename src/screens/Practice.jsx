@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ArrowLeft, ArrowRight, Play, Lock, CheckCircle2, BookOpen, Target, RotateCcw, Scale, Tags, Image as ImageIcon, ScanText, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Play, Lock, CheckCircle2, BookOpen, Target, RotateCcw, Lightbulb, Scale, Tags, Image as ImageIcon, ScanText, Volume2 } from "lucide-react";
 import { TYPES, TIERS, SESSION_SIZE, PASS_SCORE, UNLOCK_DISTINCT, taskById, tierStats, tierUnlocked, pickSession, overallPractice } from "../practice/index.js";
 import { typeById } from "../practice/types.js";
 import { useStore, practiceAnswer, setPracticeSession, finishPracticeSession } from "../lib/store.js";
@@ -10,6 +10,9 @@ import { STEPS } from "../pathway/steps.js";
 import { HowLive } from "./Pathway.jsx";
 import Illustration from "../components/Illustrations.jsx";
 import Rich from "../components/Rich.jsx";
+import { openExplain } from "../components/ai/bus.js";
+import LessonPhoto from "../components/visual/LessonPhoto.jsx";
+import { matchTheme } from "../visual/themes.js";
 import Pip from "../components/Pip.jsx";
 import { speak } from "../components/Walkthrough.jsx";
 
@@ -121,6 +124,7 @@ function Learn({ type }) {
       <div className="eyebrow" style={{ marginTop: 12 }}>Learn first</div>
       <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>{type.title}</h1>
       <p className="muted">{type.blurb}</p>
+      <LessonPhoto theme={matchTheme(type.title, type.blurb)} title={type.title} seed={type.id} height={210} />
 
       <section className="section">
         <h2 style={{ marginBottom: 12 }}>🎬 Video lesson</h2>
@@ -128,7 +132,7 @@ function Learn({ type }) {
       </section>
 
       <section className="section">
-        <div className="row" style={{ marginBottom: 12 }}><h2 className="grow">📖 Key terms (definitions)</h2><button className="btn sm" onClick={() => speak(glossaryText)}><Volume2 size={15} /> Read aloud</button></div>
+        <div className="row" style={{ marginBottom: 12 }}><h2 className="grow">📖 Key terms (definitions)</h2><button className="btn sm" onClick={() => speak(glossaryText)}><Volume2 size={15} /> Read aloud</button><button className="btn sm" onClick={() => openExplain(type.glossary.map(([t, d]) => `${t}: ${d}`).join("\n"))}><Lightbulb size={15} /> Explain</button></div>
         <div className="glossary">{type.glossary.map(([t, d]) => <div key={t} className="gloss"><strong>{t}</strong><span className="muted"><Rich text={d} /></span></div>)}</div>
       </section>
 
@@ -139,6 +143,7 @@ function Learn({ type }) {
             <div key={h} className="card">
               <div className="row"><h3 className="grow">{h}</h3><button className="icon-btn sm" aria-label={`Read “${h}” aloud`} onClick={() => speak(`${h}. ${txt}`)}><Volume2 size={15} /></button></div>
               <p style={{ margin: "6px 0 0" }}><Rich text={txt} /></p>
+              <button className="chip-btn" style={{ marginTop: 10 }} onClick={() => openExplain(`${h}\n${txt}`)}><Lightbulb size={15} /> Explain line by line</button>
             </div>
           ))}
         </div>

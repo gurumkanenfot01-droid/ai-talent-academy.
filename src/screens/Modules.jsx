@@ -7,6 +7,7 @@ import { NextStep } from "../components/Locked.jsx";
 import { COURSES } from "../data/catalog.js";
 import { useStore, skillResult, partResult, savePath } from "../lib/store.js";
 import PartIcon from "../components/PartIcon.jsx";
+import { SearchBox } from "../components/Search.jsx";
 
 export default function Modules({ course = "skills" }) {
   const st = useStore();
@@ -28,6 +29,7 @@ export default function Modules({ course = "skills" }) {
           : "Each module has a short lesson and practice tasks. Score 70% or more on a module to pass it and mark the skill as verified on your CV."}
         {" "}Lessons open one at a time: pass one to unlock the next.
       </p>
+      <div style={{ margin: "14px 0" }}><SearchBox placeholder={course === "python" ? "Search Python lessons: loops, f-strings, APIs…" : "Search skills: rubric, fact-checking, prompts…"} /></div>
       <NextStep next={locks.next()} />
       {course === "python" && (
         <div className="card tools-card" style={{ marginTop: 16 }}>

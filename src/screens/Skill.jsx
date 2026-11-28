@@ -20,6 +20,7 @@ import Locked, { NextStep } from "../components/Locked.jsx";
 import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
 import { lessonDeck } from "../lesson/decks.js";
 import { Lock } from "lucide-react";
+import { openExplain } from "../components/ai/bus.js";
 
 // Group the lesson into sections (one per heading) so each gets a picture and a simple example.
 function sections(blocks) {
@@ -32,6 +33,9 @@ function sections(blocks) {
   if (cur.title || cur.blocks.length) out.push(cur);
   return out;
 }
+// The section's words (headings, paragraphs, lists, tips) as plain lines for the line-by-line explainer.
+const proseOf = (sec) => [sec.title, ...sec.blocks.flatMap((b) => (b.t === "list" ? b.x : ["p", "tip", "warn"].includes(b.t) ? [b.x] : []))]
+  .filter(Boolean).map((x) => String(x).replace(/\*\*([^*]+)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1")).join("\n");
 const textOf = (bs) => bs.map((b) => (Array.isArray(b.x) ? b.x.join(" ") : typeof b.x === "string" && b.t !== "code" ? b.x : "")).join(" ");
 
 function Sections({ skill }) {
@@ -50,6 +54,7 @@ function Sections({ skill }) {
         {sec.title && <h3>{sec.title}</h3>}
         {sec.title && !hasPicture && <LessonPhoto theme={theme} title={sec.title} seed={sec.title} height={190} />}
         {sec.blocks.map((b, j) => <Block key={j} b={b} />)}
+        {text.trim().split(/\s+/).length > 12 && <button className="btn sm explain-sec" onClick={() => openExplain(proseOf(sec))}><Lightbulb size={15} /> Explain this section line by line</button>}
         {shows && <SimpleExample theme={fresh ? theme : { ...theme, example: null }} title={sec.title || skill.title} text={text.slice(0, 2500)} />}
       </section>
     );

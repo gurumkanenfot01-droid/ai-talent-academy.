@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Rocket, Route, ListChecks, Mic, LayoutGrid, Terminal, Target, FileSearch, Plus, Pencil, Trash2, CheckCircle2, Circle, ArrowLeft, ArrowRight, Loader2, ExternalLink, Lock, EyeOff } from "lucide-react";
 import { HubTabs, DemoNote, Banner, Modal, RichText, COLORS } from "./shared.jsx";
 import { useData, listCourses, saveCourse, deleteCourse, saveLesson, deleteLesson, uploadImage, isTeacher } from "../../community/api.js";
@@ -12,6 +12,40 @@ import { pathwayProgress } from "../../pathway/progress.js";
 import { CORE } from "../../core/index.js";
 import { cloudEnabled } from "../../lib/supa.js";
 import { useAuth } from "../../lib/auth.js";
+import { SearchBox } from "../../components/Search.jsx";
+import LessonVideo from "../../components/visual/LessonVideo.jsx";
+import LessonPhoto from "../../components/visual/LessonPhoto.jsx";
+import { lessonSlides } from "../../visual/slides.js";
+import { matchTheme } from "../../visual/themes.js";
+import { openExplain } from "../../components/ai/bus.js";
+import { Lightbulb } from "lucide-react";
+
+// Turn a lesson's plain text into blocks (paragraphs and bullet lists) for the video and picture.
+function bodyBlocks(text) {
+  const out = [];
+  for (const chunk of String(text || "").split(/\n\s*\n/)) {
+    const lines = chunk.split("\n").map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) continue;
+    if (lines.every((l) => /^([-•*]|\d+[.)])\s+/.test(l))) out.push({ t: "list", x: lines.map((l) => l.replace(/^([-•*]|\d+[.)])\s+/, "")) });
+    else if (lines.length === 1 && /^#+\s/.test(lines[0])) out.push({ t: "h", x: lines[0].replace(/^#+\s*/, "") });
+    else out.push({ t: "p", x: lines.join(" ") });
+  }
+  return out;
+}
+
+// Every Classroom lesson gets a picture, a narrated video (unless the teacher added one) and line-by-line help.
+function LessonExtras({ l, embed }) {
+  const blocks = useMemo(() => bodyBlocks(l.body), [l.body]);
+  const theme = useMemo(() => matchTheme(l.title, l.body || ""), [l.title, l.body]);
+  const words = (l.body || "").split(/\s+/).length;
+  return (
+    <>
+      {!embed && <div style={{ marginTop: 14 }}><LessonPhoto theme={theme} title={l.title} seed={l.title} height={200} /></div>}
+      {!embed && words > 25 && <div style={{ marginTop: 14 }}><LessonVideo key={l.id} title={`Video lesson: ${l.title}`} slides={lessonSlides({ title: l.title, summary: "", blocks })} /></div>}
+      {words > 8 && <button className="btn sm explain-sec" style={{ marginTop: 14 }} onClick={() => openExplain(l.body)}><Lightbulb size={15} /> Explain this lesson line by line</button>}
+    </>
+  );
+}
 
 function CourseCard({ href, title, text, color, image, icon, pct, badge, seed }) {
   return (
@@ -121,6 +155,7 @@ function CoursePlayer({ course, lessonId, builtIn }) {
             <div className="row wrap"><h2 className="grow">{l.title}</h2>{teacher && <button className="btn sm" onClick={() => setEdit({ lesson: l })}><Pencil size={15} /> Edit</button>}</div>
             {embed && <div className="video-frame"><iframe src={embed} title={l.title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen /></div>}
             {l.video_url && !embed && isHttpUrl(l.video_url) && <a className="btn" href={l.video_url} target="_blank" rel="noreferrer" style={{ marginTop: 14 }}><ExternalLink size={16} /> Open the video</a>}
+            <LessonExtras l={l} embed={embed} />
             <div style={{ marginTop: 16 }}><RichText text={l.body} /></div>
             {l.action && <a className="btn primary" href={l.action[1]} style={{ marginTop: 16 }}>{l.action[0]} <ArrowRight size={16} /></a>}
             {resources.length > 0 && <div style={{ marginTop: 20 }}><div className="lbl">Resources</div>
@@ -194,6 +229,7 @@ export default function Classroom({ route }) {
       <HubTabs on="classroom" />
       <DemoNote />
       {error && <div className="notice bad" style={{ marginTop: 14 }}>{error}</div>}
+      {!id && <div style={{ marginTop: 16 }}><SearchBox placeholder="Search all courses and lessons…" /></div>}
       {body}
     </div>
   );

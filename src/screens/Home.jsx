@@ -2,6 +2,7 @@ import { ArrowRight, Play, Flame, Award, FileText, Target, Users, Terminal } fro
 import { PARTS, SKILLS, PY_PARTS, PY_MODULES } from "../data/catalog.js";
 import { useStore, skillResult, partResult, overall, streak } from "../lib/store.js";
 import PartIcon from "../components/PartIcon.jsx";
+import { SearchBox } from "../components/Search.jsx";
 import { pathwayProgress } from "../pathway/progress.js";
 import { useLocks } from "../lib/useLocks.js";
 import { Route, CheckCircle2, Lock } from "lucide-react";
@@ -49,6 +50,7 @@ export default function Home() {
         </div>
         <div className="role-cloud">{ROLES.map((r) => <span key={r}>{r}</span>)}</div>
       </section>
+      <div className="home-search"><SearchBox placeholder="Search 300+ lessons, skills, platforms and pages…" /></div>
 
       <section className="card home-path" style={{ marginTop: 20 }}>
         <div className="row wrap"><Route size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Your step-by-step pathway</h2><a href="#/pathway" className="btn sm">Open <ArrowRight size={15} /></a></div>
