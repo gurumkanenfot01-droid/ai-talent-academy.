@@ -93,6 +93,7 @@ function Learn({ step, nextTab, gates }) {
             : null}
         </section>
       ))}
+      {["mercor", "micro1", "handshake", "outlier"].includes(step.id) && <a className="next-step" href="#/interview"><span className="next-step-tag">Interview Prep</span><span className="grow">Practise a {step.platform}-style interview with your own CV</span><ArrowRight size={18} /></a>}
       {step.site && <a className="btn" href={step.site} target="_blank" rel="noreferrer" style={{ width: "fit-content" }}><ExternalLink size={16} /> {step.platform}'s official website</a>}
       {!gates.row.unlocked ? <div className="notice"><Lock size={14} /> This step opens after you finish the step before it.</div>
         : gates.read ? <a className="btn primary" href={nextTab} style={{ width: "fit-content" }}>Next: {TAB_NAMES[nextTab.split("/").pop()]} <ArrowRight size={16} /></a>

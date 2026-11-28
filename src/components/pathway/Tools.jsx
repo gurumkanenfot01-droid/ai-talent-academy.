@@ -136,7 +136,7 @@ export function RubricTool({ task, r, set }) {
 }
 
 // Speech-to-text where the browser supports it, so learners can practise speaking.
-function useDictation(onText) {
+export function useDictation(onText) {
   const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
   const rec = useRef(null);
   const [on, setOn] = useState(false);

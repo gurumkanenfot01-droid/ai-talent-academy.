@@ -13,6 +13,7 @@ import Career from "./screens/Career.jsx";
 import CvLab from "./screens/CvLab.jsx";
 import Pathway from "./screens/Pathway.jsx";
 import Core from "./screens/Core.jsx";
+import Interview from "./screens/Interview.jsx";
 import Community from "./screens/hub/Community.jsx";
 import Classroom from "./screens/hub/Classroom.jsx";
 import Calendar from "./screens/hub/Calendar.jsx";
@@ -47,7 +48,7 @@ function useTheme() {
   return [dark, () => setTheme(dark ? "light" : "dark")];
 }
 
-const CAREER = ["career", "cv", "certificates", "pictures", "account", "teacher", "cvlab"];
+const CAREER = ["career", "cv", "certificates", "pictures", "account", "teacher", "cvlab", "interview"];
 const CLASSROOM = ["classroom", "modules", "python", "skill", "core"];
 const COMMUNITY = ["community", "calendar", "members"];
 
@@ -77,6 +78,7 @@ export default function App() {
     case "cvlab": page = <CvLab />; break;
     case "pathway": page = <Pathway route={route} />; break;
     case "core": page = <Core route={route} />; break;
+    case "interview": page = <Interview />; break;
     case "community": page = <Community route={route} />; break;
     case "classroom": page = <Classroom route={route} />; break;
     case "calendar": page = <Calendar />; break;

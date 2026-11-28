@@ -1,4 +1,4 @@
-import { FileSearch, FileText, Award, Images, UserRound, Users } from "lucide-react";
+import { Mic, FileSearch, FileText, Award, Images, UserRound, Users } from "lucide-react";
 import Pip from "../components/Pip.jsx";
 import { cloudEnabled } from "../lib/supa.js";
 import { useAuth } from "../lib/auth.js";
@@ -6,6 +6,7 @@ import { useAuth } from "../lib/auth.js";
 export default function Career() {
   const auth = useAuth();
   const items = [
+    ["interview", Mic, "Interview Prep", "Add your CV and practise a live mock interview (by voice or typing) for Mercor, micro1, Handshake AI, Outlier and more, with feedback after every answer."],
     ["cvlab", FileSearch, "CV Intelligence Lab", "Upload your CV and get an evidence-based analysis: skills, strengths, role alignment, quality score and improvements."],
     ["cv", FileText, "My CV & profile builder", "Choose honest skill levels and turn your progress into CV and platform-profile text."],
     ["certificates", Award, "Certificates", "Download certificates for the parts and courses you complete."],

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Rocket, Route, ListChecks, LayoutGrid, Terminal, Target, FileSearch, Plus, Pencil, Trash2, CheckCircle2, Circle, ArrowLeft, ArrowRight, Loader2, ExternalLink, Lock, EyeOff } from "lucide-react";
+import { Rocket, Route, ListChecks, Mic, LayoutGrid, Terminal, Target, FileSearch, Plus, Pencil, Trash2, CheckCircle2, Circle, ArrowLeft, ArrowRight, Loader2, ExternalLink, Lock, EyeOff } from "lucide-react";
 import { HubTabs, DemoNote, Banner, Modal, RichText, COLORS } from "./shared.jsx";
 import { useData, listCourses, saveCourse, deleteCourse, saveLesson, deleteLesson, uploadImage, isTeacher } from "../../community/api.js";
 import { embedUrl, isHttpUrl } from "../../community/media.js";
@@ -152,6 +152,7 @@ function Grid({ courses }) {
   const builtIns = [
     { href: `#/classroom/${START_HERE.id}`, title: START_HERE.title, text: START_HERE.description, color: "orange", icon: Rocket, pct: done(st, START_HERE.lessons) },
     { href: "#/core", title: "30 Core Skills Checklist", text: "The skills AI & data platforms look for: learn each line by line, self-rate, and pass a quick check.", color: "amber", icon: ListChecks, pct: CORE.filter((c) => (st.path?.[c.id]?.best ?? 0) >= 1).length / CORE.length },
+    { href: "#/interview", title: "Interview Prep", text: "Add your CV and practise a live mock interview by voice or typing, with feedback after every answer.", color: "violet", icon: Mic, pct: 0 },
     { href: "#/pathway", title: "Platform Pathway", text: "Step by step: core skills, then Mercor, micro1, Handshake AI and Outlier, with live timed practice tasks.", color: "teal", icon: Route, pct: path.pct },
     { href: "#/modules", title: "AI Platform Skills", text: "The 40 skills AI companies hire for, in 8 parts.", color: "indigo", icon: LayoutGrid, pct: overall(st).passed / SKILLS.length },
     { href: "#/python", title: "Python: Beginner to Advanced", text: "27 modules, from your first program to AI apps.", color: "blue", icon: Terminal, pct: pyOverall.passed / PY_MODULES.length },

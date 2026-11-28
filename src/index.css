@@ -792,3 +792,31 @@ a.is-locked { cursor: not-allowed; }
 .ls-go { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 6px; color: var(--brand); font-weight: 700; font-size: .9rem; }
 .how-live summary { cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .how-live ol { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 6px; }
+
+/* ===================== Interview Prep ===================== */
+.iv-steps { list-style: none; padding: 0; margin: 18px 0 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.iv-steps button { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-weight: 600; font-size: .85rem; white-space: nowrap; }
+.iv-steps button span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-size: .75rem; }
+.iv-steps li.on button { background: var(--nav-grad); border-color: transparent; color: #04202A; box-shadow: var(--nav-glow); }
+.iv-steps li.on button span { background: rgba(255,255,255,.4); }
+.iv-steps li.done button { color: var(--ok); }
+.iv-steps button:disabled { opacity: .45; cursor: not-allowed; }
+.iv-role { text-align: left; display: flex; flex-direction: column; gap: 4px; }
+.iv-role.on { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft), var(--shadow); }
+.iv-list { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.iv-sell { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.iv-story { display: grid; gap: 8px; }
+.iv-qs { margin: 10px 0 0; padding-left: 22px; display: grid; gap: 10px; }
+.iv-progress { display: flex; gap: 6px; }
+.iv-progress i { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); }
+.iv-progress i.done { background: var(--ok); } .iv-progress i.on { background: var(--brand); }
+.iv-card .interviewer-q { font-size: 1.2rem; }
+.iv-rec { display: inline-flex; align-items: center; gap: 6px; color: var(--bad); font-weight: 600; font-size: .85rem; }
+.iv-rec span { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.iv-item summary { display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 6px 0; }
+.iv-score { min-width: 38px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+.iv-score.ok { background: var(--ok-soft); color: var(--ok); } .iv-score.mid { background: var(--warn-soft); color: var(--warn); } .iv-score.bad { background: var(--bad-soft); color: var(--bad); }
+.iv-history { display: flex; align-items: flex-end; gap: 10px; height: 120px; margin-top: 10px; }
+.iv-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.iv-bar i { width: 100%; max-width: 40px; border-radius: 8px 8px 0 0; background: var(--nav-grad); }
