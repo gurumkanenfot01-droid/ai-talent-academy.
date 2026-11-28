@@ -82,9 +82,11 @@ function Learn({ step, nextTab, gates }) {
       {step.learn.map(([h, text], i) => (
         <section key={i} className="card learn-card">
           <ConceptArt theme={matchTheme(h, text)} title={h} height={120} compact />
-          <div className="row"><span className="learn-num">{i + 1}</span><h3 className="grow">{h}</h3>
-            <button className="btn sm ghost" onClick={() => openExplain(text)}><Lightbulb size={15} /> Explain line by line</button>
-            <button className="btn sm ghost" onClick={() => read(i, `${h}. ${text}`)}><Volume2 size={15} /> {on === i ? "Stop" : "Read aloud"}</button></div>
+          <div className="learn-head"><span className="learn-num">{i + 1}</span><h3>{h}</h3></div>
+          <div className="learn-actions">
+            <button className="chip-btn" onClick={() => openExplain(text)}><Lightbulb size={15} /> Explain line by line</button>
+            <button className="chip-btn" onClick={() => read(i, `${h}. ${text}`)}><Volume2 size={15} /> {on === i ? "Stop" : "Read aloud"}</button>
+          </div>
           <div className="learn-text">{text}</div>
           {matchTheme(h, text).example && step.learn.findIndex(([hh, tt]) => matchTheme(hh, tt).example) === i
             ? <div style={{ marginTop: 12 }}><SimpleExample theme={matchTheme(h, text)} title={h} text={text} /></div>
