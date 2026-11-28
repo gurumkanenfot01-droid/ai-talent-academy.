@@ -30,7 +30,6 @@ export default function Modules({ course = "skills" }) {
         {" "}Lessons open one at a time: pass one to unlock the next.
       </p>
       <div style={{ margin: "14px 0" }}><SearchBox placeholder={course === "python" ? "Search Python lessons: loops, f-strings, APIs…" : "Search skills: rubric, fact-checking, prompts…"} /></div>
-      <NextStep next={locks.next()} />
       {course === "python" && (
         <div className="card tools-card" style={{ marginTop: 16 }}>
           <span style={{ fontSize: "1.6rem" }} aria-hidden="true">🎬</span>

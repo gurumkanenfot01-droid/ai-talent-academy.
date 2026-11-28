@@ -41,7 +41,6 @@ export function GuidePage({ id }) {
   const all = [g.title, g.what, ...g.steps].join("\n");
   return (
     <div className="page narrow">
-      <a href="#/practice" className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> Practice</a>
       <div className="row" style={{ marginTop: 10, alignItems: "flex-start" }}>
         <span className="guide-ico big"><I size={26} /></span>
         <div className="grow"><div className="eyebrow">How to do the task</div><h1 style={{ marginTop: 6, fontSize: "clamp(1.7rem, 5vw, 2.4rem)" }}>{g.title}</h1></div>

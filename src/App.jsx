@@ -19,6 +19,8 @@ import Interview from "./screens/Interview.jsx";
 import Interviews from "./screens/Interviews.jsx";
 import Assessments from "./screens/Assessments.jsx";
 import Program from "./screens/Program.jsx";
+import PageNav from "./components/PageNav.jsx";
+import { useBackClose } from "./lib/history.js";
 import Community from "./screens/hub/Community.jsx";
 import Classroom from "./screens/hub/Classroom.jsx";
 import Calendar from "./screens/hub/Calendar.jsx";
@@ -65,6 +67,7 @@ export default function App() {
   const auth = useAuth();
   const isTeacher = auth.profile?.role === "teacher";
   const [more, setMore] = useState(false);
+  useBackClose(more, () => setMore(false));
   const top = CLASSROOM.includes(route[0]) ? "classroom" : COMMUNITY.includes(route[0]) ? "community" : CAREER.includes(route[0]) ? "career" : INTERVIEWS.includes(route[0]) ? "interviews" : route[0] || "";
 
   // [route, label, short label for the phone bar, icon]
@@ -123,7 +126,7 @@ export default function App() {
         </div>
       </header>
       <ExplainBar />
-      <main className="shell">{page}</main>
+      <main className="shell">{route[0] && <PageNav route={route} />}{page}</main>
       <ExplainMode />
       <ExplainPanel />
       <Assistant />

@@ -6,6 +6,7 @@ import { splitLines } from "../../ai/glossary.js";
 import { aiStatus, explainWithAi, offlineExplain, looksLikeCode, pageContext } from "../../ai/client.js";
 import { speak, stopSpeaking } from "../Walkthrough.jsx";
 import { useAuth } from "../../lib/auth.js";
+import { useBackClose } from "../../lib/history.js";
 
 function Say({ text, label = "Read aloud" }) {
   const [on, setOn] = useState(false);
@@ -14,6 +15,7 @@ function Say({ text, label = "Read aloud" }) {
 
 export default function ExplainPanel() {
   const { explain } = useAi();
+  useBackClose(!!explain, closeExplain);
   const auth = useAuth();
   const [res, setRes] = useState(null); // { rows, source, note }
   const [busy, setBusy] = useState(false);

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search as SearchIcon, X, BookOpen, Layers, Star, Route, Building2, Target, FileText, CornerDownLeft, Mic, ClipboardCheck, ListChecks } from "lucide-react";
 import { search, snippet, SUGGESTIONS } from "../lib/search.js";
+import { useBackClose } from "../lib/history.js";
 
 const ICON = { Lesson: BookOpen, Module: Layers, "Core skill": Star, "Pathway step": Route, Platform: Building2, Practice: Target, Page: FileText, Interview: Mic, Assessment: ClipboardCheck, "How-to guide": ListChecks };
 let openFn = null;
@@ -23,6 +24,7 @@ export default function Search() {
   const list = useRef(null);
   const results = useMemo(() => search(q), [q]);
   openFn = (v) => { setQ(v); setAt(0); setOpen(true); };
+  useBackClose(open, () => setOpen(false));
 
   useEffect(() => {
     const key = (e) => {

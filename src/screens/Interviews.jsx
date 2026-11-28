@@ -103,7 +103,6 @@ function RolePage({ id }) {
   const tries = (iv.attempts || []).filter((x) => x.role === r.id).slice(-5);
   return (
     <div className="page narrow">
-      <a href="#/interviews" className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> All interviews</a>
       <div className="row" style={{ marginTop: 10, alignItems: "flex-start" }}>
         <span className="iv-hub-ico big"><I size={28} /></span>
         <div className="grow"><div className="eyebrow">{r.domain ? "Domain interview" : "Platform interview"}</div><h1 style={{ marginTop: 6, fontSize: "clamp(1.7rem, 5vw, 2.4rem)" }}>{r.name}</h1></div>

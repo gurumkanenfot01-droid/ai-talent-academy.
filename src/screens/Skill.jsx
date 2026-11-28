@@ -16,6 +16,7 @@ import SimpleExample from "../components/visual/SimpleExample.jsx";
 import { lessonSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
 import { useLocks } from "../lib/useLocks.js";
+import { ContinueCard } from "./Program.jsx";
 import Locked, { NextStep } from "../components/Locked.jsx";
 import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
 import { lessonDeck } from "../lesson/decks.js";
@@ -128,7 +129,7 @@ export default function Skill({ id }) {
     return (
       <div className="page narrow">
         <Locked title={`${skill.title} is locked`} reason={`Lessons open one at a time. Pass "${b.title}" first (70% or more on its tasks), then this lesson unlocks.`} href={`#/skill/${b.id}`} action={`Go to ${b.title}`} />
-        <div style={{ marginTop: 14 }}><NextStep next={locks.next()} /></div>
+        <div style={{ marginTop: 14 }}><ContinueCard title="Or continue your path" /></div>
       </div>
     );
   }
@@ -150,7 +151,6 @@ export default function Skill({ id }) {
 
   return (
     <article className="page narrow">
-      <a href={`#/${course.route}#${skill.part.id}`} className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> {skill.part.syllabus ? `Module ${skill.part.syllabus}` : `Part ${skill.part.number}`}: {skill.part.title}</a>
       <div className="row wrap" style={{ marginTop: 12 }}>
         <PartIcon part={skill.part} size={40} />
         <div className="faint small" style={{ fontWeight: 600 }}>{skill.course === "python" ? "Python · " : ""}Module {skill.number} of {list.length} · <Clock size={12} style={{ verticalAlign: -1 }} /> {skill.minutes} min</div>
@@ -193,7 +193,6 @@ export default function Skill({ id }) {
           ? <a className={`btn ${r.passed ? "primary" : ""}`} style={{ textAlign: "left" }} href={`#/skill/${next.id}`}>Next: {next.title} <ArrowRight size={16} /></a>
           : <span className="btn locked-next" title="Pass this lesson to unlock the next one"><Lock size={15} /> Next: {next.title}</span>)}
       </nav>
-      <div style={{ marginTop: 16 }}><NextStep next={locks.next()} /></div>
       {toast && <div className="toast"><PartyPopper size={18} />{toast}</div>}
     </article>
   );

@@ -13,6 +13,7 @@ import SimpleExample from "../components/visual/SimpleExample.jsx";
 import { lessonSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
 import { useLocks } from "../lib/useLocks.js";
+import { ContinueCard } from "./Program.jsx";
 import Locked, { NextStep } from "../components/Locked.jsx";
 import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
 import { coreDeck } from "../lesson/decks.js";
@@ -66,7 +67,6 @@ function Overview({ st, locks }) {
       </div>
       {overclaim.length > 0 && <div className="notice" style={{ marginTop: 14 }}><b>Check your claims:</b> you rated {overclaim.map((s) => s.title).join(", ")} as Confident but haven't passed the quick check yet. The guide says: do not claim a skill you cannot demonstrate.</div>}
 
-      <div style={{ marginTop: 16 }}><NextStep next={locks.next()} /></div>
       <p className="small muted" style={{ margin: "8px 0 0" }}>Skills open one at a time, in the order of your Pathway steps. Pass a skill's quick check to unlock the next.</p>
 
       <section className="section">
@@ -184,7 +184,7 @@ function SkillPage({ s, st, locks }) {
     return (
       <div className="page narrow">
         <Locked title={`Skill ${s.n}: ${s.title} is locked`} reason={`Core skills open one at a time. Pass the quick check for skill ${b.n}, "${b.title}", first. Or follow your Pathway: it opens each skill when you need it.`} href={`#/core/${b.n}`} action={`Go to skill ${b.n}`} />
-        <div style={{ marginTop: 14 }}><NextStep next={locks.next()} /></div>
+        <div style={{ marginTop: 14 }}><ContinueCard title="Or continue your path" /></div>
       </div>
     );
   }

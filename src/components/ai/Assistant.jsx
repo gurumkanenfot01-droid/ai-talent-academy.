@@ -9,6 +9,7 @@ import { speak, stopSpeaking } from "../Walkthrough.jsx";
 import { useAuth } from "../../lib/auth.js";
 import Pip from "../Pip.jsx";
 import Markdownish from "./Markdownish.jsx";
+import { useBackClose } from "../../lib/history.js";
 
 const KEY = "ata-assistant-chat";
 const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; } };
@@ -26,6 +27,7 @@ function Say({ text }) {
 
 export default function Assistant() {
   const { assistant, ask } = useAi();
+  useBackClose(!!assistant, closeAssistant);
   const auth = useAuth();
   const [msgs, setMsgs] = useState(load);
   const [input, setInput] = useState("");

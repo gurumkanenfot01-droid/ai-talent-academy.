@@ -167,7 +167,6 @@ export default function Generalist() {
   const best = (k) => st.path?.[k]?.best;
   return (
     <div className="page narrow">
-      <a href="#/assessments" className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> Assessments</a>
       <div className="eyebrow" style={{ marginTop: 12 }}>Practice assessment</div>
       <h1 style={{ marginTop: 6 }}>Generalist assessment practice</h1>
       <p className="muted">The three task styles general AI-training screenings use: apply a rule set exactly (including priorities and overrides), judge statements against strict requirements, and write an image prompt with an ideal response and a Yes/No rubric. Original questions, checked automatically, with explanations.</p>

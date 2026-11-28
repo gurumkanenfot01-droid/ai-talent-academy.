@@ -9,6 +9,7 @@ import Rich from "../Rich.jsx";
 import { highlight } from "../../lib/highlight.js";
 import { speak, stopSpeaking } from "../Walkthrough.jsx";
 import { openExplain } from "../ai/bus.js";
+import { useBackClose } from "../../lib/history.js";
 
 const LETTERS = "ABCDEFGH";
 const textOf = (c) => [c.title, ...(c.parts || []).map((p) => (Array.isArray(p.x) ? p.x.join(". ") : p.x))].join(". ");
@@ -65,6 +66,7 @@ export default function LessonPlayer({ deck, onClose, onAnswer, onFinish, nextHr
   const [picks, setPicks] = useState({}); // card index -> option
   const [retry, setRetry] = useState(null); // list of quiz card indexes to retry
   const cards = deck.cards;
+  useBackClose(true, () => { stopSpeaking(); onClose(); });
   const quizIdx = useMemo(() => cards.map((c, k) => (c.kind === "quiz" ? k : -1)).filter((k) => k >= 0), [cards]);
   const order = retry ? [...retry, cards.length - 1] : cards.map((_, k) => k);
   const pos = order.indexOf(i) === -1 ? 0 : order.indexOf(i);

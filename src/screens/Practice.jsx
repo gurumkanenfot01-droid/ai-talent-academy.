@@ -136,7 +136,6 @@ function Learn({ type }) {
   const glossaryText = type.glossary.map(([t, d]) => `${t}: ${d}`).join(" ");
   return (
     <div className="page narrow">
-      <a href="#/practice" className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> AI Training Practice</a>
       <div className="eyebrow" style={{ marginTop: 12 }}>Learn first</div>
       <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>{type.title}</h1>
       <p className="muted">{type.blurb}</p>
