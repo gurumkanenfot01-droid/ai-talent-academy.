@@ -32,8 +32,9 @@ export default function Home() {
   const st = useStore();
   const all = overall(st);
   const certs = PARTS.filter((p) => partResult(p, st).complete).length;
-  const path = pathwayProgress(st);
-  const nextUp = useLocks().next();
+  const locks = useLocks();
+  const path = locks.prog;
+  const nextUp = locks.next();
   const cur = path.current;
 
   return (

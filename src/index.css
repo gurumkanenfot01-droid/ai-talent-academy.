@@ -710,7 +710,7 @@ body.explain-mode main :is(p, li, h1, h2, h3, h4, td, label, pre, .learn-text, .
 @media (max-width: 640px) { .lvideo .walk-controls { gap: 6px; } .lvideo .walk-controls .icon-btn { width: 36px; height: 36px; } .lvideo .walk-controls .faint.grow { flex-basis: 100%; order: 9; } }
 
 /* ===================== Modern main menu (header + phone dock) ===================== */
-:root { --nav-bg: rgba(11, 26, 50, .92); --nav-line: rgba(255,255,255,.09); --nav-text: rgba(232, 238, 246, .68); --nav-strong: #FFFFFF; --nav-pill: rgba(255,255,255,.06); --nav-hover: rgba(255,255,255,.08); --nav-grad: linear-gradient(135deg, #3CC9BD 0%, #2E9BEF 100%); --nav-glow: 0 6px 18px rgba(60, 201, 189, .35); }
+:root { --nav-bg: rgb(11, 26, 50); --nav-line: rgba(255,255,255,.09); --nav-text: rgba(232, 238, 246, .68); --nav-strong: #FFFFFF; --nav-pill: rgba(255,255,255,.06); --nav-hover: rgba(255,255,255,.08); --nav-grad: linear-gradient(135deg, #3CC9BD 0%, #2E9BEF 100%); --nav-glow: 0 6px 18px rgba(60, 201, 189, .35); }
 .topbar { background: var(--nav-bg); border-bottom: 0; box-shadow: 0 10px 30px rgba(8, 17, 31, .18); }
 .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, #3CC9BD, #6B5BD6 50%, #F2603F); opacity: .85; }
 .topbar-in { padding: 10px 16px; gap: 18px; min-height: 64px; }

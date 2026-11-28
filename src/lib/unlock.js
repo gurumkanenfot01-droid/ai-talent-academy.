@@ -32,7 +32,9 @@ function pathwayAsks(st, prog) {
 }
 
 export function lockState(st, teacher = false) {
-  const prog = pathwayProgress(st);
+  const base = pathwayProgress(st);
+  // Teachers see every step unlocked.
+  const prog = teacher ? { ...base, steps: base.steps.map((r) => ({ ...r, unlocked: true })) } : base;
   const asks = pathwayAsks(st, prog);
 
   const lessonOpen = (skill) => {

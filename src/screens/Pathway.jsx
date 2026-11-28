@@ -260,7 +260,7 @@ function Ready({ step, row }) {
 export default function Pathway({ route }) {
   const st = useStore();
   const locks = useLocks();
-  const prog = pathwayProgress(st);
+  const prog = locks.prog;
   const step = stepById[route[1]];
   if (!step) return <Roadmap prog={prog} next={locks.next()} />;
   const row = prog.steps.find((s) => s.step.id === step.id);
