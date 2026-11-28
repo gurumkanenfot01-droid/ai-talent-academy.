@@ -1,6 +1,6 @@
 // The 30 core skills checklist: learn each skill line by line, self-rate, and pass a quick check.
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle, XCircle, Volume2, Lightbulb, AlertTriangle, Download, ListChecks, RotateCcw, Route } from "lucide-react";
+import { Play, ArrowLeft, ArrowRight, CheckCircle2, Circle, XCircle, Volume2, Lightbulb, AlertTriangle, Download, ListChecks, RotateCcw, Route } from "lucide-react";
 import Pip from "../components/Pip.jsx";
 import { speak } from "../components/Walkthrough.jsx";
 import { openExplain } from "../components/ai/bus.js";
@@ -14,6 +14,8 @@ import { lessonSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
 import { useLocks } from "../lib/useLocks.js";
 import Locked, { NextStep } from "../components/Locked.jsx";
+import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
+import { coreDeck } from "../lesson/decks.js";
 import { Lock } from "lucide-react";
 
 const passed = (st, s) => (st.path?.[s.id]?.best ?? 0) >= 1;
@@ -158,6 +160,23 @@ function QuickCheck({ s, st }) {
   );
 }
 
+function CoreStart({ s, next }) {
+  const [open, setOpen] = useState(false);
+  const deck = useMemo(() => coreDeck(s), [s]);
+  return (
+    <>
+      <div className="lesson-start" style={{ marginTop: 0, marginBottom: 14 }}>
+        <span style={{ fontSize: "2rem" }} aria-hidden="true">📖</span>
+        <div className="grow"><b>Start skill {s.n}: {s.title}</b><div className="small">Short cards, then a 2-question quiz · about 4 min</div></div>
+        <button className="btn" onClick={() => setOpen(true)}><Play size={16} /> Start</button>
+      </div>
+      {open && <LessonPlayer deck={deck} onClose={() => setOpen(false)}
+        onFinish={({ right, total }) => total && savePath(s.id, { score: right / total, at: Date.now() })}
+        nextHref={next ? `#/core/${next.n}` : "#/core"} nextLabel={next ? `Next skill: ${next.title}` : "Back to the checklist"} />}
+    </>
+  );
+}
+
 function SkillPage({ s, st, locks }) {
   const i = CORE.indexOf(s);
   if (!locks.coreOpen(s.n)) {
@@ -174,6 +193,7 @@ function SkillPage({ s, st, locks }) {
   const r = rating(st, s);
   return (
     <div className="page narrow">
+      <CoreStart s={s} next={next} />
       <a href="#/core" className="btn ghost sm"><ArrowLeft size={16} /> All 30 skills</a>
       <div className="eyebrow" style={{ marginTop: 12 }}>Group {s.group} · Skill {s.n} of 30 · Pathway Step {step.number}: {step.name}</div>
       <h1 style={{ fontSize: "2rem", marginTop: 6 }}>{s.title}</h1>

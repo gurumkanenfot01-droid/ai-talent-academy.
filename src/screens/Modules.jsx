@@ -55,10 +55,10 @@ export default function Modules({ course = "skills" }) {
                   <a key={s.id} href={`#/skill/${s.id}`} className={`skill-row${open ? "" : " is-locked"}`} aria-disabled={!open}>
                     <span className={`mod-num ${cls}`}>{sr.passed ? <Check size={17} /> : open ? s.number : <Lock size={14} />}</span>
                     <div className="grow">
+                      <div className="faint small" style={{ fontWeight: 600 }}>Lesson{s.tasks.length ? " · Quiz" : ""} · {s.minutes || 5} min</div>
                       <div style={{ fontWeight: 600 }}>{s.title}</div>
                       <div className="faint small">{s.summary}</div>
                     </div>
-                    <span className="faint small row" style={{ gap: 4 }}><Clock size={13} />{s.minutes}m</span>
                     {sr.attempted > 0 && <span className={`chip ${sr.passed ? "ok" : ""}`}>{Math.round(sr.score * 100)}%</span>}
                   </a>
                 );

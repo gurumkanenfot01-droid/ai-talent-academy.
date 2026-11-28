@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Lightbulb, AlertTriangle, Clock, Briefcase, PartyPopper, CheckCircle2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Play, ArrowLeft, ArrowRight, Lightbulb, AlertTriangle, Clock, Briefcase, PartyPopper, CheckCircle2 } from "lucide-react";
 import { moduleById, COURSES, PASS_MARK } from "../data/catalog.js";
 import { useStore, saveTask, skillResult } from "../lib/store.js";
 import { warmUp } from "../lib/python.js";
@@ -17,6 +17,8 @@ import { lessonSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
 import { useLocks } from "../lib/useLocks.js";
 import Locked, { NextStep } from "../components/Locked.jsx";
+import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
+import { lessonDeck } from "../lesson/decks.js";
 import { Lock } from "lucide-react";
 
 // Group the lesson into sections (one per heading) so each gets a picture and a simple example.
@@ -73,11 +75,41 @@ function Block({ b }) {
   return null;
 }
 
+function LessonStart({ skill, list, i, playing, setPlaying, labelAnswers, onResult, next, lessonOpen }) {
+  const deck = useMemo(() => lessonDeck(skill, i, list.length), [skill, i, list.length]);
+  const cardsN = deck.cards.filter((c) => !["intro", "result", "quiz-intro"].includes(c.kind)).length;
+  const extra = skill.tasks.some((t) => !["choice", "label"].includes(t.type));
+  const onAnswer = (q, ok) => {
+    if (!q.save) return;
+    if (q.save.task) onResult(q.save.task, ok ? 1 : 0);
+    if (q.save.label) {
+      const m = (labelAnswers.current[q.save.label] ||= {});
+      m[q.save.item] = ok;
+      const vals = Object.values(m);
+      if (vals.length === q.save.of) onResult(q.save.label, vals.filter(Boolean).length / q.save.of);
+    }
+  };
+  return (
+    <>
+      <div className="lesson-start">
+        <span style={{ fontSize: "2rem" }} aria-hidden="true">📖</span>
+        <div className="grow"><b>Start the lesson</b><div className="small">{cardsN} short cards{deck.quiz.length ? ` · quiz of ${deck.quiz.length}` : ""} · about {skill.minutes || 5} min</div></div>
+        <button className="btn" onClick={() => setPlaying(true)}><Play size={16} /> Start</button>
+      </div>
+      {playing && <LessonPlayer deck={deck} onClose={() => setPlaying(false)} onAnswer={onAnswer}
+        nextHref={!extra && next && lessonOpen(next) ? `#/skill/${next.id}` : null} nextLabel={next ? `Next lesson: ${next.title}` : null}
+        onPractice={extra ? () => setTimeout(() => document.getElementById("lesson-practice")?.scrollIntoView({ behavior: "smooth" }), 50) : null} />}
+    </>
+  );
+}
+
 export default function Skill({ id }) {
   const skill = moduleById[id];
   const st = useStore();
   const locks = useLocks();
   const [toast, setToast] = useState(null);
+  const [playing, setPlaying] = useState(false);
+  const labelAnswers = useRef({});
   const wasPassed = useRef(skill ? skillResult(skill, st).passed : false);
 
   useEffect(() => {
@@ -126,6 +158,7 @@ export default function Skill({ id }) {
         <Briefcase size={15} /> Used by: {skill.roles.map((role) => <span key={role} className="chip">{role}</span>)}
       </div>
 
+      <LessonStart skill={skill} list={list} i={i} playing={playing} setPlaying={setPlaying} labelAnswers={labelAnswers} onResult={onResult} next={next} lessonOpen={locks.lessonOpen} />
       <div style={{ marginTop: 22 }}>
         <LessonVideo key={skill.id} title={`Video lesson: ${skill.title}`} slides={lessonSlides({ title: skill.title, summary: skill.summary, blocks: skill.blocks })} />
       </div>
@@ -134,7 +167,7 @@ export default function Skill({ id }) {
         <Sections skill={skill} />
       </div>
 
-      <div className="section">
+      <div className="section" id="lesson-practice">
         <div className="eyebrow">Practice</div>
         <h2>{skill.tasks.length} tasks · pass mark {Math.round(PASS_MARK * 100)}%</h2>
         {skill.tasks.map((t, k) => <Task key={t.id} task={t} index={k} saved={st.tasks[t.id]} onResult={(score) => onResult(t.id, score)} />)}

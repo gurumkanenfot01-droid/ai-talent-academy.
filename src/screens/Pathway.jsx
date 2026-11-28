@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Lock, CheckCircle2, Circle, ArrowRight, ArrowLeft, Volume2, BookOpen, Dumbbell, PlayCircle, Flag, ExternalLink, Star, Search, Timer, AlertTriangle } from "lucide-react";
 import Pip from "../components/Pip.jsx";
 import Simulator from "../components/pathway/Simulator.jsx";
@@ -12,6 +12,9 @@ import { useStore, savePath } from "../lib/store.js";
 import { openExplain } from "../components/ai/bus.js";
 import { useLocks } from "../lib/useLocks.js";
 import Locked, { NextStep } from "../components/Locked.jsx";
+import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
+import { stepDeck } from "../lesson/decks.js";
+import { Play } from "lucide-react";
 import LessonVideo from "../components/visual/LessonVideo.jsx";
 import ConceptArt from "../components/visual/ConceptArt.jsx";
 import SimpleExample from "../components/visual/SimpleExample.jsx";
@@ -75,9 +78,19 @@ function StepTabs({ step, tab, gates }) {
 
 function Learn({ step, nextTab, gates }) {
   const [on, setOn] = useState(null);
+  const [playing, setPlaying] = useState(false);
+  const deck = useMemo(() => stepDeck(step), [step]);
   const read = (i, text) => { if (on === i) { stopSpeaking(); setOn(null); } else { setOn(i); speak(text, () => setOn(null)); } };
   return (
     <div className="stack" style={{ marginTop: 16 }}>
+      <div className="lesson-start" style={{ marginTop: 0 }}>
+        <span style={{ fontSize: "2rem" }} aria-hidden="true">📖</span>
+        <div className="grow"><b>Start Step {step.number} lesson</b><div className="small">{deck.cards.length - 2} short cards · about {Math.max(3, step.learn.length * 2)} min</div></div>
+        <button className="btn" onClick={() => setPlaying(true)}><Play size={16} /> Start</button>
+      </div>
+      {playing && <LessonPlayer deck={deck} onClose={() => setPlaying(false)}
+        onFinish={() => gates.row.unlocked && savePath(`read:${step.id}`, Date.now())}
+        nextHref={gates.row.unlocked ? nextTab : null} nextLabel={`Next: ${TAB_NAMES[nextTab.split("/").pop()]}`} />}
       <LessonVideo key={step.id} title={`Video lesson: Step ${step.number} ${step.name}`} slides={lessonSlides({ title: `Step ${step.number}: ${step.name}`, summary: step.tagline, sections: step.learn.map(([h, t]) => ({ title: h, blocks: [{ t: "p", x: t }] })) })} />
       {step.learn.map(([h, text], i) => (
         <section key={i} className="card learn-card">
