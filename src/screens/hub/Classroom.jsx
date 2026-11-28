@@ -232,7 +232,6 @@ export default function Classroom({ route }) {
       <DemoNote />
       {error && <div className="notice bad" style={{ marginTop: 14 }}>{error}</div>}
       {!id && <div style={{ marginTop: 16 }}><PageHero eyebrow="Learn" title="Every course, in one place" photo="dict" accent="teal" text="Start Here, the 30 core skills, the 40 AI-training skills, Python with AI, interview prep and the platform pathway. Follow My path for the right order." /></div>}
-      {!id && <div style={{ marginTop: 16 }}><ContinueCard title="Next on your path" /></div>}
       {!id && <div style={{ marginTop: 12 }}><SearchBox placeholder="Search all courses and lessons…" /></div>}
       {body}
     </div>

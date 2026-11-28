@@ -58,7 +58,6 @@ function Hub() {
       <PageHero eyebrow="Practice" title="Practise real AI-training tasks" photo="annotation" accent="teal"
         text="Learn how each task works, practise it with instant feedback on every option, then do live, timed tasks like the real job."
         stats={[[o.completed, "tasks completed"], [o.accuracy === null ? "–" : `${Math.round(o.accuracy * 100)}%`, "accuracy"], [o.sessions, "sessions"]]} />
-      <div style={{ marginTop: 16 }}><ContinueCard title="Next on your path" /></div>
       <nav className="pr-tabs" aria-label="Practice sections">
         <a href="#pr-howto" onClick={(e) => { e.preventDefault(); document.getElementById("pr-howto")?.scrollIntoView({ behavior: "smooth" }); }}><BookOpen size={16} /> How-to guides</a>
         <a href="#pr-live" onClick={(e) => { e.preventDefault(); document.getElementById("pr-live")?.scrollIntoView({ behavior: "smooth" }); }}><Play size={16} /> Live tasks</a>

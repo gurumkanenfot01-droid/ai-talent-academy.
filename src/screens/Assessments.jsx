@@ -59,7 +59,7 @@ function AssessmentsHub() {
 
   return (
     <div className="page">
-      <PageHero eyebrow="Tests" title="Test yourself like the platforms do" photo="evaluation" accent="gold"
+      <PageHero eyebrow="Tests" title="Test yourself like the platforms do" photo="factcheck" accent="gold"
         text="Timed screening tests with a fresh set of questions every time, in order, plus every check from your courses, core skills and Pathway. Answers and explanations at the end." />
 
       <div className="grid g4" style={{ marginTop: 18 }}>

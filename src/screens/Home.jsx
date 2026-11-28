@@ -45,12 +45,12 @@ export default function Home() {
     <>
       <section className="hero has-collage">
         <div>
-        <div className="eyebrow" style={{ color: "#5EE6D8" }}>Train for AI platform jobs</div>
+        <div className="eyebrow">Train for AI platform jobs</div>
         <h1 style={{ marginTop: 12, maxWidth: 700 }}>Build the <span className="hl">40 skills</span> AI companies hire for.</h1>
         <p>Short lessons and realistic practice: label data, rate and rank AI answers, check facts, write prompts and code. Then turn what you've proven into a CV and certificates.</p>
         <div className="row wrap" style={{ marginTop: 24 }}>
-          <a className="btn coral" href={nextUp.href}><Play size={17} />{/^start/i.test(nextUp.label) ? nextUp.label : `${program.done > 0 ? "Continue" : "Start"}: ${nextUp.label}`}</a>
-          <a className="btn" href="#/program" style={{ background: "transparent", color: "#E8EEF6", borderColor: "rgba(255,255,255,.25)" }}>See my whole path <ArrowRight size={16} /></a>
+          <a className="btn primary" href={nextUp.href}><Play size={17} />{/^start/i.test(nextUp.label) ? nextUp.label : `${program.done > 0 ? "Continue" : "Start"}: ${nextUp.label}`}</a>
+          <a className="btn ghost-light" href="#/program">See my whole path <ArrowRight size={16} /></a>
         </div>
         <div className="hero-stats">
           <div><b>{SKILLS.length + PY_MODULES.length}+</b><span>lessons</span></div>
