@@ -1,4 +1,5 @@
 import { Mic, FileSearch, FileText, Award, Images, UserRound, Users } from "lucide-react";
+import PageHero from "../components/PageHero.jsx";
 import Pip from "../components/Pip.jsx";
 import { cloudEnabled } from "../lib/supa.js";
 import { useAuth } from "../lib/auth.js";
@@ -16,10 +17,8 @@ export default function Career() {
   if (auth.profile?.role === "teacher") items.push(["teacher", Users, "Teacher dashboard", "See every learner's progress and scores."]);
   return (
     <div className="page">
-      <div className="row" style={{ alignItems: "flex-end" }}>
-        <Pip size={64} mood="point" />
-        <div className="grow"><div className="eyebrow">Career</div><h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>Get job-ready</h1></div>
-      </div>
+      <PageHero eyebrow="Career" title="Get job-ready" photo="writing" accent="coral"
+        text="Turn what you've learned into an honest, evidence-based CV, verified skills and certificates, then practise the interview." />
       <div className="grid g2" style={{ marginTop: 20 }}>
         {items.map(([href, I, title, text]) => (
           <a key={href} href={`#/${href}`} className="card row" style={{ alignItems: "flex-start" }}>

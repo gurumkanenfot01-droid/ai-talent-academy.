@@ -1,5 +1,6 @@
 // Interviews hub: ways to practise, interviews by domain and by platform, a question bank and tips.
 import { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3, Briefcase, Mic, MessagesSquare, Building2, ArrowRight, ArrowLeft, Volume2, Lightbulb, CheckCircle2, ListChecks, Star } from "lucide-react";
+import PageHero from "../components/PageHero.jsx";
 import { ROLES, DOMAINS, PLATFORM_ROLES, roleById } from "../interview/roles.js";
 import { useInterview, setInterview } from "../interview/storage.js";
 import { speak } from "../components/Walkthrough.jsx";
@@ -58,9 +59,9 @@ function Hub() {
   const iv = useInterview();
   return (
     <div className="page">
-      <div className="eyebrow">Interviews</div>
-      <h1 style={{ marginTop: 8 }}>Interview preparation, by domain and platform</h1>
-      <p className="muted" style={{ maxWidth: 720 }}>Practise the interviews AI-training platforms actually run: choose your field, study the questions with tips and model answers, then practise out loud with feedback.</p>
+      <PageHero eyebrow="Interviews" title="Interview preparation, by domain and platform" photo="language" accent="violet"
+        text="Practise the interviews AI-training platforms actually run: choose your field, study the questions with tips and model answers, then practise out loud with feedback."
+        stats={[[DOMAINS.length, "domain interviews"], [PLATFORM_ROLES.length, "platform interviews"], [(iv.attempts || []).length, "mocks done"]]} />
 
       <InterviewOrder />
       <section className="section">

@@ -1209,3 +1209,55 @@ h3 { font-family: "Inter", system-ui, sans-serif; font-weight: 700; letter-spaci
 @media (max-width: 560px) { .founder { flex-direction: column; gap: 12px; } .founder-mark { width: 60px; height: 60px; font-size: 1.3rem; } }
 .site-foot { margin: 40px 0 0; padding: 18px 0 6px; border-top: 1px solid var(--line); text-align: center; font-size: .85rem; color: var(--faint); }
 .site-foot a { color: var(--brand); }
+
+/* =====================================================================
+   Stylish layer: photo banners for every section, a richer home hero,
+   gentle hover motion and a soft page glow.
+   ===================================================================== */
+body { background: radial-gradient(1200px 500px at 90% -10%, color-mix(in srgb, var(--brand) 7%, transparent), transparent 60%), radial-gradient(900px 500px at -10% 10%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 60%), var(--bg); background-attachment: fixed; }
+
+.page-hero { position: relative; overflow: hidden; border-radius: 24px; margin-top: 6px; min-height: 230px; display: flex; align-items: flex-end; color: #fff; background: #0B2545; box-shadow: 0 18px 40px rgba(11, 37, 69, .18); isolation: isolate; }
+.page-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transform: scale(1.03); transition: transform 6s ease; }
+.page-hero:hover .page-hero-img { transform: scale(1.07); }
+.page-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgba(8, 20, 40, .94) 0%, rgba(8, 20, 40, .82) 45%, rgba(8, 20, 40, .35) 100%); }
+.page-hero.accent-teal::after, .page-hero.accent-gold::after, .page-hero.accent-coral::after, .page-hero.accent-violet::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; }
+.page-hero.accent-teal::after { background: linear-gradient(90deg, #2BD4C4, #3B82F6); }
+.page-hero.accent-gold::after { background: linear-gradient(90deg, #E2B65C, #F2603F); }
+.page-hero.accent-coral::after { background: linear-gradient(90deg, #F2603F, #E2B65C); }
+.page-hero.accent-violet::after { background: linear-gradient(90deg, #8B7CF6, #2BD4C4); }
+.page-hero.no-photo { background: radial-gradient(700px 300px at 100% 0%, rgba(168,121,31,.35), transparent 60%), radial-gradient(600px 300px at 0% 100%, rgba(14,140,131,.45), transparent 60%), #0B2545; }
+.page-hero-in { padding: clamp(22px, 4vw, 40px); max-width: 760px; }
+.page-hero-eyebrow { font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #F2C66D; }
+.page-hero-eyebrow::after { content: ""; display: block; width: 36px; height: 2px; margin-top: 8px; background: #F2C66D; opacity: .7; }
+.page-hero h1 { color: #fff; margin-top: 10px; font-size: clamp(1.8rem, 4.4vw, 2.7rem); text-shadow: 0 2px 18px rgba(0, 0, 0, .3); }
+.page-hero p { color: #D5DEEA; margin: 10px 0 0; font-size: 1.02rem; max-width: 62ch; }
+.page-hero-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.page-hero-stats > div { display: flex; flex-direction: column; padding: 8px 14px; border-radius: 14px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.page-hero-stats b { font: 700 1.3rem/1.1 var(--serif); color: #fff; }
+.page-hero-stats span { font-size: .75rem; color: #BCC8D8; }
+.page-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.page-hero-actions .btn:not(.primary):not(.coral) { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .25); }
+@media (max-width: 640px) { .page-hero { border-radius: 20px; min-height: 200px; } .page-hero::before { background: linear-gradient(180deg, rgba(8, 20, 40, .55) 0%, rgba(8, 20, 40, .95) 70%); } }
+
+/* gentle motion on interactive cards */
+a.card, .card.as-card, .prog-step, .ordered-row, .cp-row, .search-hit { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+a.card:hover, .prog-step:hover:not(.locked), .ordered-row:hover:not(.locked) { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(16, 34, 58, .05), 0 16px 34px rgba(16, 34, 58, .10); }
+@media (prefers-reduced-motion: reduce) { a.card, .prog-step, .ordered-row, .page-hero-img { transition: none; } a.card:hover { transform: none; } }
+
+/* Home hero: photo collage on wide screens + quick stats */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: center; }
+.hero-collage { display: none; }
+@media (min-width: 980px) {
+  .hero.has-collage { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .hero-collage { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 150px 150px; gap: 10px; position: relative; z-index: 1; }
+  .hero-collage img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); border: 2px solid rgba(255, 255, 255, .12); }
+  .hero-collage img:first-child { grid-row: span 2; }
+}
+.hero-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.hero-stats > div { padding: 8px 14px; border-radius: 14px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); }
+.hero-stats b { display: block; font: 700 1.25rem/1.1 var(--serif); color: #fff; }
+.hero-stats span { font-size: .74rem; color: #BCC8D8; }
+
+/* course cards with photo banners */
+.course-photo { height: 130px; background-size: cover; background-position: center; position: relative; }
+.course-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(8, 20, 40, .55)); }

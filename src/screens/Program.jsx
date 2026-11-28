@@ -1,5 +1,6 @@
 // "My path": the whole academy as one ordered journey. Stages → numbered steps, each done / up next / locked.
 import { useMemo } from "react";
+import PageHero from "../components/PageHero.jsx";
 import { CheckCircle2, Lock, ArrowRight, Play, Circle, Flag } from "lucide-react";
 import { programState } from "../program/program.js";
 import { useStore } from "../lib/store.js";
@@ -43,13 +44,9 @@ export default function Program() {
   let n = 0;
   return (
     <div className="page narrow">
-      <div className="eyebrow">My path</div>
-      <h1 style={{ marginTop: 8 }}>Your learning path, step by step</h1>
-      <p className="muted">Everything in the academy, in the order to do it. Finish each step to unlock the next. You can always go back to anything you've done.</p>
-      <div className="card prog-overall">
-        <div className="row"><b className="grow">{p.done} of {p.total} steps complete</b><span className="prog-pct">{Math.round(p.pct * 100)}%</span></div>
-        <div className="prog-bar big"><i style={{ width: `${p.pct * 100}%` }} /></div>
-      </div>
+      <PageHero eyebrow="My path" title="Your learning path, step by step" photo="algorithm" accent="gold"
+        text="Everything in the academy, in the order to do it. Finish each step to unlock the next. You can always go back to anything you've done."
+        stats={[[`${p.done}/${p.total}`, "steps done"], [`${Math.round(p.pct * 100)}%`, "complete"], [p.stages.length, "stages"]]} />
       {p.current && <div style={{ marginTop: 14 }}><ContinueCard /></div>}
 
       <ol className="prog-stages">

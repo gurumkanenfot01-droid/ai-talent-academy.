@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import PageHero from "../components/PageHero.jsx";
 import { ArrowLeft, ArrowRight, Play, Lock, CheckCircle2, BookOpen, Target, RotateCcw, Lightbulb, Scale, Tags, Image as ImageIcon, ScanText, Volume2 } from "lucide-react";
 import { TYPES, TIERS, SESSION_SIZE, PASS_SCORE, UNLOCK_DISTINCT, taskById, tierStats, tierUnlocked, pickSession, overallPractice } from "../practice/index.js";
 import { typeById } from "../practice/types.js";
@@ -54,14 +55,9 @@ function Hub() {
   const cur = p.current;
   return (
     <div className="page">
-      <div className="row" style={{ alignItems: "flex-end" }}>
-        <Pip size={64} mood="happy" />
-        <div className="grow">
-          <div className="eyebrow">AI Training Practice</div>
-          <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>Practise real AI-training tasks</h1>
-          <p className="muted" style={{ margin: "6px 0 0" }}>Four core task types. <strong>Learn first</strong> (definitions, a short lesson and a narrated video), then practise Easy, Medium and Hard sets with instant feedback that explains <strong>every option</strong>, step by step.</p>
-        </div>
-      </div>
+      <PageHero eyebrow="Practice" title="Practise real AI-training tasks" photo="annotation" accent="teal"
+        text="Learn how each task works, practise it with instant feedback on every option, then do live, timed tasks like the real job."
+        stats={[[o.completed, "tasks completed"], [o.accuracy === null ? "–" : `${Math.round(o.accuracy * 100)}%`, "accuracy"], [o.sessions, "sessions"]]} />
       <div style={{ marginTop: 16 }}><ContinueCard title="Next on your path" /></div>
       <nav className="pr-tabs" aria-label="Practice sections">
         <a href="#pr-howto" onClick={(e) => { e.preventDefault(); document.getElementById("pr-howto")?.scrollIntoView({ behavior: "smooth" }); }}><BookOpen size={16} /> How-to guides</a>

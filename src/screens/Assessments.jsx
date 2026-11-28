@@ -1,5 +1,6 @@
 // Assessments: timed screening tests, course final checks, core-skill checks and Pathway readiness, in one place.
 import { useState } from "react";
+import PageHero from "../components/PageHero.jsx";
 import { Star, Scale, Tags, PenLine, Code2, GraduationCap, BarChart3, ShieldCheck, Trophy, Clock, ListChecks, Play, CheckCircle2, ArrowRight, Route, Award, Flag, Lock } from "lucide-react";
 import { TESTS, makeTest, PASS } from "../assess/tests.js";
 import { COURSES } from "../data/catalog.js";
@@ -58,9 +59,8 @@ function AssessmentsHub() {
 
   return (
     <div className="page">
-      <div className="eyebrow">Assessments</div>
-      <h1 style={{ marginTop: 8 }}>Test yourself like the platforms do</h1>
-      <p className="muted" style={{ maxWidth: 720 }}>Timed screening tests with a fresh set of questions every time, plus every check from your courses, core skills and Pathway, in one place. Answers and explanations are shown at the end.</p>
+      <PageHero eyebrow="Tests" title="Test yourself like the platforms do" photo="evaluation" accent="gold"
+        text="Timed screening tests with a fresh set of questions every time, in order, plus every check from your courses, core skills and Pathway. Answers and explanations at the end." />
 
       <div className="grid g4" style={{ marginTop: 18 }}>
         <div className="card stat"><div className="num">{testsPassed}<span className="faint" style={{ fontSize: "1rem" }}>/{TESTS.length}</span></div><div className="lbl">Screening tests passed</div></div>

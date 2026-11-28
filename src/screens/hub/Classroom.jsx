@@ -14,6 +14,7 @@ import { cloudEnabled } from "../../lib/supa.js";
 import { useAuth } from "../../lib/auth.js";
 import { SearchBox } from "../../components/Search.jsx";
 import { ContinueCard } from "../Program.jsx";
+import PageHero, { photoUrl } from "../../components/PageHero.jsx";
 import LessonVideo from "../../components/visual/LessonVideo.jsx";
 import LessonPhoto from "../../components/visual/LessonPhoto.jsx";
 import { lessonSlides } from "../../visual/slides.js";
@@ -186,19 +187,19 @@ function Grid({ courses }) {
   const path = pathwayProgress(st);
   const practiced = Object.keys(st.practice?.answers || {}).length;
   const builtIns = [
-    { href: `#/classroom/${START_HERE.id}`, title: START_HERE.title, text: START_HERE.description, color: "orange", icon: Rocket, pct: done(st, START_HERE.lessons) },
-    { href: "#/core", title: "30 Core Skills Checklist", text: "The skills AI & data platforms look for: learn each line by line, self-rate, and pass a quick check.", color: "amber", icon: ListChecks, pct: CORE.filter((c) => (st.path?.[c.id]?.best ?? 0) >= 1).length / CORE.length },
-    { href: "#/interview", title: "Interview Prep", text: "Add your CV and practise a live mock interview by voice or typing, with feedback after every answer.", color: "violet", icon: Mic, pct: 0 },
-    { href: "#/pathway", title: "Platform Pathway", text: "Step by step: core skills, then Mercor, micro1, Handshake AI and Outlier, with live timed practice tasks.", color: "teal", icon: Route, pct: path.pct },
-    { href: "#/modules", title: "AI Platform Skills", text: "The 40 skills AI companies hire for, in 8 parts.", color: "indigo", icon: LayoutGrid, pct: overall(st).passed / SKILLS.length },
-    { href: "#/python", title: "Python: Beginner to Advanced", text: "27 modules, from your first program to AI apps.", color: "blue", icon: Terminal, pct: pyOverall.passed / PY_MODULES.length },
-    { href: "#/practice", title: "AI Training Practice", text: "Rate, rank, label and caption: easy, medium and hard.", color: "pink", icon: Target, pct: practiced / PRACTICE_ALL.length },
-    { href: "#/cvlab", title: "CV Intelligence Lab", text: "Upload your CV and get an evidence-based analysis.", color: "green", icon: FileSearch, pct: (cv.versions || []).length ? 1 : 0 },
+    { href: `#/classroom/${START_HERE.id}`, image: photoUrl("prompt", 1) || photoUrl("prompt"), title: START_HERE.title, text: START_HERE.description, color: "orange", icon: Rocket, pct: done(st, START_HERE.lessons) },
+    { href: "#/core", image: photoUrl("rubric", 1) || photoUrl("rubric"), title: "30 Core Skills Checklist", text: "The skills AI & data platforms look for: learn each line by line, self-rate, and pass a quick check.", color: "amber", icon: ListChecks, pct: CORE.filter((c) => (st.path?.[c.id]?.best ?? 0) >= 1).length / CORE.length },
+    { href: "#/interview", image: photoUrl("language", 1) || photoUrl("language"), title: "Interview Prep", text: "Add your CV and practise a live mock interview by voice or typing, with feedback after every answer.", color: "violet", icon: Mic, pct: 0 },
+    { href: "#/pathway", image: photoUrl("algorithm", 1) || photoUrl("algorithm"), title: "Platform Pathway", text: "Step by step: core skills, then Mercor, micro1, Handshake AI and Outlier, with live timed practice tasks.", color: "teal", icon: Route, pct: path.pct },
+    { href: "#/modules", image: photoUrl("annotation", 1) || photoUrl("annotation"), title: "AI Platform Skills", text: "The 40 skills AI companies hire for, in 8 parts.", color: "indigo", icon: LayoutGrid, pct: overall(st).passed / SKILLS.length },
+    { href: "#/python", image: photoUrl("error", 1) || photoUrl("error"), title: "Python: Beginner to Advanced", text: "27 modules, from your first program to AI apps.", color: "blue", icon: Terminal, pct: pyOverall.passed / PY_MODULES.length },
+    { href: "#/practice", image: photoUrl("factcheck") || photoUrl("compare"), title: "AI Training Practice", text: "Rate, rank, label and caption: easy, medium and hard.", color: "pink", icon: Target, pct: practiced / PRACTICE_ALL.length },
+    { href: "#/cvlab", image: photoUrl("writing", 1) || photoUrl("writing"), title: "CV Intelligence Lab", text: "Upload your CV and get an evidence-based analysis.", color: "green", icon: FileSearch, pct: (cv.versions || []).length ? 1 : 0 },
   ];
   return (
     <>
       <div className="row wrap" style={{ marginTop: 20 }}>
-        <div className="grow"><h2>Classroom</h2><p className="muted" style={{ margin: "4px 0 0" }}>All your courses in one place.</p></div>
+        <div className="grow"><h2>Courses</h2></div>
         {isTeacher() && <button className="btn primary" onClick={() => setCreating(true)}><Plus size={16} /> New course</button>}
       </div>
       <div className="grid g3" style={{ marginTop: 16 }}>
@@ -230,6 +231,7 @@ export default function Classroom({ route }) {
       <HubTabs on="classroom" />
       <DemoNote />
       {error && <div className="notice bad" style={{ marginTop: 14 }}>{error}</div>}
+      {!id && <div style={{ marginTop: 16 }}><PageHero eyebrow="Learn" title="Every course, in one place" photo="dict" accent="teal" text="Start Here, the 30 core skills, the 40 AI-training skills, Python with AI, interview prep and the platform pathway. Follow My path for the right order." /></div>}
       {!id && <div style={{ marginTop: 16 }}><ContinueCard title="Next on your path" /></div>}
       {!id && <div style={{ marginTop: 12 }}><SearchBox placeholder="Search all courses and lessons…" /></div>}
       {body}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import PageHero from "../components/PageHero.jsx";
 import { Sparkles, Check, X, Award, Briefcase, BookOpen, Target, Lightbulb, GraduationCap, FileUp, FileText, Trash2, ShieldCheck, Volume2, Loader2, CircleDashed, CheckCircle2, ClipboardPaste, XCircle, Copy, Download, Wrench, LayoutDashboard, BookMarked, AlertTriangle, ArrowRight } from "lucide-react";
 import { CV_SECTIONS, BY_BACKGROUND, CV_TIPS, CV_TEMPLATE } from "../cvlab/guide.js";
 import { useCvLab, addVersion, updateVersion, deleteVersion } from "../cvlab/storage.js";
@@ -298,14 +299,8 @@ export default function CvLab() {
 
   return (
     <div className="page narrow">
-      <div className="row" style={{ alignItems: "flex-end" }}>
-        <Pip size={64} mood="point" />
-        <div className="grow">
-          <div className="eyebrow">Career</div>
-          <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>CV Intelligence Lab</h1>
-        </div>
-      </div>
-      <p className="muted">Upload your CV for an honest, evidence-based report: a score, a checklist of what AI-training platforms expect, stronger versions of your weak bullets, your best-matching roles and readiness for Mercor, Handshake AI, Outlier and micro1-style platforms.</p>
+      <PageHero eyebrow="CV Intelligence Lab" title="Make your CV ready for AI-training platforms" photo="prompt" accent="coral"
+        text="An honest, evidence-based report: a score, a checklist of what platforms expect, stronger versions of your weak bullets, best-matching roles and readiness for Mercor-, Handshake-, Outlier- and micro1-style platforms." />
       <div className="row wrap"><a className="btn sm" href="#/cv">My CV builder</a><button className="btn sm" onClick={() => setShowGuide(!showGuide)}><BookMarked size={14} /> {showGuide ? "Hide" : "Read"} the CV guide</button></div>
       {showGuide && !primary && <CvGuide />}
 

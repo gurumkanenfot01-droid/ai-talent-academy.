@@ -4,6 +4,7 @@ import { useStore, skillResult, partResult, overall, streak } from "../lib/store
 import PartIcon from "../components/PartIcon.jsx";
 import { SearchBox } from "../components/Search.jsx";
 import { useProgram, ContinueCard } from "./Program.jsx";
+import { photoUrl } from "../components/PageHero.jsx";
 import { pathwayProgress } from "../pathway/progress.js";
 import { useLocks } from "../lib/useLocks.js";
 import { Route, CheckCircle2, Lock } from "lucide-react";
@@ -42,15 +43,25 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero">
+      <section className="hero has-collage">
+        <div>
         <div className="eyebrow" style={{ color: "#5EE6D8" }}>Train for AI platform jobs</div>
         <h1 style={{ marginTop: 12, maxWidth: 700 }}>Build the <span className="hl">40 skills</span> AI companies hire for.</h1>
         <p>Short lessons and realistic practice: label data, rate and rank AI answers, check facts, write prompts and code. Then turn what you've proven into a CV and certificates.</p>
         <div className="row wrap" style={{ marginTop: 24 }}>
-          <a className="btn coral" href={nextUp.href}><Play size={17} />{path.pct > 0 ? "Continue" : "Start"}: {nextUp.label}</a>
+          <a className="btn coral" href={nextUp.href}><Play size={17} />{/^start/i.test(nextUp.label) ? nextUp.label : `${program.done > 0 ? "Continue" : "Start"}: ${nextUp.label}`}</a>
           <a className="btn" href="#/program" style={{ background: "transparent", color: "#E8EEF6", borderColor: "rgba(255,255,255,.25)" }}>See my whole path <ArrowRight size={16} /></a>
         </div>
-        <div className="role-cloud">{ROLES.map((r) => <span key={r}>{r}</span>)}</div>
+        <div className="hero-stats">
+          <div><b>{SKILLS.length + PY_MODULES.length}+</b><span>lessons</span></div>
+          <div><b>30</b><span>core skills</span></div>
+          <div><b>9</b><span>screening tests</span></div>
+          <div><b>90+</b><span>platforms covered</span></div>
+        </div>
+        </div>
+        <div className="hero-collage" aria-hidden="true">
+          {["annotation", "safety", "writing"].map((t) => photoUrl(t) && <img key={t} src={photoUrl(t)} alt="" />)}
+        </div>
       </section>
       <div className="home-search"><SearchBox placeholder="Search 300+ lessons, skills, platforms and pages…" /></div>
 
