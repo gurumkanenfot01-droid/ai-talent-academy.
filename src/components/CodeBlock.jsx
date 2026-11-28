@@ -8,7 +8,7 @@ import { detectLang } from "../lib/explain.js";
 
 // A lesson example: editable and runnable (unless run === false), with
 // "Watch it run" (animated step-by-step) and "Explain line by line".
-export default function CodeBlock({ code, run = true, stdin, explain, noWatch }) {
+export default function CodeBlock({ code, run = true, stdin, explain, noWatch, prelude }) {
   const [src, setSrc] = useState(code);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -34,7 +34,7 @@ export default function CodeBlock({ code, run = true, stdin, explain, noWatch })
 
   const go = async () => {
     setBusy(true);
-    setResult(await runPython(src, { stdin }));
+    setResult(await runPython(prelude ? `${prelude}\n${src}` : src, { stdin }));
     setBusy(false);
   };
   return (
@@ -42,7 +42,7 @@ export default function CodeBlock({ code, run = true, stdin, explain, noWatch })
       <Editor value={src} onChange={setSrc} onRun={go} minLines={1} label="Example code" />
       <div className="runner-bar">
         <button className="btn sm primary" onClick={go} disabled={busy}><Play size={15} /> Run</button>
-        {lang === "python" && !noWatch && (
+        {lang === "python" && !noWatch && !prelude && (
           <button className={`btn sm ${view === "watch" ? "on-soft" : "coral-soft"}`} onClick={() => toggle("watch")} aria-pressed={view === "watch"}>
             <Clapperboard size={15} /> Watch it run
           </button>

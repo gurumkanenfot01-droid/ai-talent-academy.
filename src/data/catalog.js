@@ -7,6 +7,7 @@ import p6 from "./parts/p6-data.js";
 import p7 from "./parts/p7-ai-dev.js";
 import p8 from "./parts/p8-professional.js";
 import py0 from "./python/p0-ai-python.js";
+import py0b from "./python/p0b-ai-basics.js";
 import py1 from "./python/p1-intro.js";
 import py2 from "./python/p2-setup.js";
 import py3 from "./python/p3-strings.js";
@@ -52,7 +53,7 @@ export const SKILLS = build("skills", PARTS);
 export const skillById = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 
 // Course 2: Python Programming, Beginner to Advanced (grows as parts are added)
-export const PY_PARTS = [py0, py1, py2, py3a, py3v, py3d, py3o, py3, py4, py5, py6, py7, py8, py8b, py9, py10, py11, py12, py13, py14, py15, py16a, py16w, py16p, py17t, py17d, py17m, py18g, py18c];
+export const PY_PARTS = [py0, py0b, py1, py2, py3a, py3v, py3d, py3o, py3, py4, py5, py6, py7, py8, py8b, py9, py10, py11, py12, py13, py14, py15, py16a, py16w, py16p, py17t, py17d, py17m, py18g, py18c];
 export const PY_MODULES = build("python", PY_PARTS);
 
 export const COURSES = {

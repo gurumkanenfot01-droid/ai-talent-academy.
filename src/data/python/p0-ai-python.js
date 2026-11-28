@@ -20,17 +20,29 @@ def ask_ai(prompt):
         return '{"label": "question", "confidence": 0.9}'
     if "translate" in p:
         return "Bonjour"
-    return "I'm a practice AI. Ask me to summarise, give the sentiment, or answer in JSON."
+    if "capital of france" in p:
+        return "The capital of France is Paris."
+    if "capital of nigeria" in p:
+        return "The capital of Nigeria is Abuja."
+    return f'(Practice AI) I received your prompt: "{prompt}". A real AI model would answer it here.'
+
+def get_ai_response(prompt):
+    """Send a prompt to the (pretend) AI and give back its reply as a string."""
+    return ask_ai(prompt)
+
+def print_ai_response(prompt):
+    """Send a prompt to the (pretend) AI and print the reply."""
+    print(get_ai_response(prompt))
 `;
-export const PRACTICE_NOTE = "ask_ai(prompt), a pretend AI that works offline";
+export const PRACTICE_NOTE = "ask_ai(prompt), get_ai_response(prompt) and print_ai_response(prompt): a pretend AI that works offline";
 
 export default {
   id: "py-ai-start",
-  syllabus: "0",
+  syllabus: "0A",
   title: "AI Python: Start Here",
   color: "teal",
   icon: "Sparkles",
-  blurb: "Why a little code is worth learning in the age of AI, what programs really are, why Python, and how to code with an AI chatbot beside you.",
+  blurb: "Why a little code is worth learning in the age of AI, what programs really are, why Python, how to code with an AI chatbot beside you, and your first program.",
   skills: [
     {
       id: "py-ai-why-code",
@@ -229,117 +241,117 @@ and show one example of calling it.
       ],
     },
     {
-      id: "py-ai-computer-uses-ai",
-      title: "Let Your Computer Use AI for You",
-      summary: "With a few lines of Python, your computer can send prompts to an AI model and use the answers, for one item or a thousand.",
+      id: "py-ai-first-program",
+      title: "Your First Program, with an AI Buddy",
+      summary: "Ask a chatbot for Hello, World!, run it here, change it, add comments, and use the chatbot to fix a bug.",
       roles: ["Everyone"],
       minutes: 15,
       blocks: [
-        h("From you using AI, to your program using AI"),
-        p("When you chat with an AI, **you** type each prompt. With Python, **your program** can send prompts to an AI model and use the replies. That means you can ask the same thing about 1,000 items while you get on with other work."),
-        h("A prompt is just a string"),
-        p("To Python, a prompt is a piece of text: a **string**. You can build it from variables with an **f-string** (a string with `f` in front, where `{name}` is replaced by the variable's value)."),
+        h("Prompts and responses"),
+        p("What you type into a chatbot is called a **prompt**. What it writes back is the **response**. Programmers sometimes call the response a **completion**, because the model \"completes\" your text. If part of the answer is unclear, just ask a **follow-up question**, for example \"What does *syntax* mean?\""),
+        tip("When you ask a general chatbot for code, say which language you want: \"in Python\". There are many programming languages, and it may otherwise pick a different one."),
+        h("Hello, World!"),
+        p("For decades, the first program most people write simply makes the computer say hello. Ask any chatbot \"What's the first program beginners usually write, in Python?\" and you'll get this:"),
         code(py`
-review = "The delivery was late and the box was broken."
-prompt = f"Is this review positive or negative? Review: {review}"
-print(prompt)
+print("Hello, World!")
 `),
-        h("Send it to an AI"),
-        p("On this site you'll practise with **ask_ai()**, a pretend AI that works offline. It behaves like a real model's function: you give it a prompt string and it gives back a reply string."),
+        p("Press **Run** (or **Ctrl + Enter**; **Cmd + Enter** on a Mac) inside the code box. You've just joined millions of people who started coding with exactly this line."),
+        h("Make it yours"),
+        p("Change the text between the quotes, then run it again. You can edit every example on this site."),
         code(py`
-def ask_ai(prompt):
-    # A pretend AI for practice (a real one would call an AI model).
-    if "positive or negative" in prompt:
-        return "negative" if "late" in prompt or "broken" in prompt else "positive"
-    return "I'm a practice AI."
-
-review = "The delivery was late and the box was broken."
-reply = ask_ai(f"Is this review positive or negative? Review: {review}")
-print("The AI says:", reply)
+print("Hello, Amara!")
+print("Hello to my mum and my little brother!")
 `),
-        h("Now do it for many items"),
-        p("This is where code beats chatting. A **loop** sends one prompt per review:"),
+        p("A good habit: ask the chatbot to change the code (\"Change this so it says hello to me. My name is Amara.\"), then copy its answer into the box and run it. That's the copy, paste and run loop you'll use all the time."),
+        h("Comments: notes for people"),
+        p("A line that starts with `#` is a **comment**. Python ignores it completely. Comments explain the code to you, your future self and anyone else reading it."),
         code(py`
-def ask_ai(prompt):
-    if "positive or negative" in prompt:
-        return "negative" if "late" in prompt or "broken" in prompt else "positive"
-    return "I'm a practice AI."
-
-reviews = [
-    "Great service, fast delivery!",
-    "The delivery was late.",
-    "I love it, perfect gift.",
-    "Arrived broken, very disappointed.",
-]
-for r in reviews:
-    answer = ask_ai(f"Is this review positive or negative? Review: {r}")
-    print(answer, "-", r)
+# This program greets the reader.
+# Python skips every line that starts with #.
+print("Good morning!")
+# print("This line is switched off, so it won't show.")
+print("Have a great day of coding.")
 `),
-        h("What the real thing looks like"),
-        p("With a real AI model the idea is the same; `ask_ai` just calls the provider's API. Here's the shape of it with Claude (you'd need an API key, so it doesn't run in the browser):"),
+        h("Bugs happen to everyone"),
+        p("A mistake in code is called a **bug**, and fixing it is **debugging**. Even experienced developers make typos every day. Run this code: it has a bug."),
         code(py`
-import anthropic
-
-client = anthropic.Anthropic()   # reads your ANTHROPIC_API_KEY from the environment
-
-def ask_ai(prompt):
-    response = client.messages.create(
-        model="claude-opus-5-5",
-        max_tokens=500,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    return response.content[0].text
-
-print(ask_ai("Explain a Python loop in one sentence."))
-`, { run: false }),
-        warn("Keep API keys out of your code and out of shared files. Real AI calls can cost money, so test on a few items before running a thousand."),
-        tip("The next module, **AI Python in Practice**, comes after you've learned loops, lists and functions. There you'll build real mini tools: batch prompts, structured answers, files and checks."),
+print("Welcome to Python!)
+`, { expectError: true }),
+        p("Python shows an **error message**. Paste the code and the error into a chatbot and ask \"What's wrong with this code, and how do I fix it?\" It will spot that the closing quotation mark is missing. Fix it in the box above and run it again."),
+        list(
+          "Ask \"What does this error message mean?\" to learn from the error, not just fix it.",
+          "Words like *string* and *syntax* in error messages will make sense after the next few lessons.",
+        ),
+        h("Try it"),
+        list("Print your favourite food.", "Print a question, like \"How are you feeling today?\"", "Make a bug on purpose (delete a bracket or a quote), run it, then ask a chatbot to help you fix it."),
       ],
       tasks: [
-        choice("What's the main advantage of calling an AI from Python instead of chatting?", ["It's always free", "Your program can send the same kind of prompt for hundreds of items automatically", "The AI gets smarter", "You don't need prompts"], 1, "Code turns one useful prompt into a repeatable tool."),
-        choice("What does this print?\nname = \"Ada\"\nprint(f\"Hello, {name}!\")", ["Hello, {name}!", "Hello, Ada!", "Hello, name!", "An error"], 1, "In an f-string, {name} is replaced by the value of the variable."),
+        choice("In a chatbot, what is the \"prompt\"?", ["The chatbot's answer", "The text you type in to ask or instruct it", "An error message", "The Run button"], 1, "Your prompt goes in; the response (or completion) comes back."),
+        choice("What does Python do with this line?\n# print(\"Hi\")", ["Prints Hi", "Prints # print(\"Hi\")", "Nothing: it's a comment, so Python ignores it", "Shows an error"], 2, "Lines starting with # are comments."),
+        choice("You get an error you don't understand. What's a good next step?", ["Delete everything and start again", "Paste the code and the error into a chatbot and ask what it means and how to fix it", "Give up", "Restart the computer"], 1, "Chatbots are very good at spotting small mistakes like missing quotes or brackets."),
         codeTask({
-          q: "Write `make_prompt(review)` that returns exactly:\n`Is this review positive or negative? Review: <review>`",
+          q: "Write a program that prints `Hello, Python!` on the first line and `I wrote this myself.` on the second line. Add at least one comment.",
           starter: py`
-def make_prompt(review):
-    # return an f-string
-    pass
+# Write your program below
 `,
-          hint: "return f\"Is this review positive or negative? Review: {review}\"",
+          hint: "Two print() lines. A comment starts with #.",
           solution: py`
-def make_prompt(review):
-    return f"Is this review positive or negative? Review: {review}"
+# My first program
+print("Hello, Python!")
+print("I wrote this myself.")
 `,
           tests: [
-            test("Builds the prompt", py`assert make_prompt("Great!") == "Is this review positive or negative? Review: Great!", make_prompt("Great!")`),
-            test("Works for any review", py`assert make_prompt("Too slow.").endswith("Review: Too slow.")`),
+            test("Prints both lines", py`assert __output__.strip().splitlines() == ["Hello, Python!", "I wrote this myself."], f"Output was: {__output__!r}"`),
           ],
         }),
         codeTask({
-          q: "Use the ready-made `ask_ai(prompt)` to get the sentiment of every review in `reviews`. Write `sentiments(reviews)` that returns a list of the AI's answers, in order.",
-          prelude: PRACTICE_AI,
-          preludeNote: PRACTICE_NOTE,
+          q: "This code has two bugs. Fix it so it prints `Python is fun` and then `Bugs are normal`.",
           starter: py`
-def sentiments(reviews):
-    answers = []
-    for r in reviews:
-        # build a prompt, ask the AI, add the answer to the list
-        pass
-    return answers
+print("Python is fun)
+print("Bugs are normal"
 `,
-          hint: "answers.append(ask_ai(f\"What is the sentiment of this review, positive or negative? Review: {r}\"))",
+          hint: "The first line is missing a closing quote. The second is missing a closing bracket.",
           solution: py`
-def sentiments(reviews):
-    answers = []
-    for r in reviews:
-        answers.append(ask_ai(f"What is the sentiment of this review, positive or negative? Review: {r}"))
-    return answers
+print("Python is fun")
+print("Bugs are normal")
 `,
-          tests: [
-            test("Three reviews", py`assert sentiments(["I love it", "It arrived late", "Great and fast"]) == ["positive", "negative", "positive"], sentiments(["I love it", "It arrived late", "Great and fast"])`),
-            test("Empty list", py`assert sentiments([]) == []`),
-          ],
+          tests: [test("Both lines", py`assert __output__.strip().splitlines() == ["Python is fun", "Bugs are normal"], f"Output was: {__output__!r}"`)],
         }),
+      ],
+    },
+    {
+      id: "py-ai-learning-tips",
+      title: "Tips for Learning to Code",
+      summary: "Run the code, predict before you press Run, practise, make mistakes on purpose, and use the chatbot to learn, not just to copy.",
+      roles: ["Everyone"],
+      minutes: 6,
+      blocks: [
+        h("Learning to code is like learning a language"),
+        p("You can't learn to speak French by only listening. You have to open your mouth and try. Coding is the same: watching and reading help, but **running and changing code** is how it sticks."),
+        h("Six habits that work"),
+        list(
+          "**Run every example.** Then change one thing and run it again.",
+          "**Predict first.** Before pressing Run, say what you think will happen. Were you right?",
+          "**Ask \"what if?\"** What if I delete this quotation mark? What if I add an extra bracket? Try it and see.",
+          "**Do the practice tasks.** Doing beats watching every time.",
+          "**Use the chatbot as a patient buddy.** Ask \"How does this code work?\" or \"Why is it like this?\" as often as you like.",
+          "**Read the explanation, don't just copy the answer.** Ask for a hint first, then the full answer only if you need it.",
+        ),
+        h("Errors are part of learning"),
+        p("Nobody gets everything right the first time in a new language. Errors aren't failure: they're Python telling you exactly where to look. Read the message, try a different approach, or ask your buddy."),
+        h("Go at your own pace"),
+        p("Pause, re-read, and come back tomorrow. Short, regular practice (even 20 minutes a day) beats one long session a week. Your streak on the Home page helps you keep going."),
+        tip("Stuck for more than 15 minutes? Ask the chatbot, or post your question in the Community. Explaining your problem often helps you solve it."),
+      ],
+      tasks: [
+        label("Helpful habit or unhelpful habit?", ["Helpful", "Unhelpful"], [
+          ["Predicting the output before pressing Run", "Helpful"],
+          ["Copying the chatbot's answer without reading it", "Unhelpful"],
+          ["Breaking code on purpose to see the error", "Helpful"],
+          ["Only watching videos and never running code", "Unhelpful"],
+          ["Asking the chatbot \"how does this code work?\"", "Helpful"],
+        ], "Active practice and curiosity build real skill."),
+        choice("Your code gives an error on the first try. What does that mean?", ["You're not suited to coding", "It's normal: read the message, try again or ask for help", "Python is broken", "You must start over"], 1, "Everyone gets errors, every day."),
       ],
     },
   ],
