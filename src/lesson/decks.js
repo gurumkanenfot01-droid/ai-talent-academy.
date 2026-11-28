@@ -125,3 +125,19 @@ export function stepDeck(step) {
     questions: [],
   });
 }
+
+// Final check for a whole part: up to 10 questions across its lessons, pass with 60%.
+export function finalDeck(part) {
+  // Spread the picks across lessons: one question per lesson per round.
+  const lists = part.skills.map((s) => lessonQuestions(s).map((q) => ({ ...q, save: undefined })));
+  const picked = [];
+  for (let r = 0; picked.length < 10 && lists.some((l) => l[r]); r++) for (const l of lists) if (l[r] && picked.length < 10) picked.push(l[r]);
+  const need = Math.ceil(picked.length * 0.6);
+  const cards = [
+    { kind: "intro", title: `Final check: ${part.title}`, meta: `${picked.length} questions · pass with ${need}`, learn: part.skills.map((s) => s.title).slice(0, 6) },
+    { kind: "quiz-intro", title: "Final check", count: picked.length, need },
+    ...picked.map((q, k) => ({ kind: "quiz", question: q, n: k + 1, of: picked.length })),
+    { kind: "result" },
+  ];
+  return { cards, quiz: picked, need };
+}

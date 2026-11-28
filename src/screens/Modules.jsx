@@ -1,9 +1,11 @@
-import { useEffect } from "react";
-import { Check, Clock, Lock } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Check, Lock, BookOpen, Flag, ChevronRight, Award, Clock3, ListChecks } from "lucide-react";
+import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
+import { finalDeck } from "../lesson/decks.js";
 import { useLocks } from "../lib/useLocks.js";
 import { NextStep } from "../components/Locked.jsx";
 import { COURSES } from "../data/catalog.js";
-import { useStore, skillResult, partResult } from "../lib/store.js";
+import { useStore, skillResult, partResult, savePath } from "../lib/store.js";
 import PartIcon from "../components/PartIcon.jsx";
 
 export default function Modules({ course = "skills" }) {
@@ -34,39 +36,88 @@ export default function Modules({ course = "skills" }) {
           <a className="btn sm" href="#/pictures">Open the picture guide</a>
         </div>
       )}
-      {c.parts.map((part) => {
-        const r = partResult(part, st);
-        return (
-          <section key={part.id} id={part.id} className="section" style={{ scrollMarginTop: 80 }}>
-            <div className="part-head">
-              <PartIcon part={part} size={48} />
-              <div className="grow">
-                <div className="faint small" style={{ fontWeight: 600 }}>{part.syllabus ? `MODULE ${part.syllabus}` : `PART ${part.number}`} · {r.passed}/{r.total} passed</div>
-                <h2>{part.title}</h2>
-              </div>
-            </div>
-            <p className="muted">{part.blurb}</p>
-            <div className="stack">
-              {part.skills.map((s) => {
-                const sr = skillResult(s, st);
-                const open = locks.lessonOpen(s);
-                const cls = sr.passed ? "done" : sr.attempted ? "started" : open ? "" : "locked";
-                return (
-                  <a key={s.id} href={`#/skill/${s.id}`} className={`skill-row${open ? "" : " is-locked"}`} aria-disabled={!open}>
-                    <span className={`mod-num ${cls}`}>{sr.passed ? <Check size={17} /> : open ? s.number : <Lock size={14} />}</span>
-                    <div className="grow">
-                      <div className="faint small" style={{ fontWeight: 600 }}>Lesson{s.tasks.length ? " · Quiz" : ""} · {s.minutes || 5} min</div>
-                      <div style={{ fontWeight: 600 }}>{s.title}</div>
-                      <div className="faint small">{s.summary}</div>
-                    </div>
-                    {sr.attempted > 0 && <span className={`chip ${sr.passed ? "ok" : ""}`}>{Math.round(sr.score * 100)}%</span>}
-                  </a>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
+      {(() => {
+        const active = c.parts.find((p) => !partDone(p, st)) || null;
+        return c.parts.map((part, k) => <PartCourse key={part.id} part={part} st={st} locks={locks} active={part === active} after={c.parts[k + 1]} />);
+      })()}
     </div>
+  );
+}
+
+const finalKey = (part) => `final:${part.id}`;
+const finalPassed = (part, st) => (st.path?.[finalKey(part)]?.best ?? 0) >= 0.6;
+const partDone = (part, st) => partResult(part, st).complete && finalPassed(part, st);
+
+// One part as a course: steps with ticks, a final check, and where it leads.
+function PartCourse({ part, st, locks, active, after }) {
+  const [playing, setPlaying] = useState(false);
+  const deck = useMemo(() => finalDeck(part), [part]);
+  const r = partResult(part, st);
+  const fDone = finalPassed(part, st);
+  const fOpen = r.complete || locks.teacher;
+  const steps = part.skills.length + 1;
+  const done = r.passed + (fDone ? 1 : 0);
+  const mins = part.skills.reduce((a, s) => a + (s.minutes || 5), 0) + 4;
+  const fCount = deck.quiz.length;
+  const nextIdx = part.skills.findIndex((s) => !skillResult(s, st).passed);
+  const next = nextIdx >= 0 ? part.skills[nextIdx] : null;
+  const cont = next ? (locks.lessonOpen(next) ? { href: `#/skill/${next.id}`, label: `Continue: step ${nextIdx + 1}` } : null)
+    : !fDone ? { play: true, label: `Continue: final check` } : after ? { href: `#${location.hash.split("#")[1] || "/modules"}#${after.id}`, label: "Next part" } : null;
+  return (
+    <section id={part.id} className="section cp" style={{ scrollMarginTop: 80 }}>
+      <div className="part-head">
+        <PartIcon part={part} size={48} />
+        <div className="grow">
+          <div className="faint small" style={{ fontWeight: 600 }}>{part.syllabus ? `MODULE ${part.syllabus}` : `PART ${part.number}`}</div>
+          <h2>{part.title}</h2>
+        </div>
+      </div>
+      <p className="muted">{part.blurb}</p>
+      <div className="cp-meta">
+        <span><ListChecks size={14} /> {steps} steps</span>
+        <span><Clock3 size={14} /> About {mins} min</span>
+        <span><Award size={14} /> Certificate</span>
+        <span className="grow" />
+        <b className="small">{done} of {steps} steps done</b>
+      </div>
+      <div className="cp-bar"><i style={{ width: `${(done / steps) * 100}%` }} /></div>
+      <div className="cp-list">
+        {part.skills.map((s) => {
+          const sr = skillResult(s, st);
+          const open = locks.lessonOpen(s);
+          return (
+            <a key={s.id} href={`#/skill/${s.id}`} className={`cp-row${open ? "" : " is-locked"}${s === next && open ? " is-current" : ""}`} aria-disabled={!open}>
+              <span className="cp-ico"><BookOpen size={18} /></span>
+              <span className="grow">
+                <span className="cp-kind">Lesson{s.tasks.length ? " · Quiz" : ""} · {s.minutes || 5} min</span>
+                <span className="cp-title">{s.title}</span>
+              </span>
+              {sr.attempted > 0 && !sr.passed && <span className="chip">{Math.round(sr.score * 100)}%</span>}
+              <span className={`cp-state${sr.passed ? " ok" : ""}`}>{sr.passed ? <Check size={15} /> : open ? <ChevronRight size={18} /> : <Lock size={14} />}</span>
+            </a>
+          );
+        })}
+        <button className={`cp-row final${fOpen ? "" : " is-locked"}${!next && !fDone && fOpen ? " is-current" : ""}`} disabled={!fOpen} onClick={() => setPlaying(true)}>
+          <span className="cp-ico"><Flag size={18} /></span>
+          <span className="grow">
+            <span className="cp-kind">Final check · 4 min</span>
+            <span className="cp-title">{fCount} questions, pass with {deck.need}</span>
+            {!fOpen && <span className="cp-kind">Pass every lesson above to unlock</span>}
+          </span>
+          <span className={`cp-state${fDone ? " ok" : ""}`}>{fDone ? <Check size={15} /> : fOpen ? <ChevronRight size={18} /> : <Lock size={14} />}</span>
+        </button>
+      </div>
+      {active && cont && (
+        <div className="cp-leads">
+          <div className="cp-leads-h">Where it leads</div>
+          <div className="cp-leads-row"><span className="cp-leads-n">{after ? 1 : <Award size={14} />}</span>
+            <span><b>{after ? after.title : "Your certificate"}</b><span className="cp-leads-t">{after ? after.blurb : "Pass every part to verify these skills on your CV."}</span></span></div>
+          {cont.play ? <button className="btn primary cp-cta" onClick={() => setPlaying(true)}>{cont.label}</button>
+            : <a className="btn primary cp-cta" href={cont.href}>{cont.label}</a>}
+        </div>
+      )}
+      {playing && fCount > 0 && <LessonPlayer deck={deck} onClose={() => setPlaying(false)}
+        onFinish={({ right, total }) => total && savePath(finalKey(part), { score: right / total, at: Date.now() })} />}
+    </section>
   );
 }
