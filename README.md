@@ -1,5 +1,7 @@
 # AI Talent Academy
 
+Live site: https://ai-talent-academy.vercel.app
+
 Training for AI platform jobs: **AI trainers, AI evaluators, subject-matter experts, data annotators, software developers, researchers and writers.**
 
 **To put the site online, follow [HOW_TO_GO_LIVE.md](HOW_TO_GO_LIVE.md).**

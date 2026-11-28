@@ -21,7 +21,8 @@ Create a new Gmail (https://accounts.google.com/signup) or another email. Use it
 ## 3. Supabase (accounts and saved progress)
 1. Sign up at https://supabase.com with the new email (or "Continue with GitHub").
 2. **New project** → name `ai-talent-academy` → set a strong database password (save it) → region close to your learners (e.g. *West EU* or *South Africa*) → Create.
-3. When it's ready, open **SQL Editor → New query**, paste everything from `supabase/schema.sql`, click **Run**. You should see "Success".
+3. When it's ready, open **SQL Editor → New query**, paste everything from `supabase/setup-all.sql` (accounts + community in one file), click **Run**. You should see "Success".
+   Easiest: in Vercel open the project → **Storage → Create Database → Supabase** and connect it to the project; the keys are then added for you automatically.
    Then open another **New query**, paste everything from `supabase/community.sql` and click **Run**. This switches on the Community, Classroom, Calendar and Members area (posts, comments, likes, events, your own courses, member levels and picture uploads). It's safe to run again.
 4. Open **Project Settings → API** (or **Connect**). Copy:
    - **Project URL** → this is `VITE_SUPABASE_URL`
