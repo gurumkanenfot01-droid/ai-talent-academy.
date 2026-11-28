@@ -194,6 +194,9 @@ export function WrittenTask({ task, onResult }) {
   );
 }
 
+// Some tasks come with ready-made helpers (e.g. a practice ask_ai function) that run before your code.
+const withPrelude = (task, src) => (task.prelude ? `${task.prelude}\n${src}` : src);
+
 export function CodeTask({ task, onResult }) {
   const [src, setSrc] = useState(task.starter);
   const [res, setRes] = useState(null);
@@ -202,17 +205,18 @@ export function CodeTask({ task, onResult }) {
   const [sol, setSol] = useState(false);
   const check = async () => {
     setBusy(true);
-    const r = await runPython(src, { tests: task.tests, stdin: task.stdin });
+    const r = await runPython(withPrelude(task, src), { tests: task.tests, stdin: task.stdin });
     setRes(r);
     setBusy(false);
     const passed = (r.results || []).filter((x) => x.pass).length;
     onResult(passed / task.tests.length);
   };
-  const run = async () => { setBusy(true); setRes(await runPython(src, { stdin: task.stdin })); setBusy(false); };
+  const run = async () => { setBusy(true); setRes(await runPython(withPrelude(task, src), { stdin: task.stdin })); setBusy(false); };
   const allPass = res?.results?.every((x) => x.pass);
   return (
     <>
       {task.stdin && <div className="faint small">When checked, your program will receive this typed input, one line per <code>input()</code>: <strong>{task.stdin.split("\n").join(" → ")}</strong></div>}
+      {task.prelude && <details className="faint small"><summary>Already set up for you: {task.preludeNote || "helper code that runs before yours"}</summary><CodeBlock code={task.prelude} /></details>}
       <Editor value={src} onChange={setSrc} onRun={check} minLines={6} label="Your code" />
       <div className="runner-bar">
         <button className="btn primary" onClick={check} disabled={busy}><CheckCircle2 size={16} /> Check my code</button>

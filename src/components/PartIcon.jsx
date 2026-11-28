@@ -1,5 +1,5 @@
-import { Tags, ScanSearch, PenLine, GraduationCap, Code2, BarChart3, Cpu, Briefcase } from "lucide-react";
-const ICONS = { Tags, ScanSearch, PenLine, GraduationCap, Code2, BarChart3, Cpu, Briefcase };
+import { Tags, ScanSearch, PenLine, GraduationCap, Code2, BarChart3, Cpu, Briefcase, Sparkles } from "lucide-react";
+const ICONS = { Tags, ScanSearch, PenLine, GraduationCap, Code2, BarChart3, Cpu, Briefcase, Sparkles };
 export const partColor = (part) => `var(--c-${part.color})`;
 export default function PartIcon({ part, size = 44 }) {
   const I = ICONS[part.icon] || Tags;

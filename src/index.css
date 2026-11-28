@@ -945,3 +945,5 @@ body.rc-live .ai-fab { display: none; }
 .credit-card { margin: 0; padding: 0; overflow: hidden; }
 .credit-card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .credit-card figcaption { padding: 10px 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.tools-card { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: start; }
+.tools-card > .btn { grid-column: 1 / -1; width: fit-content; }

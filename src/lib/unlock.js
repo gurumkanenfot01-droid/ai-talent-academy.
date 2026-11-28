@@ -41,7 +41,9 @@ export function lockState(st, teacher = false) {
     if (teacher) return true;
     const list = COURSES[skill.course].modules;
     const i = list.indexOf(skill);
-    return i <= 0 || skillResult(list[i - 1], st).passed || asks.skills.has(skill.id);
+    if (i <= 0 || skillResult(list[i - 1], st).passed || asks.skills.has(skill.id)) return true;
+    // New lessons added to a course must not lock learners out of lessons they had already reached.
+    return skillResult(skill, st).attempted > 0 || list.slice(i + 1).some((m) => skillResult(m, st).attempted > 0);
   };
   const lessonBlocker = (skill) => {
     const list = COURSES[skill.course].modules;

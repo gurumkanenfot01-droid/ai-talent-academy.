@@ -24,15 +24,15 @@ export default function Modules({ course = "skills" }) {
       <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>{course === "python" ? c.title : `All ${c.modules.length} modules`}</h1>
       <p className="muted">
         {course === "python"
-          ? "From zero coding experience to writing Python programs on your own. Every lesson has examples you can run in the browser and exercises that check your code. New parts are added as the course grows."
+          ? "From zero coding experience to writing Python programs on your own, the modern way: with an AI chatbot as your coding buddy, and code that gets AI to do work for you. Every lesson has examples you can run in the browser and exercises that check your code."
           : "Each module has a short lesson and practice tasks. Score 70% or more on a module to pass it and mark the skill as verified on your CV."}
         {" "}Lessons open one at a time: pass one to unlock the next.
       </p>
       <NextStep next={locks.next()} />
       {course === "python" && (
-        <div className="card row wrap" style={{ marginTop: 16, gap: 14 }}>
+        <div className="card tools-card" style={{ marginTop: 16 }}>
           <span style={{ fontSize: "1.6rem" }} aria-hidden="true">🎬</span>
-          <div className="grow small"><strong>New to coding? Use the learning tools in every lesson:</strong> pictures of each idea, <strong>Explain line by line</strong> in simple English, and <strong>Watch it run</strong>, an animated, step-by-step replay narrated by Pip (with voice).</div>
+          <div className="small"><strong>New to coding? Use the learning tools in every lesson:</strong> pictures of each idea, <strong>Explain line by line</strong> in simple English, and <strong>Watch it run</strong>, an animated, step-by-step replay narrated by Pip (with voice).</div>
           <a className="btn sm" href="#/pictures">Open the picture guide</a>
         </div>
       )}
