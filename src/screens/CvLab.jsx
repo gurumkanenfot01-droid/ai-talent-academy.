@@ -4,7 +4,8 @@ import { Sparkles, Check, X, Award, Briefcase, BookOpen, Target, Lightbulb, Grad
 import { CV_SECTIONS, BY_BACKGROUND, CV_TIPS, CV_TEMPLATE } from "../cvlab/guide.js";
 import { useCvLab, addVersion, updateVersion, deleteVersion } from "../cvlab/storage.js";
 import { extractText } from "../cvlab/extract.js";
-import { analyseCv } from "../cvlab/analyse.js";
+import { analyseStrict } from "../cvlab/scan.js";
+import CvScanner from "../components/cvlab/CvScanner.jsx";
 import { updateCv, setLevel, useStore } from "../lib/store.js";
 import { speak } from "../components/Walkthrough.jsx";
 import Pip from "../components/Pip.jsx";
@@ -85,6 +86,7 @@ function Overview({ r, go }) {
         <div className="grow">
           <div className="eyebrow">CV score</div>
           <h2 style={{ marginTop: 6 }}>{r.quality.summary}</h2>
+          <div className="small faint" style={{ marginTop: 4 }}>Strict 100-point scan · ready to send at 90+{r.target ? ` · target: ${r.target}` : ""}</div>
           <div className="cv-stats">
             {r.stats.years != null && <span><b>~{r.stats.years}</b> yrs experience</span>}
             <span><b>{r.stats.roles}</b> roles</span>
@@ -95,8 +97,8 @@ function Overview({ r, go }) {
       </section>
       <section className="card cv-cta">
         <Wand2 size={22} />
-        <div className="grow"><b>Fix your CV and download it</b><div className="small muted">Apply the recommended fixes in one tap, or tell the AI what to change. Then download Word or PDF.</div></div>
-        <button className="btn primary" onClick={() => go("edit")}>Fix my CV <ArrowRight size={15} /></button>
+        <div className="grow"><b>{r.quality.overall >= 90 ? "Your CV is ready. Keep polishing or download it" : `Optimise your CV to 90+ (now ${r.quality.overall})`}</b><div className="small muted">Live line-by-line scan, one-click fixes, guided additions for what's missing, then download Word or PDF.</div></div>
+        <button className="btn primary" onClick={() => go("edit")}>Scan & optimise <ArrowRight size={15} /></button>
       </section>
       <Card icon={Sparkles} title="CV overview" speakText={r.overview}>
         <p style={{ margin: 0 }}>{r.overview}</p>
@@ -263,7 +265,7 @@ export function CvGuide() {
   );
 }
 
-const TABS = [["overview", "Overview", LayoutDashboard], ["edit", "Fix & download", Wand2], ["fix", "Checklist", Wrench], ["evidence", "Skills & evidence", Sparkles], ["roles", "Role match", Target], ["guide", "CV guide", BookMarked]];
+const TABS = [["overview", "Overview", LayoutDashboard], ["edit", "Scan & optimise", Wand2], ["fix", "Checklist", Wrench], ["evidence", "Skills & evidence", Sparkles], ["roles", "Role match", Target], ["guide", "CV guide", BookMarked]];
 
 function Report({ version }) {
   const r = version.report;
@@ -292,20 +294,21 @@ export default function CvLab() {
   const [text, setText] = useState("");
   const [drag, setDrag] = useState(false);
   const [viewId, setViewId] = useState(null);
+  const [scanning, setScanning] = useState(null);
   const fileRef = useRef(null);
   const primary = lab.versions.find((v) => v.id === viewId) || lab.versions.find((v) => v.primary);
   const [showGuide, setShowGuide] = useState(false);
   // Reports made by the old analyser are refreshed automatically when we still have the text.
   useEffect(() => {
-    for (const v of lab.versions) if ((v.report?.version || 1) < 2 && v.text) { try { updateVersion(v.id, { report: analyseCv(v.text) }); } catch { /* keep old */ } }
+    for (const v of lab.versions) if ((v.report?.version || 1) < 3 && v.text) { try { updateVersion(v.id, { report: analyseStrict(v.text, v.target) }); } catch { /* keep old */ } }
   }, [lab.versions]);
 
   const run = async (raw, name, size) => {
     setBusy(true); setErr(null);
     try {
-      const report = analyseCv(raw);
-      addVersion({ id: String(Date.now()), name, size, at: Date.now(), report, text: raw.slice(0, 40000), decided: {} });
-      setViewId(null);
+      const report = analyseStrict(raw);
+      setScanning({ id: String(Date.now()), name, size, at: Date.now(), report, text: raw.slice(0, 40000), decided: {} });
+      setPaste(false); setText("");
       window.scrollTo(0, 0);
     } catch (e) { setErr(e.message); }
     setBusy(false);
@@ -323,7 +326,8 @@ export default function CvLab() {
       <div className="row wrap"><a className="btn sm" href="#/cv">My CV builder</a><button className="btn sm" onClick={() => setShowGuide(!showGuide)}><BookMarked size={14} /> {showGuide ? "Hide" : "Read"} the CV guide</button></div>
       {showGuide && !primary && <CvGuide />}
 
-      {primary ? ((primary.report?.version || 1) < 2 && !primary.text
+      {scanning && <CvScanner version={scanning} onDone={() => { addVersion(scanning); setScanning(null); setViewId(null); }} />}
+      {!scanning && primary ? ((primary.report?.version || 1) < 2 && !primary.text
         ? <div className="notice" style={{ marginTop: 16 }}><AlertTriangle size={15} /> This report was made by an older, less accurate version of the CV Lab. Upload your CV again below for the new report.</div>
         : <Report key={primary.id} version={primary} />) : null}
 

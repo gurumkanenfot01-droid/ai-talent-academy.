@@ -270,3 +270,81 @@ export function interpret(instruction, roles = []) {
   if (/everything|all (the )?(fixes|recommend|suggest|improvements)|fix (it|my cv|everything)|improve (it|my cv)/.test(q)) for (const id of RECOMMENDED) if (!ids.includes(id)) ids.push(id);
   return { ids, role: role || (ids.includes("tailor") ? roles[0] : null) };
 }
+
+// ---------- guided additions: put a fact the learner typed in the right place ----------
+const CONTACT = /@|\+?\d[\d\s()-]{7,}|linkedin|github|https?:|www\./i;
+function contactIdx(cv) { const i = cv.top.findIndex((l) => CONTACT.test(l)); return i >= 0 ? i : -1; }
+function addToContact(cv, value) {
+  const i = contactIdx(cv);
+  if (i >= 0) cv.top[i] = `${cv.top[i]} | ${value}`; else cv.top.push(value);
+}
+function upsertLabel(s, label, values) {
+  const re = new RegExp(`^${label}\\s*:`, "i");
+  const it = s.items.find((x) => re.test(x.text));
+  if (it) { const have = it.text.replace(re, "").split(/\s*,\s*/).map((x) => x.trim()).filter(Boolean); const add = values.filter((v) => !have.some((h) => h.toLowerCase() === v.toLowerCase())); it.text = `${label}: ${[...have, ...add].join(", ")}`; return add.length; }
+  s.items.push({ text: `${label}: ${values.join(", ")}`, kind: "para" }); return values.length;
+}
+
+export function addInfo(text, kind, value) {
+  const cv = clone(parseCv(text));
+  const v = typeof value === "string" ? value.trim() : value;
+  const changes = [];
+  if (!v || (Array.isArray(v) && !v.length)) return { text, changes };
+  if (["email", "phone", "location", "link"].includes(kind)) { addToContact(cv, v); changes.push(`Added your ${kind === "link" ? "profile link" : kind} to the contact line.`); }
+  if (kind === "education") { ensure(cv, "education").items.push({ text: v, kind: "para" }); changes.push("Added an education entry."); }
+  if (kind === "certs") { const s = ensure(cv, "certifications"); for (const c of [].concat(v)) s.items.push({ text: c, kind: "bullet" }); changes.push(`Added ${[].concat(v).length} certification/training item(s).`); }
+  if (kind === "languages") { const s = ensure(cv, "languages"); s.items = [{ text: [s.items.map((x) => x.text).join(", "), v].filter(Boolean).join(", "), kind: "para" }]; changes.push("Added languages with levels."); }
+  if (kind === "availability") { const s = ensure(cv, "availability"); s.items = [{ text: v, kind: "para" }]; changes.push("Added a one-line availability."); }
+  if (kind === "keywords" || kind === "tools") {
+    const s = ensure(cv, "skills");
+    if (!s.items.some((x) => /^(core skills|tools)\s*:/i.test(x.text)) && s.items.length) { const prev = s.items.map((x) => x.text).join(", "); s.items = [{ text: `Core skills: ${prev}`, kind: "para" }]; }
+    const n = upsertLabel(s, kind === "tools" ? "Tools" : "Core skills", [].concat(v));
+    if (n) changes.push(`Added ${n} ${kind === "tools" ? "tool" : "skill"}${n > 1 ? "s" : ""} you confirmed: ${[].concat(v).join(", ")}.`);
+  }
+  cv.sections.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
+  return { text: renderCv(cv), changes };
+}
+
+// Replace one [placeholder] in a bullet with the learner's real value (or delete the phrase if empty).
+export function fillPlaceholder(text, bullet, placeholder, value) {
+  const line = text.split("\n").find((l) => l.includes(bullet.slice(0, 50)));
+  if (!line) return { text, changes: [] };
+  let next;
+  if (value && value.trim()) next = line.replace(placeholder, value.trim());
+  else next = line.replace(new RegExp(`\\s*(,|across|keeping|for|used by|cutting|using|leading to|and)?\\s*[^,.]{0,20}\\${placeholder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").slice(1)}[^,.]{0,25}`), "").replace(/\s+([,.])/g, "$1").replace(/,\s*\./, ".");
+  return { text: text.replace(line, next), changes: [value ? `Filled in “${placeholder}” with “${value.trim()}”.` : `Removed the unfilled “${placeholder}”.`] };
+}
+
+// A summary written only from facts already in the CV.
+export function writeSummary(text, report, roleName) {
+  const cv = clone(parseCv(text));
+  const yrs = report.stats.years;
+  const lc = (x) => (/^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x);
+  const list = (a) => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0] || "";
+  const domain = report.domains[0]?.name;
+  const skills = report.aiSkills.slice(0, 3).map((s) => lc(s.name));
+  const tools = report.technical.slice(0, 3).map((t) => t.name);
+  const result = text.split("\n").map((l) => l.replace(/^[•\-*]\s+/, "").trim()).find((l) => /\bfrom\s+\d[\d.,]*%?\s+to\s+\d|\d+\s?%/.test(l) && l.split(/\s+/).length <= 28 && !/\[/.test(l));
+  const y = yrs ? (yrs - Math.floor(yrs) >= 0.3 ? `over ${Math.max(1, Math.floor(yrs))} year${Math.floor(yrs) > 1 ? "s" : ""}` : `${Math.max(1, Math.floor(yrs))} year${Math.floor(yrs) > 1 ? "s" : ""}`) : null;
+  const s1 = `${roleName || "AI training professional"} with ${y ? `${y} of experience` : "hands-on experience"}${domain ? ` in ${lc(domain)}` : ""}.`;
+  const s2 = skills.length ? `Experienced in ${list(skills)}${tools.length ? `, using ${list(tools)}` : ""}.` : "";
+  const s3 = result ? `Recent result: ${lc(result).replace(/\.?$/, ".")}` : "";
+  const s = ensure(cv, "summary");
+  const had = s.items.length > 0;
+  s.items = [{ text: [s1, s2, s3].filter(Boolean).join(" "), kind: "para" }];
+  cv.sections.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
+  return { text: renderCv(cv), changes: [had ? "Rewrote the summary in 2–3 sentences using only facts from your CV." : "Added a 2–3 sentence summary built only from facts in your CV."] };
+}
+
+// Build a skills section from evidence if there isn't one.
+export function skillsSection(text, report) {
+  const cv = clone(parseCv(text));
+  if (sec(cv, "skills")?.items.length) return { text, changes: [] };
+  const s = ensure(cv, "skills");
+  const core = report.aiSkills.map((x) => x.name).concat(report.transferable.map((x) => x.name)).slice(0, 8);
+  const tools = report.technical.map((t) => t.name);
+  if (core.length) s.items.push({ text: `Core skills: ${core.join(", ")}`, kind: "para" });
+  if (tools.length) s.items.push({ text: `Tools: ${tools.join(", ")}`, kind: "para" });
+  cv.sections.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
+  return { text: renderCv(cv), changes: core.length || tools.length ? ["Added a Skills section using only skills and tools your CV proves."] : [] };
+}
