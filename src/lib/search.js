@@ -21,6 +21,8 @@ const PAGES = [
   ["Practice", "Preference rating, labelling, image tasks and live tasks", "#/practice", "practice exercises tasks"],
   ["Interviews", "Interviews by domain and platform, question banks and model answers", "#/interviews", "interview domain medicine law finance questions"],
   ["Assessments", "Timed screening tests and every check in one place", "#/assessments", "assessment test exam screening quiz"],
+  ["Generalist assessment practice", "Statement classification, Objective/Timeless/Verifiable, image prompt and rubric", "#/assessments/generalist", "generalist assessment mercor classification rubric prompt objective timeless verifiable"],
+  ["CV guide", "How to write a CV for AI-training platforms", "#/cvlab", "cv resume guide handshake template"],
   ["How-to task guides", "Step-by-step methods for every task type", "#/practice/how-to", "how to guide tasks method"],
   ["Interview Prep", "CV-based plan, coached mock interview and recruiter mock interview", "#/interview", "interview mock recruiter questions practice job"],
   ["CV Intelligence Lab", "Analyse and improve your CV", "#/cvlab", "cv resume analyse improve"],

@@ -89,7 +89,7 @@ export default function App() {
     case "core": page = <Core route={route} />; break;
     case "interview": page = <Interview />; break;
     case "interviews": page = <Interviews route={route} />; break;
-    case "assessments": page = <Assessments />; break;
+    case "assessments": page = <Assessments route={route} />; break;
     case "community": page = <Community route={route} />; break;
     case "classroom": page = <Classroom route={route} />; break;
     case "calendar": page = <Calendar />; break;

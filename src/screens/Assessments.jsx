@@ -8,6 +8,7 @@ import { useStore, savePath } from "../lib/store.js";
 import { pathwayProgress } from "../pathway/progress.js";
 import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
 import PartIcon from "../components/PartIcon.jsx";
+import Generalist from "./Generalist.jsx";
 
 const ICONS = { Star, Scale, Tags, PenLine, Code2, GraduationCap, BarChart3, ShieldCheck, Trophy };
 const pct = (x) => Math.round((x || 0) * 100);
@@ -36,7 +37,12 @@ function TestCard({ t, st, start }) {
   );
 }
 
-export default function Assessments() {
+export default function Assessments({ route = [] }) {
+  if (route[1] === "generalist") return <Generalist />;
+  return <AssessmentsHub />;
+}
+
+function AssessmentsHub() {
   const st = useStore();
   const [run, setRun] = useState(null); // { t, deck }
   const start = (t) => setRun({ t, deck: makeTest(t) });
@@ -58,6 +64,13 @@ export default function Assessments() {
         <div className="card stat"><div className="num">{coreDone}<span className="faint" style={{ fontSize: "1rem" }}>/30</span></div><div className="lbl">Core skill checks</div></div>
         <div className="card stat"><div className="num">{path.steps.filter((s) => s.ready).length}<span className="faint" style={{ fontSize: "1rem" }}>/{path.steps.length}</span></div><div className="lbl">Pathway steps ready</div></div>
       </div>
+
+      <a className="card gn-feature section" href="#/assessments/generalist">
+        <span className="as-ico"><ListChecks size={24} /></span>
+        <span className="grow"><span className="as-level">New · Practice assessment</span><b style={{ display: "block", fontSize: "1.15rem", marginTop: 2 }}>Generalist assessment practice</b>
+          <span className="small muted">Apply a rule set with priorities and overrides, judge statements as Objective, Timeless and Verifiable, and write an image prompt, ideal response and Yes/No rubric, the three task styles general screenings use.</span></span>
+        <ArrowRight size={20} />
+      </a>
 
       <section className="section">
         <div className="section-head"><div><div className="eyebrow">Timed</div><h2>Screening tests</h2></div><span className="small muted">Start with Foundations; finish with the full mock</span></div>

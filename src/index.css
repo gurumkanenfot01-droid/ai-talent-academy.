@@ -1110,3 +1110,20 @@ h3 { font-family: "Inter", system-ui, sans-serif; font-weight: 700; letter-spaci
 .cv-bg { display: grid; gap: 8px; }
 .cv-bg-row { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 560px) { .cv-bg-row { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---------- Generalist assessment practice */
+.gn-feature { display: flex; gap: 14px; align-items: center; border: 1.5px solid color-mix(in srgb, var(--gold) 45%, var(--line)); background: linear-gradient(135deg, var(--gold-soft), var(--surface) 65%); }
+.gn-rules summary { cursor: pointer; }
+.gn-rules ul { margin: 6px 0 0; padding-left: 20px; }
+.gn-item .gn-n, .gn-n { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.gn-quote { font-family: var(--serif); font-size: 1.1rem; line-height: 1.45; margin: 6px 0 12px; }
+.gn-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gn-fields label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+@media (max-width: 560px) { .gn-fields { grid-template-columns: 1fr; } }
+.input.ok { border-color: var(--ok); background: var(--ok-soft); } .input.bad { border-color: var(--bad); background: var(--bad-soft); }
+.gn-why { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: .92rem; }
+.gn-why.ok { background: var(--ok-soft); } .gn-why.bad { background: var(--warn-soft); }
+.gn-score { font-family: var(--serif); font-weight: 700; font-size: 1.2rem; color: var(--warn); }
+.gn-score.ok { color: var(--ok); }
+.gn-scene { display: block; width: 100%; height: auto; border-radius: 12px; }
+.link-btn { border: 0; background: none; padding: 0; color: var(--brand); font-weight: 600; text-decoration: underline; cursor: pointer; }
