@@ -11,6 +11,8 @@ import { savePath, getState } from "../lib/store.js";
 import { useProgram } from "./Program.jsx";
 import { OrderedSteps } from "../components/OrderedSteps.jsx";
 import { matchTheme } from "../visual/themes.js";
+import LiveInterview from "../components/interview/LiveInterview.jsx";
+import { Video } from "lucide-react";
 
 const ICONS = { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3 };
 const KIND = { intro: "Introduction", story: "Experience (STAR)", knowledge: "Knowledge", scenario: "Scenario", motivation: "Motivation" };
@@ -63,6 +65,11 @@ function Hub() {
         text="Practise the interviews AI-training platforms actually run: choose your field, study the questions with tips and model answers, then practise out loud with feedback."
         stats={[[DOMAINS.length, "domain interviews"], [PLATFORM_ROLES.length, "platform interviews"], [(iv.attempts || []).length, "mocks done"]]} />
 
+      <a className="card li-promo" href="#/interviews/live">
+        <span className="li-promo-orb" aria-hidden="true"><i /></span>
+        <span className="grow"><span className="eyebrow">New · most realistic</span><b>Live AI video interview</b><span className="small muted">Camera on, an AI interviewer asks questions out loud, follow-ups on your answers, live captions, then a hiring-style report with your recording.</span></span>
+        <span className="btn primary"><Video size={16} /> Start</span>
+      </a>
       <InterviewOrder />
       <section className="section">
         <div className="section-head"><div><div className="eyebrow">By field</div><h2>Domain (expert) interviews</h2></div><span className="small muted">{DOMAINS.length} domains</span></div>
@@ -113,7 +120,8 @@ function RolePage({ id }) {
       <LessonPhoto theme={matchTheme(r.name, `${r.blurb} ${r.focus.join(" ")}`)} title={r.name} seed={r.id} height={200} />
 
       <div className="row wrap" style={{ marginTop: 16, gap: 10 }}>
-        <button className="btn primary" onClick={() => practise(r)}><Mic size={16} /> Practise this interview</button>
+        <a className="btn primary" href={`#/interviews/live/${r.id}`}><Video size={16} /> Live AI video interview</a>
+        <button className="btn" onClick={() => practise(r)}><Mic size={16} /> Practise question by question</button>
         <button className="btn" onClick={() => recruiter(r, iv)}><MessagesSquare size={16} /> Recruiter mock for this field</button>
       </div>
 
@@ -157,6 +165,7 @@ function RolePage({ id }) {
 }
 
 export default function Interviews({ route }) {
+  if (route[1] === "live") return <LiveInterview roleId={route[2]} />;
   return route[1] ? <RolePage id={route[1]} /> : <Hub />;
 }
 export { ROLES };

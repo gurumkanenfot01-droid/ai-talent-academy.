@@ -112,6 +112,17 @@ export async function cvFixWithAi(payload) {
   return data;
 }
 
+// ---------- live video interview
+export async function liveInterviewAi(payload, ms = 8000) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch("/api/ai", { method: "POST", headers: await authHeaders(), signal: ctl.signal, body: JSON.stringify({ mode: "liveiv", ...payload }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || data.error) throw new Error(data.error || "The AI is not available right now.");
+    return data;
+  } finally { clearTimeout(t); }
+}
+
 // ---------- chat (streamed)
 export async function chatWithAi(messages, ctx, onText, signal) {
   const r = await fetch("/api/ai", { method: "POST", headers: await authHeaders(), signal, body: JSON.stringify({ mode: "chat", messages, context: ctx }) });
