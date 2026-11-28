@@ -9,6 +9,8 @@ import { PASS } from "../pathway/grade.js";
 import { pathwayProgress, trackReady, LIVE_SHARE } from "../pathway/progress.js";
 import { PLATFORMS, TRACKS } from "../pathway/platforms.js";
 import { useStore, savePath } from "../lib/store.js";
+import { openExplain } from "../components/ai/bus.js";
+import { Lightbulb, ListChecks } from "lucide-react";
 
 const pctTxt = (x) => `${Math.round(x * 100)}%`;
 
@@ -20,6 +22,7 @@ function Roadmap({ prog }) {
         <div className="grow"><div className="eyebrow">Platform Pathway</div><h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>Step by step to your first AI platform job</h1></div>
       </div>
       <p className="muted" style={{ maxWidth: 720 }}>Each step: <b>1 Learn</b> how it works → <b>2 Practise</b> each skill until you pass → <b>3 Live tasks</b> in a realistic timed workflow → <b>4 Readiness check</b>. Pass it to unlock the next step.</p>
+      <a href="#/core" className="card row core-link" style={{ maxWidth: 820, marginBottom: 12 }}><ListChecks size={22} color="var(--c-amber)" /><span className="grow"><b>30 Core Skills Checklist</b><br /><span className="small muted">Every step below includes the core skills it needs. See them all, rate yourself, and pass the quick checks.</span></span><ArrowRight size={18} className="faint" /></a>
       <div className="notice small" style={{ maxWidth: 720 }}>Unofficial training. We're not affiliated with any platform named here, and their processes change often. Always follow each platform's own instructions.</div>
       <div className="road">
         {prog.steps.map(({ step, unlocked, ready, pct }) => {
@@ -67,6 +70,7 @@ function Learn({ step, nextTab }) {
       {step.learn.map(([h, text], i) => (
         <section key={i} className="card learn-card">
           <div className="row"><span className="learn-num">{i + 1}</span><h3 className="grow">{h}</h3>
+            <button className="btn sm ghost" onClick={() => openExplain(text)}><Lightbulb size={15} /> Explain line by line</button>
             <button className="btn sm ghost" onClick={() => read(i, `${h}. ${text}`)}><Volume2 size={15} /> {on === i ? "Stop" : "Read aloud"}</button></div>
           <div className="learn-text">{text}</div>
         </section>

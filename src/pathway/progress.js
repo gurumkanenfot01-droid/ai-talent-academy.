@@ -7,10 +7,16 @@ import { skillById } from "../data/catalog.js";
 import { skillResult } from "../lib/store.js";
 import { tierStats } from "../practice/index.js";
 import { typeById } from "../practice/types.js";
+import { CORE, coreById } from "../core/index.js";
 
 export const LIVE_SHARE = 0.8;
 
 export function itemStatus(item, st) {
+  if (item.kind === "core") {
+    const s = coreById[`core-${item.n}`];
+    const ok = (st.path?.[s.id]?.best ?? 0) >= 1;
+    return { label: `Core skill ${s.n}: ${s.title}`, href: `#/core/${s.n}`, done: ok, detail: ok ? "Quick check passed" : "Learn it line by line, then pass the quick check" };
+  }
   if (item.kind === "skill") {
     const s = skillById[item.id];
     const r = skillResult(s, st);
@@ -27,7 +33,8 @@ export function itemStatus(item, st) {
 }
 
 export function stepProgress(step, st) {
-  const items = step.practise.map((x) => itemStatus(x, st));
+  const core = CORE.filter((c) => c.step === step.id).map((c) => ({ kind: "core", n: c.n }));
+  const items = [...core, ...step.practise].map((x) => itemStatus(x, st));
   const live = LIVE[step.id] || [];
   const liveDone = live.filter((t) => (st.path?.[t.id]?.best ?? 0) >= PASS).length;
   const liveNeed = Math.ceil(live.length * LIVE_SHARE);

@@ -2,3 +2,5 @@ node_modules
 dist
 public/pyodide
 .env
+.env.*
+!.env.example

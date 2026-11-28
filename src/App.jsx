@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap } from "lucide-react";
+import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb } from "lucide-react";
 import Home from "./screens/Home.jsx";
 import Modules from "./screens/Modules.jsx";
 import Skill from "./screens/Skill.jsx";
@@ -12,11 +12,16 @@ import Practice from "./screens/Practice.jsx";
 import Career from "./screens/Career.jsx";
 import CvLab from "./screens/CvLab.jsx";
 import Pathway from "./screens/Pathway.jsx";
+import Core from "./screens/Core.jsx";
 import Community from "./screens/hub/Community.jsx";
 import Classroom from "./screens/hub/Classroom.jsx";
 import Calendar from "./screens/hub/Calendar.jsx";
 import Members from "./screens/hub/Members.jsx";
 import LogoMark from "./components/Logo.jsx";
+import ExplainPanel from "./components/ai/ExplainPanel.jsx";
+import ExplainMode, { ExplainBar } from "./components/ai/ExplainMode.jsx";
+import Assistant from "./components/ai/Assistant.jsx";
+import { useAi, setExplainOn } from "./components/ai/bus.js";
 import { useAuth } from "./lib/auth.js";
 import { cloudEnabled } from "./lib/supa.js";
 
@@ -43,12 +48,13 @@ function useTheme() {
 }
 
 const CAREER = ["career", "cv", "certificates", "pictures", "account", "teacher", "cvlab"];
-const CLASSROOM = ["classroom", "modules", "python", "skill"];
+const CLASSROOM = ["classroom", "modules", "python", "skill", "core"];
 const COMMUNITY = ["community", "calendar", "members"];
 
 export default function App() {
   const route = useRoute();
   const [dark, toggle] = useTheme();
+  const { explainOn } = useAi();
   const auth = useAuth();
   const isTeacher = auth.profile?.role === "teacher";
   const top = CLASSROOM.includes(route[0]) ? "classroom" : COMMUNITY.includes(route[0]) ? "community" : CAREER.includes(route[0]) ? "career" : route[0] || "";
@@ -70,6 +76,7 @@ export default function App() {
     case "career": page = <Career />; break;
     case "cvlab": page = <CvLab />; break;
     case "pathway": page = <Pathway route={route} />; break;
+    case "core": page = <Core route={route} />; break;
     case "community": page = <Community route={route} />; break;
     case "classroom": page = <Classroom route={route} />; break;
     case "calendar": page = <Calendar />; break;
@@ -87,6 +94,7 @@ export default function App() {
             {nav.map(([p, label, , I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""}><I size={17} />{label}</a>)}
           </nav>
           <div className="top-actions">
+            <button className={`icon-btn explain-toggle${explainOn ? " on" : ""}`} onClick={() => setExplainOn(!explainOn)} aria-pressed={explainOn} aria-label="Explain mode: tap any text for a simple line-by-line explanation" title="Explain mode"><Lightbulb size={18} /><span>Explain</span></button>
             <button className="icon-btn" onClick={toggle} aria-label={dark ? "Light mode" : "Dark mode"}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
             {cloudEnabled && (auth.session
               ? <a href="#/account" className="avatar" aria-label="Account">{initial}</a>
@@ -94,7 +102,11 @@ export default function App() {
           </div>
         </div>
       </header>
+      <ExplainBar />
       <main className="shell">{page}</main>
+      <ExplainMode />
+      <ExplainPanel />
+      <Assistant />
       <nav className="bottom-nav">
         {nav.map(([p, , short, I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""}><I size={20} />{short}</a>)}
       </nav>

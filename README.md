@@ -80,6 +80,14 @@ Upload a CV (PDF, Word .docx or text, or paste it). The analysis runs **on the d
 - domain expertise with years, alignment % with AI-training roles (with development areas)
 - CV quality score with 8 bands, recommended improvements, and saved CV versions
 
+## 30 Core Skills Checklist (`#/core`)
+Built from the guide *Core Skills for AI & Data Work Platforms*: Group A core skills (1–10), Group B AI training, evaluation and data skills (11–20), Group C technical and specialist skills (21–30), plus the recommended learning order and "how to use this checklist". Each skill (`#/core/1`–`#/core/30`) has the guide's definition, a line-by-line simple explanation, a task example, common mistakes, practice links, a self-rating (Beginner / Developing / Confident) and a two-question quick check where every option is explained. Each skill belongs to a Pathway step and must be passed there. Learners can download their checklist as CSV; the page warns when someone rates a skill Confident without passing its check. Content: `src/core/`.
+
+## Explain mode and Ask AI
+- **Explain** (lightbulb in the top bar): when on, tapping any sentence, paragraph, heading, list item, task, answer or code block opens a line-by-line panel: each line in simple words, an example, words to know, and read-aloud. Selecting any words shows an **Explain** button too.
+- **Ask AI** (bottom right): Pip answers questions about the current page and the whole site, in simple English, with links. Answers can be read aloud or explained line by line.
+- With `ANTHROPIC_API_KEY` set (see HOW_TO_GO_LIVE.md), both use Claude through the server function `api/ai.js` (the key never reaches the browser). Without it they still work, using the built-in glossary (`src/ai/glossary.js`), the code explainer and a search over the site's own guides (`src/ai/guides.js`).
+
 ## Platform Pathway (`#/pathway`)
 A step-by-step route, each step unlocking the next:
 **Step 0 Foundations → 1 Mercor → 2 micro1 → 3 Handshake AI → 4 Outlier → 5 More platforms → 6 Apply.**
@@ -99,7 +107,7 @@ Without Supabase this area runs in **demo mode** on the device with example cont
 ## Run locally
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      # http://localhost:5173 (put ANTHROPIC_API_KEY in .env.local to try the AI locally)
 npm run build    # output in dist/
 npm run check    # checks every task: answers valid, code solutions pass, starters fail
 ```

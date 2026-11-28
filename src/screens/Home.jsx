@@ -49,6 +49,7 @@ export default function Home() {
 
       <section className="card home-path" style={{ marginTop: 20 }}>
         <div className="row wrap"><Route size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Your step-by-step pathway</h2><a href="#/pathway" className="btn sm">Open <ArrowRight size={15} /></a></div>
+        <p className="small muted" style={{ margin: "8px 0 0" }}>Built around the <a href="#/core" style={{ color: "var(--brand)", fontWeight: 600 }}>30 core skills</a> AI &amp; data platforms look for, with simple line-by-line explanations everywhere. Turn on <b>Explain</b> at the top, or tap <b>Ask AI</b>.</p>
         <div className="home-steps">
           {path.steps.map(({ step, ready, unlocked, pct }) => (
             <a key={step.id} href={unlocked ? `#/pathway/${step.id}` : undefined} className={`home-step${ready ? " done" : ""}${cur.step.id === step.id && !ready ? " current" : ""}${unlocked ? "" : " locked"}`}>

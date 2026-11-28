@@ -38,7 +38,20 @@ Create a new Gmail (https://accounts.google.com/signup) or another email. Use it
    - `VITE_SUPABASE_ANON_KEY` = your anon public key
 5. Click **Deploy**. After 1–2 minutes you get your link. Every change pushed to GitHub updates the site automatically.
 
-## 5. Make yourself the teacher
+## 5. Switch on the AI (optional)
+The site already explains every line in simple words using its built-in glossary, and the **Ask AI** button answers from the site's own guides. To get full AI explanations and a real AI assistant (powered by Claude):
+1. Create an account at https://platform.claude.com, add billing, and create an **API key**. Keep it secret.
+2. In Vercel: **Project → Settings → Environment Variables** → add `ANTHROPIC_API_KEY` = your key. It has **no** `VITE_` prefix on purpose: it stays on the server and is never sent to learners' browsers.
+3. Redeploy (Deployments → ⋯ → Redeploy).
+4. Check: open `https://your-site/api/ai`. It should say `"enabled":true`.
+
+Good to know:
+- **Cost:** you pay Anthropic for each explanation and answer. The site uses Claude Opus 5.5 at low effort, keeps answers short, caches explanations on each learner's device, and limits each person to about 40 AI requests every 10 minutes. Set a monthly spend limit in the Claude Console.
+- **Who can use it:** when Supabase accounts are on, only signed-in learners can use the AI. To let visitors use it without signing in, add `AI_ALLOW_ANONYMOUS` = `true` (not recommended: anyone could use up your credit).
+- To use a different Claude model, add `AI_MODEL` (default `claude-opus-5-5`).
+- If a request is declined by Claude's safety checks, the site retries automatically on a fallback model (server-side fallback is switched on).
+
+## 6. Make yourself the teacher
 1. Open your site, click **Sign in → Create an account** with your email, and confirm it from your inbox.
 2. In Supabase **SQL Editor**, run (with your email):
    ```sql
