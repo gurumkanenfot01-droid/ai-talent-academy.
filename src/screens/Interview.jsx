@@ -14,6 +14,8 @@ import { scoreAnswer, band } from "../interview/score.js";
 import { useInterview, setInterview, saveNote, addAttempt } from "../interview/storage.js";
 import { aiStatus, interviewWithAi } from "../ai/client.js";
 import { useAuth } from "../lib/auth.js";
+import Recruiter from "../components/interview/Recruiter.jsx";
+import { Briefcase, GraduationCap } from "lucide-react";
 
 const STEPS = ["Your CV", "Choose interview", "Your plan", "Live interview", "Report"];
 
@@ -39,13 +41,13 @@ function CvStep({ iv, next }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const primary = (lab.versions || []).find((v) => v.primary) || lab.versions?.[lab.versions.length - 1];
-  const use = (name, report) => { setInterview({ cv: { name, report, at: Date.now() } }); next(); };
+  const use = (name, report, text) => { setInterview({ cv: { name, report, text: text ? text.slice(0, 15000) : undefined, at: Date.now() } }); next(); };
   const analyse = async (src, name) => {
     setBusy(true); setErr(null);
     try {
       const t = typeof src === "string" ? src : await extractText(src);
       if (!t || t.trim().split(/\s+/).length < 40) throw new Error("We couldn't read enough text. Try pasting your CV instead.");
-      use(name, analyseCv(t));
+      use(name, analyseCv(t), t);
     } catch (e) { setErr(e.message); }
     setBusy(false);
   };
@@ -303,12 +305,22 @@ export default function Interview() {
   const plan = useMemo(() => (iv.role ? buildPlan(iv.cv?.report || null, iv.role, iv.length) : null), [iv.cv, iv.role, iv.length]);
   const can = (k) => k === 0 || (k === 1 && !!iv.cv) || (k === 2 && !!iv.cv && !!iv.role) || (k === 3 && !!plan) || (k === 4 && iv.attempts.length > 0);
   const go = (k) => { stopSpeaking(); setAt(k); window.scrollTo(0, 0); };
+  const [mode, setMode] = useState(() => (location.hash.includes("recruiter") ? "recruiter" : iv.mode || "coach"));
+  const pickMode = (m) => { stopSpeaking(); setMode(m); setInterview({ mode: m }); };
   return (
     <div className="page narrow">
       <div className="row" style={{ alignItems: "flex-end" }}>
         <Pip size={64} mood="point" />
         <div className="grow"><div className="eyebrow">Interview Prep</div><h1 style={{ fontSize: "2rem", marginTop: 6 }}>Practise your interview before the real one</h1></div>
       </div>
+      <div className="hub-tabs iv-modes" role="tablist">
+        <a role="tab" tabIndex={0} aria-selected={mode === "coach"} className={mode === "coach" ? "on" : ""} onClick={() => pickMode("coach")}><GraduationCap size={16} /> Coached practice</a>
+        <a role="tab" tabIndex={0} aria-selected={mode === "recruiter"} className={mode === "recruiter" ? "on" : ""} onClick={() => pickMode("recruiter")}><Briefcase size={16} /> Recruiter mock interview</a>
+      </div>
+      {mode === "recruiter" ? <>
+        <p className="muted">Practise for a real job: paste the job ad and your CV, and a recruiter interviews you in character, with follow-ups and real pressure. Say "End the interview" for your debrief.</p>
+        <Recruiter iv={iv} />
+      </> : <>
       <p className="muted">Add your CV, choose the interview, get a plan built from your experience, then answer questions live by voice or typing, with feedback after every answer.</p>
       <Stepper at={at} can={can} go={go} />
       <div style={{ marginTop: 18 }}>
@@ -319,6 +331,7 @@ export default function Interview() {
         {at === 4 && <ReportStep iv={iv} again={() => go(3)} />}
         {at > 0 && at < 4 && <button className="btn ghost sm" style={{ marginTop: 16 }} onClick={() => go(at - 1)}><ArrowLeft size={15} /> Back</button>}
       </div>
+      </>}
     </div>
   );
 }

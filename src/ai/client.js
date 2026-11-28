@@ -97,6 +97,13 @@ export async function interviewWithAi(payload) {
   return data;
 }
 
+export async function recruiterWithAi(payload) {
+  const r = await fetch("/api/ai", { method: "POST", headers: await authHeaders(), body: JSON.stringify({ mode: "recruiter", ...payload }) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data.error) throw new Error(data.error || "The AI is not available right now.");
+  return data;
+}
+
 // ---------- chat (streamed)
 export async function chatWithAi(messages, ctx, onText, signal) {
   const r = await fetch("/api/ai", { method: "POST", headers: await authHeaders(), signal, body: JSON.stringify({ mode: "chat", messages, context: ctx }) });
