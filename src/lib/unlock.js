@@ -61,12 +61,14 @@ export function lockState(st, teacher = false) {
       tabs: {
         learn: open(row.unlocked) || true, // reading ahead is allowed
         practise: open(row.unlocked && read),
-        live: open(row.unlocked && read && itemsDone),
+        live: true, // always visible: it explains the workflow and offers a sample task
         platforms: open(row.unlocked && read),
         ready: open(row.unlocked && read && itemsDone && (row.live.length === 0 || liveMet)),
       },
       itemOpen: (i) => teacher || (row.unlocked && read && row.items.slice(0, i).every((x) => x.done)),
-      taskOpen: (i) => teacher || (row.unlocked && read && itemsDone && (i === 0 || !!st.path?.[row.live[i - 1].id])),
+      liveFull: teacher || (row.unlocked && read && itemsDone),
+      // task 1 of every step is a free sample anyone can try; the rest open in order after Practise
+      taskOpen: (i) => teacher || i === 0 || (row.unlocked && read && itemsDone && !!st.path?.[row.live[i - 1].id]),
     };
   };
 

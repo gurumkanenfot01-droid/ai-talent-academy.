@@ -5,6 +5,9 @@ import { typeById } from "../practice/types.js";
 import { useStore, practiceAnswer, setPracticeSession, finishPracticeSession } from "../lib/store.js";
 import PracticeTask from "../components/practice/PracticeTask.jsx";
 import ExplainerVideo from "../components/practice/ExplainerVideo.jsx";
+import { LIVE } from "../pathway/index.js";
+import { STEPS } from "../pathway/steps.js";
+import { HowLive } from "./Pathway.jsx";
 import Illustration from "../components/Illustrations.jsx";
 import Rich from "../components/Rich.jsx";
 import Pip from "../components/Pip.jsx";
@@ -52,6 +55,29 @@ function Hub() {
           <p className="muted" style={{ margin: "6px 0 0" }}>Four core task types. <strong>Learn first</strong> (definitions, a short lesson and a narrated video), then practise Easy, Medium and Hard sets with instant feedback that explains <strong>every option</strong>, step by step.</p>
         </div>
       </div>
+      <section className="live-hub">
+        <div className="section-head" style={{ marginBottom: 10 }}>
+          <div><div className="eyebrow">Live tasks</div><h2>Do real platform tasks, live and timed</h2>
+            <p className="muted" style={{ margin: "4px 0 0" }}>The same workflow as real AI-training platforms: instructions, task type, timer, your answer, then full feedback. One free sample per platform:</p></div>
+        </div>
+        <div className="grid g3">
+          {STEPS.filter((s) => LIVE[s.id]?.length).map((s) => {
+            const t = LIVE[s.id][0];
+            const best = st.path?.[t.id]?.best;
+            return (
+              <a key={s.id} className="card live-sample" href={`#/pathway/${s.id}/task/${t.id}`} style={{ "--c": `var(--c-${s.color})` }}>
+                <span className="ls-tag">{s.platform || "Warm-up"}</span>
+                <b>{t.title}</b>
+                <span className="small muted">{t.typeName} · {t.limitMin} min</span>
+                <span className="ls-go">{best !== undefined ? `Best ${Math.round(best * 100)}% · Try again` : "Start sample task"} <ArrowRight size={15} /></span>
+              </a>
+            );
+          })}
+        </div>
+        <div style={{ marginTop: 12 }}><HowLive /></div>
+        <p className="small muted" style={{ margin: "10px 0 0" }}>All {Object.values(LIVE).reduce((a, l) => a + l.length, 0)} live tasks are in the <a href="#/pathway" style={{ color: "var(--brand)", fontWeight: 600 }}>Pathway</a>, step by step: each step's <b>3 Live tasks</b> tab.</p>
+      </section>
+
       <div className="grid g4" style={{ marginTop: 20 }}>
         <div className="card stat"><div className="num">{o.completed}</div><div className="lbl">Tasks completed</div></div>
         <div className="card stat"><div className="num">{o.accuracy === null ? "–" : pct(o.accuracy)}</div><div className="lbl">Overall accuracy</div></div>

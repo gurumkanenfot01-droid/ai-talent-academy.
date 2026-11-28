@@ -132,6 +132,17 @@ function Practise({ step, row, gates }) {
   );
 }
 
+export const HOW_LIVE = ["Open the project and press Start task.", "Read the Important and Notes boxes.", "Select your assigned task type from the approved list. The timer starts.", "Do the task: compare, rate, grade, answer an interview question or rewrite.", "Write your justification (the minimum length is shown).", "Submit and confirm your time.", "Get feedback: what was right and wrong in both responses, a model answer and a line-by-line lesson."];
+
+export function HowLive({ open = false }) {
+  return (
+    <details className="card how-live" open={open}>
+      <summary><PlayCircle size={18} /> How live tasks work <span className="faint small">(7 steps)</span></summary>
+      <ol>{HOW_LIVE.map((x, i) => <li key={i}>{x}</li>)}</ol>
+    </details>
+  );
+}
+
 function Live({ step, row, st, gates }) {
   const tasks = row.live;
   const nextTask = tasks.find((t, i) => gates.taskOpen(i) && (st.path?.[t.id]?.best ?? 0) < PASS) || tasks[0];
@@ -141,6 +152,8 @@ function Live({ step, row, st, gates }) {
   return (
     <div className="live-layout">
       <div>
+        <HowLive />
+        {!gates.liveFull && <div className="notice" style={{ marginTop: 14 }}><b>Try the sample task now.</b> Task 1 is open for everyone. The other {tasks.length - 1} tasks open one by one after you finish Practise skills ({row.itemsDone} of {row.items.length} done).</div>}
         <h3 style={{ marginTop: 16 }}>Your projects</h3>
         <div className="card project-card">
           <div className="row" style={{ alignItems: "flex-start" }}>
