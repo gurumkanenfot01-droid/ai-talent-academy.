@@ -11,6 +11,8 @@ import { HowLive } from "./Pathway.jsx";
 import Illustration from "../components/Illustrations.jsx";
 import Rich from "../components/Rich.jsx";
 import { GuideGrid, GuidePage } from "./Guides.jsx";
+import { BRIEFS, SESSION_FACTS } from "../practice/briefs.js";
+import { useState } from "react";
 import { openExplain } from "../components/ai/bus.js";
 import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import { matchTheme } from "../visual/themes.js";
@@ -187,7 +189,49 @@ function Learn({ type }) {
   );
 }
 
+// Shown before the first task: definition, a short discussion, what to expect, and how to approach it.
+function Briefing({ type, tier, n, onStart, resumed }) {
+  const b = BRIEFS[type.id];
+  const tierInfo = TIERS.find((t) => t.id === tier);
+  if (!b) return null;
+  const all = [b.definition, ...b.about, ...b.approach].join("\n");
+  return (
+    <div className="stack brief fadeup">
+      <div className="card brief-def">
+        <div className="eyebrow">Definition</div>
+        <p className="brief-lead">{b.definition}</p>
+        <div className="row wrap" style={{ gap: 8 }}>
+          <button className="chip-btn" onClick={() => speak(`${b.definition} ${b.about.join(" ")}`)}><Volume2 size={15} /> Read aloud</button>
+          <button className="chip-btn" onClick={() => openExplain(all)}><Lightbulb size={15} /> Explain line by line</button>
+        </div>
+      </div>
+      <div className="card">
+        <h3>What this practice is about</h3>
+        {b.about.map((t) => <p key={t} style={{ margin: "8px 0 0" }}>{t}</p>)}
+      </div>
+      <div className="grid g2">
+        <div className="card">
+          <h3>What to expect · {tierInfo?.name}</h3>
+          <p className="small" style={{ margin: "8px 0" }}><b>{tierInfo?.name} level:</b> {b.tiers[tier]}</p>
+          <ul className="small brief-list">{SESSION_FACTS(n, PASS_SCORE).map((f) => <li key={f}>{f}</li>)}</ul>
+        </div>
+        <div className="card">
+          <h3>How to approach each task</h3>
+          <ol className="small brief-list">{b.approach.map((a) => <li key={a}>{a}</li>)}</ol>
+          <div className="lbl" style={{ marginTop: 10 }}>Common mistakes</div>
+          <ul className="small brief-list">{b.mistakes.map((m) => <li key={m}>{m}</li>)}</ul>
+        </div>
+      </div>
+      <div className="row wrap" style={{ gap: 10 }}>
+        <button className="btn primary big-next" onClick={onStart}><Play size={17} /> {resumed ? "Back to the task" : "Start the first task"}</button>
+        <a className="btn" href={`#/practice/${type.id}`}><BookOpen size={15} /> Full lesson and video</a>
+      </div>
+    </div>
+  );
+}
+
 function Session({ type, tier }) {
+  const [brief, setBrief] = useState(null); // null = decide automatically
   const st = useStore();
   const p = st.practice;
   const open = tierUnlocked(p, type.id, tier);
@@ -244,16 +288,19 @@ function Session({ type, tier }) {
     window.scrollTo(0, 0);
   };
   const allDone = scored === cur.ids.length;
+  const showBrief = brief ?? (!cur.briefed && !cur.reviewing && scored === 0 && cur.i === 0);
+  const startTasks = () => { setBrief(false); if (!cur.briefed) setPracticeSession({ ...cur, briefed: true }); window.scrollTo(0, 0); };
 
   return (
     <div className="page narrow">
       <div className="sess-top">
         <a href={`#/practice/${type.id}`} className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> Exit</a>
         <span className="grow" />
-        <a href={`#/practice/${type.id}`} className="btn sm ghost"><BookOpen size={15} /> Definitions</a>
+        <button className={`btn sm ${showBrief ? "on-soft" : "ghost"}`} onClick={() => (showBrief ? startTasks() : setBrief(true))}><BookOpen size={15} /> {showBrief ? "Hide briefing" : "Briefing"}</button>
       </div>
       <h1 style={{ fontSize: "1.6rem", marginTop: 8 }}>{type.title} · {tierName(tier)}</h1>
       <p className="muted small" style={{ margin: "4px 0 12px" }}>{type.blurb}</p>
+      {showBrief ? <Briefing type={type} tier={tier} n={cur.ids.length} onStart={startTasks} resumed={scored > 0 || cur.briefed} /> : <>
       <div className="bar" style={{ height: 10 }}><i style={{ width: `${(scored / cur.ids.length) * 100}%` }} /></div>
       <div className="faint small" style={{ margin: "6px 0 14px" }}>Task {cur.i + 1} of {cur.ids.length} · {scored} scored · {score} correct</div>
       <PracticeTask key={id} task={task} swap={cur.swap?.[id]} saved={saved} onAnswer={onAnswer} />
@@ -261,6 +308,7 @@ function Session({ type, tier }) {
         <button className="btn" disabled={cur.i === 0} onClick={() => setPracticeSession({ ...cur, i: cur.i - 1 })}><ArrowLeft size={16} /> Previous</button>
         {saved && <button className="btn primary" onClick={next}>{last ? (allDone || cur.reviewing ? "See results" : "Finish") : "Next task"} <ArrowRight size={16} /></button>}
       </nav>
+      </>}
     </div>
   );
 }

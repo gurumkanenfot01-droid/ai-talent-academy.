@@ -1127,3 +1127,11 @@ h3 { font-family: "Inter", system-ui, sans-serif; font-weight: 700; letter-spaci
 .gn-score.ok { color: var(--ok); }
 .gn-scene { display: block; width: 100%; height: auto; border-radius: 12px; }
 .link-btn { border: 0; background: none; padding: 0; color: var(--brand); font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+/* ---------- Practice session briefing */
+.brief-def { border-left: 4px solid var(--gold); }
+.brief-lead { font-family: var(--serif); font-size: 1.2rem; line-height: 1.5; margin: 8px 0 12px; }
+.brief-list { margin: 6px 0 0; padding-left: 20px; }
+.brief-list li + li { margin-top: 4px; }
+/* keep practice pictures a sensible size on wide screens */
+.emoji-scene { max-height: min(300px, 40vh); width: 100%; object-fit: contain; background: var(--surface-2); }
