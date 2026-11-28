@@ -464,3 +464,4 @@ function fmt(m) {
   const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   return `${names[m % 12]} ${Math.floor(m / 12)}`;
 }
+export { reflow, isHeading, isDateLine, HEADINGS, TOOLS, SENSITIVE, ACTION };

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import PageHero from "../components/PageHero.jsx";
-import { Sparkles, Check, X, Award, Briefcase, BookOpen, Target, Lightbulb, GraduationCap, FileUp, FileText, Trash2, ShieldCheck, Volume2, Loader2, CircleDashed, CheckCircle2, ClipboardPaste, XCircle, Copy, Download, Wrench, LayoutDashboard, BookMarked, AlertTriangle, ArrowRight } from "lucide-react";
+import { Sparkles, Check, X, Award, Briefcase, BookOpen, Target, Lightbulb, GraduationCap, FileUp, FileText, Trash2, ShieldCheck, Volume2, Loader2, CircleDashed, CheckCircle2, ClipboardPaste, XCircle, Copy, Download, Wrench, LayoutDashboard, BookMarked, AlertTriangle, ArrowRight, Wand2, Medal } from "lucide-react";
 import { CV_SECTIONS, BY_BACKGROUND, CV_TIPS, CV_TEMPLATE } from "../cvlab/guide.js";
 import { useCvLab, addVersion, updateVersion, deleteVersion } from "../cvlab/storage.js";
 import { extractText } from "../cvlab/extract.js";
@@ -9,6 +9,7 @@ import { updateCv, setLevel, useStore } from "../lib/store.js";
 import { speak } from "../components/Walkthrough.jsx";
 import Pip from "../components/Pip.jsx";
 import { SKILLS } from "../data/catalog.js";
+import CvEditor from "../components/cvlab/CvEditor.jsx";
 
 const Tag = ({ explicit }) => <span className={`chip ${explicit ? "brand-chip" : ""}`}>{explicit ? "Explicitly stated" : "Evidence inferred"}</span>;
 const Card = ({ icon: I, title, sub, children, speakText }) => (
@@ -92,7 +93,24 @@ function Overview({ r, go }) {
           </div>
         </div>
       </section>
-      <Card icon={Sparkles} title="Summary" speakText={r.overview}><p style={{ margin: 0 }}>{r.overview}</p></Card>
+      <section className="card cv-cta">
+        <Wand2 size={22} />
+        <div className="grow"><b>Fix your CV and download it</b><div className="small muted">Apply the recommended fixes in one tap, or tell the AI what to change. Then download Word or PDF.</div></div>
+        <button className="btn primary" onClick={() => go("edit")}>Fix my CV <ArrowRight size={15} /></button>
+      </section>
+      <Card icon={Sparkles} title="CV overview" speakText={r.overview}>
+        <p style={{ margin: 0 }}>{r.overview}</p>
+        <div className="cv-facts">
+          {r.person?.headline && <div className="cv-fact wide"><span>From your CV</span><b>{r.person.headline}</b></div>}
+          <div className="cv-fact"><span>Roles listed</span><b>{r.stats.roles}</b></div>
+          <div className="cv-fact"><span>Qualifications</span><b>{r.stats.qualifications}</b></div>
+          {r.stats.years != null && <div className="cv-fact"><span>Experience</span><b>~{r.stats.years} yrs</b></div>}
+          {r.stats.languages?.length > 0 && <div className="cv-fact wide"><span>Languages</span><b>{r.stats.languages.map((l) => `${l.name} (${l.level})`).join(", ")}</b></div>}
+        </div>
+      </Card>
+      {r.strengths?.length > 0 && <Card icon={Medal} title="Professional strengths" sub="Each strength is tied to something your CV actually shows.">
+        {r.strengths.map((x) => <div key={x.name}><strong>{x.name}</strong><p className="muted small" style={{ margin: "2px 0 0" }}>{x.text}</p></div>)}
+      </Card>}
       {r.platforms && <Card icon={Target} title="Readiness by platform" sub="How well your CV shows what each kind of platform looks for. Based only on what's written in it.">
         {r.platforms.map((p) => (
           <div key={p.id} className="cv-item">
@@ -245,7 +263,7 @@ export function CvGuide() {
   );
 }
 
-const TABS = [["overview", "Overview", LayoutDashboard], ["fix", "Fix it", Wrench], ["evidence", "Skills & evidence", Sparkles], ["roles", "Role match", Target], ["guide", "CV guide", BookMarked]];
+const TABS = [["overview", "Overview", LayoutDashboard], ["edit", "Fix & download", Wand2], ["fix", "Checklist", Wrench], ["evidence", "Skills & evidence", Sparkles], ["roles", "Role match", Target], ["guide", "CV guide", BookMarked]];
 
 function Report({ version }) {
   const r = version.report;
@@ -257,6 +275,7 @@ function Report({ version }) {
         {TABS.map(([id, label, I]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}><I size={15} /> {label}</button>)}
       </nav>
       {tab === "overview" && <><Overview r={r} go={go} /><Suggestions version={version} report={r} /></>}
+      {tab === "edit" && <CvEditor key={version.id} version={version} />}
       {tab === "fix" && <FixIt r={r} />}
       {tab === "evidence" && <Evidence r={r} />}
       {tab === "roles" && <RoleMatch r={r} />}
