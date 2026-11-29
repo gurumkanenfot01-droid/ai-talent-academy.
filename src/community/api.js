@@ -202,19 +202,26 @@ export async function deleteEvent(id) {
 }
 
 // ---------- classroom (teacher-made courses)
+// A course can be shown on one Bootcamp day. The day is kept as a hidden tag at the end
+// of the description, so no database change is needed.
+const BOOT_TAG = /\s*\[\[bootcamp:(\d)\]\]\s*$/;
+const decodeCourse = (c) => { const m = (c.description || "").match(BOOT_TAG); return { ...c, description: (c.description || "").replace(BOOT_TAG, ""), bootDay: m ? Number(m[1]) : 0 }; };
+export async function listBootcampCourses(day) {
+  return (await listCourses()).filter((c) => c.bootDay === Number(day) && (c.published || isTeacher()));
+}
 export async function listCourses() {
   if (DEMO) {
     const d = db();
-    return [...d.courses].sort((a, b) => a.position - b.position)
+    return [...d.courses].sort((a, b) => a.position - b.position).map(decodeCourse)
       .map((c) => ({ ...c, lessons: d.lessons.filter((l) => l.course_id === c.id).sort((a, b) => a.position - b.position) }));
   }
   if (!getAuth().session) return [];
   const courses = check(await supa.from("courses").select("*").order("position").order("created_at"));
   const lessons = check(await supa.from("lessons").select("*").order("position").order("created_at"));
-  return courses.map((c) => ({ ...c, lessons: lessons.filter((l) => l.course_id === c.id) }));
+  return courses.map(decodeCourse).map((c) => ({ ...c, lessons: lessons.filter((l) => l.course_id === c.id) }));
 }
 export async function saveCourse(c) {
-  const fields = { title: c.title.trim(), description: (c.description || "").trim(), image_url: c.image_url || null,
+  const fields = { title: c.title.trim(), description: (c.description || "").replace(BOOT_TAG, "").trim() + (Number(c.bootDay) ? ` [[bootcamp:${Number(c.bootDay)}]]` : ""), image_url: c.image_url || null,
     color: c.color || "teal", published: c.published !== false, position: Number(c.position) || 0 };
   if (!fields.title) throw new Error("Please add a title.");
   if (DEMO) {

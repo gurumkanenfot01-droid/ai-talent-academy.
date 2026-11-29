@@ -80,6 +80,13 @@ function CourseForm({ course, onClose }) {
       <form className="stack" onSubmit={(e) => { e.preventDefault(); run(async () => { const id = await saveCourse(f); onClose(); if (!course?.id) location.hash = `#/classroom/${id}`; }); }}>
         <div className="field"><label htmlFor="cf-t">Title</label><input id="cf-t" className="input" required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} autoFocus /></div>
         <div className="field"><label htmlFor="cf-d">Short description</label><textarea id="cf-d" className="input" rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
+        <div className="field"><label htmlFor="cf-b">Show on a 7-Day Bootcamp day (optional)</label>
+          <select id="cf-b" className="input" value={f.bootDay || 0} onChange={(e) => setF({ ...f, bootDay: Number(e.target.value) })}>
+            <option value={0}>No, only in Classroom</option>
+            {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>Day {n}: show under "From your teachers"</option>)}
+          </select>
+          <span className="small faint">Students on that Bootcamp day see this course with its lessons (recordings, notes, extra tasks).</span>
+        </div>
         <div className="field"><label>Card colour</label>
           <div className="chips">{COLORS.map((c) => <button type="button" key={c} className={`color-dot${f.color === c ? " on" : ""}`} style={{ background: `var(--c-${c})` }} onClick={() => setF({ ...f, color: c })} aria-label={c} />)}</div>
         </div>
@@ -259,7 +266,7 @@ function Grid({ courses }) {
         </div>
       </Sec>
       {(courses.length > 0 || isTeacher()) && <Sec eyebrow="From your teachers" title="Teacher courses" right={isTeacher() && <button className="btn primary sm" onClick={() => setCreating(true)}><Plus size={15} /> New course</button>}>
-        <div className="grid g3">{courses.map((c) => <CourseCard key={c.id} href={`#/classroom/${c.id}`} title={c.title} text={c.description || `${c.lessons.length} lessons`} color={c.color} image={c.image_url} seed={c.id} pct={done(st, c.lessons)} badge={!c.published ? <span className="chip"><EyeOff size={12} /> Draft</span> : null} />)}</div>
+        <div className="grid g3">{courses.map((c) => <CourseCard key={c.id} href={`#/classroom/${c.id}`} title={c.title} text={c.description || `${c.lessons.length} lessons`} color={c.color} image={c.image_url} seed={c.id} pct={done(st, c.lessons)} badge={!c.published ? <span className="chip"><EyeOff size={12} /> Draft</span> : c.bootDay ? <span className="chip">Bootcamp Day {c.bootDay}</span> : null} />)}</div>
       </Sec>}
       {creating && <CourseForm onClose={() => setCreating(false)} />}
     </>

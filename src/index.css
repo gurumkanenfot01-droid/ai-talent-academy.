@@ -1829,3 +1829,8 @@ p a:not(.btn):not(.chip) { text-decoration: underline; text-underline-offset: 2p
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mk-call.example b, :root:not([data-theme="light"]) .mk-call.example svg, :root:not([data-theme="light"]) .kit-why { color: #B794F6; } :root:not([data-theme="light"]) .chip.ok { color: var(--ok); } :root:not([data-theme="light"]) .careful b, :root:not([data-theme="light"]) .mk-call.careful b { color: var(--coral); } }
 :root[data-theme="dark"] .mk-call.example b, :root[data-theme="dark"] .mk-call.example svg, :root[data-theme="dark"] .kit-why { color: #B794F6; }
 .h3like { font-size: 1.12rem; margin: 0; }
+.boot-teach { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.boot-teach-h { display: flex; gap: 8px; align-items: center; color: var(--text); text-decoration: none; }
+.boot-teach-h b { flex: 1; }
+.boot-teach-l { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.boot-teach-l a { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; }

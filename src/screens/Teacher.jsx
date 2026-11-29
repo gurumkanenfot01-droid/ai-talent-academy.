@@ -6,6 +6,8 @@ import { PARTS, SKILLS, PY_MODULES, PY_PARTS } from "../data/catalog.js";
 import { skillResult, overall, partResult } from "../lib/store.js";
 import { overallPractice } from "../practice/index.js";
 import { bootcampProgress } from "./Bootcamp.jsx";
+import { DAYS } from "../bootcamp/days.js";
+import { QA } from "../bootcamp/qa.js";
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 const blank = { tasks: {}, cv: {}, days: [], practice: { answers: {}, sessions: [] } };
@@ -93,6 +95,8 @@ export default function Teacher() {
         <div className="card stat"><div className="num">{rows.filter((r) => r.o.passed === r.o.total).length}</div><div className="lbl">Finished all 40</div></div>
       </div>
 
+      <BootcampOverview rows={rows} />
+
       {hardest.length > 0 && (
         <div className="card" style={{ marginTop: 20 }}>
           <h3>Hardest modules</h3>
@@ -130,6 +134,50 @@ export default function Teacher() {
           </table>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Bootcamp class overview: per day, how many learners started and finished, the class average on the
+// task bank, and the question most learners got wrong (a good topic for the next live session).
+function BootcampOverview({ rows }) {
+  const [open, setOpen] = useState(null);
+  if (!rows.length) return null;
+  const days = DAYS.map((d) => {
+    const stats = rows.map((r) => r.bc.days[d.n - 1]);
+    const started = stats.filter((x) => x.read || x.tried > 0).length;
+    const done = stats.filter((x) => x.done).length;
+    const tried = stats.filter((x) => x.tried > 0);
+    const avg = tried.length ? tried.reduce((a, x) => a + x.right / x.tried, 0) / tried.length : null;
+    const qs = QA[d.n] || [];
+    const missed = qs.map((q, i) => ({ q: q.q, i, wrong: rows.filter((r) => r.st.path?.[`boot:${d.n}:q${i}`] === 0).length }))
+      .filter((x) => x.wrong > 0).sort((a, b) => b.wrong - a.wrong).slice(0, 3);
+    const stuck = rows.filter((r) => { const x = r.bc.days[d.n - 1]; return (x.read || x.tried > 0) && !x.done; });
+    return { d, started, done, avg, missed, stuck };
+  });
+  return (
+    <div className="card" style={{ marginTop: 20 }}>
+      <h2 style={{ fontSize: "1.2rem" }}>7-Day Bootcamp: class overview</h2>
+      <p className="small muted" style={{ margin: "4px 0 10px" }}>Per day: who started, who finished (read + 70% on the task bank), the class average and the questions missed most. Click a day for details. To add your own recording or notes to a day, create a course in Classroom and choose "Show on a 7-Day Bootcamp day".</p>
+      <div className="table-wrap">
+        <table className="data">
+          <thead><tr><th>Day</th><th>Started</th><th>Finished</th><th>Task-bank average</th><th>Most missed</th></tr></thead>
+          <tbody>{days.map(({ d, started, done, avg, missed }) => (
+            <tr key={d.n} style={{ cursor: "pointer" }} onClick={() => setOpen(open === d.n ? null : d.n)}>
+              <td><button className="btn ghost sm" aria-expanded={open === d.n}>{d.n}. {d.short}</button></td>
+              <td>{started}/{rows.length}</td><td>{done}/{rows.length}</td>
+              <td>{avg == null ? "–" : <span className={`chip ${avg >= 0.7 ? "ok" : "coral"}`}>{pct(avg)}</span>}</td>
+              <td className="small">{missed[0] ? `${missed[0].q.slice(0, 70)}${missed[0].q.length > 70 ? "…" : ""} (${missed[0].wrong})` : "–"}</td>
+            </tr>))}</tbody>
+        </table>
+      </div>
+      {open && (() => { const x = days[open - 1]; return (
+        <div className="stack" style={{ marginTop: 12 }}>
+          <h3>Day {open}: {x.d.title}</h3>
+          <div><b className="small">Questions missed most</b>{x.missed.length ? <ol className="small" style={{ margin: "4px 0" }}>{x.missed.map((m) => <li key={m.i}>{m.q} <span className="faint">({m.wrong} wrong)</span></li>)}</ol> : <p className="small faint" style={{ margin: 0 }}>No wrong answers yet.</p>}</div>
+          <div><b className="small">Started but not finished ({x.stuck.length})</b><p className="small" style={{ margin: "4px 0" }}>{x.stuck.length ? x.stuck.map((r) => r.full_name || r.email).join(", ") : "Nobody is stuck on this day."}</p></div>
+          <a className="btn sm" href={`#/bootcamp/${open}`} style={{ width: "fit-content" }}>Open Day {open}</a>
+        </div>); })()}
     </div>
   );
 }

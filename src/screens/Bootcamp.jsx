@@ -12,7 +12,8 @@ import { useStore, savePath } from "../lib/store.js";
 import { speak, stopSpeaking } from "../components/Walkthrough.jsx";
 import { aiStatus, checkAnswerAi } from "../ai/client.js";
 import { useAuth } from "../lib/auth.js";
-import { Sparkles, Loader2 } from "lucide-react";
+import { Sparkles, Loader2, GraduationCap, PlayCircle, Plus } from "lucide-react";
+import { useData, listBootcampCourses, isTeacher } from "../community/api.js";
 
 export function dayStats(st, n) {
   const qa = QA[n] || [];
@@ -176,6 +177,7 @@ function DayPage({ n }) {
             <div className="row"><CalendarDays size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Homework</h2><span className="chip">{s.hw}/{d.homework.length}</span></div>
             {d.homework.map((h, i) => { const on = !!st.path?.[`boot:${n}:hw${i}`]; return <button key={i} className={`boot-hw${on ? " on" : ""}`} onClick={() => savePath(`boot:${n}:hw${i}`, on ? null : Date.now())}>{on ? <CheckCircle2 size={18} /> : <Circle size={18} />}<span>{h}</span></button>; })}
           </section>
+          <FromTeachers n={n} />
           {s.done && <div className="fb-note ok"><CheckCircle2 size={16} /><span><b>Day {n} complete.</b> {next ? `On to Day ${next.n}: ${next.title}.` : "You've finished the bootcamp. Keep practising and apply with confidence!"}</span></div>}
           <nav className="row" style={{ justifyContent: "space-between", gap: 8 }}>
             {prev ? <a className="btn" href={`#/bootcamp/${prev.n}`}><ArrowLeft size={16} /> Day {prev.n}: {prev.short}</a> : <span />}
@@ -184,6 +186,28 @@ function DayPage({ n }) {
         </div>
       </div>
     </div>
+  );
+}
+
+// Courses a teacher has attached to this day in Classroom ("Show on a 7-Day Bootcamp day").
+function FromTeachers({ n }) {
+  const { data } = useData(() => listBootcampCourses(n), [n]);
+  const courses = data || [];
+  const teacher = isTeacher();
+  if (!courses.length && !teacher) return null;
+  return (
+    <section className="card stack" id="teachers">
+      <div className="row"><GraduationCap size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>From your teachers</h2>{courses.length > 0 && <span className="chip">{courses.length}</span>}</div>
+      {courses.length === 0 && <p className="small muted" style={{ margin: 0 }}>Nothing added for Day {n} yet. As a teacher, create a course in Classroom (recordings, notes, extra tasks) and choose <b>Show on a 7-Day Bootcamp day → Day {n}</b>. It will appear here for every student.</p>}
+      {courses.map((c) => (
+        <div key={c.id} className="boot-teach">
+          <a href={`#/classroom/${c.id}`} className="boot-teach-h"><b>{c.title}</b>{!c.published && <span className="chip">Draft</span>}<ArrowRight size={15} /></a>
+          {c.description && <p className="small muted" style={{ margin: "2px 0 6px" }}>{c.description}</p>}
+          {c.lessons.length > 0 && <ul className="boot-teach-l">{c.lessons.map((l) => <li key={l.id}><a href={`#/classroom/${c.id}/${l.id}`}><PlayCircle size={14} /> {l.title}</a></li>)}</ul>}
+        </div>
+      ))}
+      {teacher && <a className="btn sm" href="#/classroom" style={{ width: "fit-content" }}><Plus size={15} /> Add a course for Day {n}</a>}
+    </section>
   );
 }
 
