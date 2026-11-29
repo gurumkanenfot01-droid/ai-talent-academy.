@@ -37,7 +37,7 @@ function Setup({ start }) {
   const [text, setText] = useState(iv.cv || "");
   const [fileName, setFileName] = useState(iv.cvName || "");
   const [paste, setPaste] = useState(false);
-  const [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false), [err, setErr] = useState(""), [ocr, setOcr] = useState("");
   const [n, setN] = useState(iv.liveN || 8);
   const [limit, setLimit] = useState(iv.liveLimit || 180);
   const fileRef = useRef(null);
@@ -46,7 +46,7 @@ function Setup({ start }) {
   const tgt = target || plan?.report.alignment?.[0]?.name || TARGETS[0];
   const [name, setName] = useState("");
   const shownName = name || plan?.name || "";
-  const onFile = async (f) => { if (!f) return; setBusy(true); setErr(""); try { const t = await extractText(f); setText(t); setFileName(f.name); } catch (e) { setErr(e.message); } setBusy(false); };
+  const onFile = async (f) => { if (!f) return; setBusy(true); setErr(""); try { const t = await extractText(f, setOcr); setText(t); setFileName(f.name); } catch (e) { setErr(e.message); } setBusy(false); };
   const go = () => {
     const built = buildFromCv(text, tgt, n);
     setInterview({ cv: text, cvName: fileName, liveN: n, liveLimit: limit, liveTarget: target });
@@ -60,12 +60,13 @@ function Setup({ start }) {
         <div className="row"><FileUp size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Upload your CV</h2>{plan && <span className="chip ok-chip"><CheckCircle2 size={12} /> CV read</span>}</div>
         <p className="muted small" style={{ margin: 0 }}>Like a real AI recruiter interview, every question is built from your CV: your roles, the claims and numbers you wrote, the tools you list and your field. Be ready to explain everything on it.</p>
         <div className="row wrap" style={{ gap: 8 }}>
-          <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.md" hidden onChange={(e) => onFile(e.target.files[0])} />
-          <button className="btn primary" onClick={() => fileRef.current.click()} disabled={busy}>{busy ? <Loader2 size={16} className="spin" /> : <FileUp size={16} />} {text ? "Upload a different CV" : "Upload CV (PDF or Word)"}</button>
+          <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.md,image/jpeg,image/png,image/webp" hidden onChange={(e) => onFile(e.target.files[0])} />
+          <button className="btn primary" onClick={() => fileRef.current.click()} disabled={busy}>{busy ? <Loader2 size={16} className="spin" /> : <FileUp size={16} />} {text ? "Upload a different CV" : "Upload CV (PDF, Word or photo)"}</button>
           {labCv && labCv !== text && <button className="btn" onClick={() => { setText(labCv); setFileName("CV from CV Lab"); }}><FileText size={16} /> Use my CV from CV Lab</button>}
           <button className="btn ghost" onClick={() => setPaste(!paste)}>Paste text</button>
         </div>
         {paste && <textarea className="input" rows={8} value={text} onChange={(e) => { setText(e.target.value); setFileName("Pasted CV"); }} placeholder="Paste your full CV text…" />}
+        {busy && ocr && <div className="notice"><Loader2 size={14} className="spin" /> {ocr}</div>}
         {err && <div className="notice bad">{err}</div>}
         {text && !plan && <div className="notice">That CV is too short to build an interview from. Upload the full CV.</div>}
         <div className="row small muted" style={{ alignItems: "flex-start" }}><ShieldCheck size={16} style={{ flex: "none", marginTop: 2 }} /> Your CV is read on this device and never uploaded{fileName ? ` (${fileName})` : ""}.</div>

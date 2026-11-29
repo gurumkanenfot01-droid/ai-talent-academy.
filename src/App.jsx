@@ -11,6 +11,7 @@ import Teacher from "./screens/Teacher.jsx";
 import Pictures from "./screens/Pictures.jsx";
 import Credits from "./screens/Credits.jsx";
 import About from "./screens/About.jsx";
+import { InstallButton, OfflineBar } from "./components/InstallApp.jsx";
 import Bootcamp from "./screens/Bootcamp.jsx";
 import { SampleCvs, LinkedInPage, Setup } from "./screens/CareerKit.jsx";
 import Practice from "./screens/Practice.jsx";
@@ -133,6 +134,7 @@ export default function App() {
           <b>Keep going</b>
           <span>Pick up your learning path where you left off.</span>
           <a href="#/program" className="btn primary sm">Open my path</a>
+          <InstallButton className="btn sm side-install" label="Install the app" />
         </div>
       </aside>
       <header className="topbar">
@@ -156,6 +158,7 @@ export default function App() {
         </div>
       </header>
       <ExplainBar />
+      <OfflineBar />
       <main className="shell">{route[0] && <PageNav route={route} />}{page}
         <footer className="site-foot">AI Talent Academy · Founded by <b>Jabari Nenfot G</b> · <a href="#/about">About</a> · <a href="#/credits">Photo credits</a></footer>
       </main>
@@ -170,6 +173,7 @@ export default function App() {
       {more && <div className="more-sheet" onClick={() => setMore(false)}>
         <div className="more-panel" onClick={(e) => e.stopPropagation()}>
           <div className="more-grid">
+            <InstallButton className="more-install" label="Install app" />
             <a href="#/bootcamp" onClick={() => setMore(false)}><span className="more-ico"><Rocket size={22} /></span>Bootcamp</a>
             <a href="#/setup" onClick={() => setMore(false)}><span className="more-ico"><ShieldCheck size={22} /></span>Get set up</a>
             <a href="#/linkedin" onClick={() => setMore(false)}><span className="more-ico"><Share2 size={22} /></span>LinkedIn</a>

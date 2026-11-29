@@ -124,6 +124,30 @@ function LessonForm({ lesson, courseId, position, onClose }) {
   );
 }
 
+// Quick check at the end of a built-in lesson: every answer explained; passing marks the lesson done.
+function LessonQuiz({ l }) {
+  const [picks, setPicks] = useState({});
+  const quiz = l.quiz;
+  const done = Object.keys(picks).length === quiz.length;
+  const right = quiz.filter((q, i) => picks[i] !== undefined && q[1][picks[i]][1]).length;
+  return (
+    <div className="card stack lesson-quiz" style={{ marginTop: 16 }}>
+      <b>Quick check</b>
+      {quiz.map(([q, opts], i) => (
+        <div key={i} className="stack" style={{ gap: 6 }}>
+          <div>{i + 1}. {q}</div>
+          {opts.map(([t, ok, why], j) => {
+            const picked = picks[i] === j, shown = picks[i] !== undefined;
+            return <button key={j} disabled={shown} className={`cvl-opt${shown && ok ? " right" : picked ? " wrong" : ""}`} onClick={() => { const next = { ...picks, [i]: j }; setPicks(next); if (Object.keys(next).length === quiz.length && quiz.every((qq, k) => qq[1][next[k]][1])) markLesson(l.id, true); }}>{t}{shown && (picked || ok) && <div className="small" style={{ marginTop: 4, fontWeight: 400 }}>{why}</div>}</button>;
+          })}
+        </div>
+      ))}
+      {done && <div className={`fb-note ${right === quiz.length ? "ok" : "mid"}`}><CheckCircle2 size={16} /><span>{right === quiz.length ? "All right: lesson complete." : `${right} of ${quiz.length} right. Read the explanations, then try again.`}</span></div>}
+      {done && right < quiz.length && <button className="btn sm" style={{ width: "fit-content" }} onClick={() => setPicks({})}>Try again</button>}
+    </div>
+  );
+}
+
 function CoursePlayer({ course, lessonId, builtIn }) {
   const st = useStore();
   const [edit, setEdit] = useState(null);
@@ -163,6 +187,7 @@ function CoursePlayer({ course, lessonId, builtIn }) {
             <LessonExtras l={l} embed={embed} />
             <div style={{ marginTop: 16 }}><RichText text={l.body} /></div>
             {l.action && <a className="btn primary" href={l.action[1]} style={{ marginTop: 16 }}>{l.action[0]} <ArrowRight size={16} /></a>}
+            {l.quiz && <LessonQuiz key={l.id} l={l} />}
             {resources.length > 0 && <div style={{ marginTop: 20 }}><div className="lbl">Resources</div>
               <ul>{resources.map(([n, u], i) => <li key={i}>{u ? <a href={u} target={u.startsWith("#") ? undefined : "_blank"} rel="noreferrer" style={{ color: "var(--brand)" }}>{n}</a> : n}</li>)}</ul></div>}
             <div className="row wrap" style={{ marginTop: 24, borderTop: "1px solid var(--line)", paddingTop: 16 }}>

@@ -298,6 +298,7 @@ export default function CvLab() {
   const [viewId, setViewId] = useState(null);
   const [scanning, setScanning] = useState(null);
   const [learn, setLearn] = useState(false);
+  const [status, setStatus] = useState("");
   const fileRef = useRef(null);
   const primary = lab.versions.find((v) => v.id === viewId) || lab.versions.find((v) => v.primary);
   const [showGuide, setShowGuide] = useState(false);
@@ -319,7 +320,7 @@ export default function CvLab() {
   const onFile = async (file) => {
     if (!file) return;
     setBusy(true); setErr(null);
-    try { await run(await extractText(file), file.name, file.size); } catch (e) { setErr(e.message); setBusy(false); }
+    try { await run(await extractText(file, setStatus), file.name, file.size); } catch (e) { setErr(e.message); setBusy(false); } setStatus("");
   };
 
   return (
@@ -340,8 +341,8 @@ export default function CvLab() {
         <div className={`dropzone ${drag ? "on" : ""}`} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files[0]); }}>
           <FileUp size={30} color="var(--brand)" />
           <div>Drag your CV here, or choose a file</div>
-          <div className="faint small">PDF, Word (.docx) or text · maximum 10 MB</div>
-          <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.md" hidden onChange={(e) => onFile(e.target.files[0])} />
+          <div className="faint small">PDF, Word (.docx), text, or a clear photo of your CV · maximum 10 MB</div>
+          <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.md,image/jpeg,image/png,image/webp" hidden onChange={(e) => onFile(e.target.files[0])} />
           <div className="row wrap" style={{ justifyContent: "center" }}>
             <button className="btn primary" disabled={busy} onClick={() => fileRef.current.click()}>{busy ? <Loader2 size={16} className="spin" /> : <FileUp size={16} />} Upload my CV</button>
             <button className="btn" onClick={() => setPaste(!paste)}><ClipboardPaste size={16} /> Paste text instead</button>
@@ -353,6 +354,7 @@ export default function CvLab() {
             <button className="btn primary" disabled={busy || text.trim().length < 50} onClick={() => run(text, "Pasted CV", text.length)}>Analyse my CV</button>
           </div>
         )}
+        {busy && status && <div className="notice"><Loader2 size={14} className="spin" /> {status}</div>}
         {err && <div className="notice bad">{err}</div>}
         <div className="row small muted" style={{ alignItems: "flex-start" }}><ShieldCheck size={16} style={{ flex: "none", marginTop: 2 }} /> Your CV is read and analysed on this device. It is never uploaded or shared, not even with your teacher. Delete it any time.</div>
       </section>

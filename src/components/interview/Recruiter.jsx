@@ -54,7 +54,7 @@ function Setup({ iv, aiOn, start }) {
         <textarea className="input" rows={6} value={f.cv} onChange={set("cv")} placeholder="Paste your CV, or upload it below…" />
       </label>
       <label className="btn sm" style={{ width: "fit-content" }}>{busy ? <Loader2 size={15} className="spin" /> : <Upload size={15} />} Upload CV (PDF, Word or text)
-        <input type="file" hidden accept=".pdf,.docx,.txt,.md" onChange={(e) => { const x = e.target.files[0]; e.target.value = ""; if (x) upload(x); }} />
+        <input type="file" hidden accept=".pdf,.docx,.txt,.md,image/jpeg,image/png,image/webp" onChange={(e) => { const x = e.target.files[0]; e.target.value = ""; if (x) upload(x); }} />
       </label>
       <div className="rc-mode small">{aiOn ? <><Sparkles size={14} /> AI recruiter: follows up on everything you say.</> : <><UserRound size={14} /> Practice recruiter: questions and follow-ups built from this job ad and your CV.</>}</div>
       <div className="row wrap">

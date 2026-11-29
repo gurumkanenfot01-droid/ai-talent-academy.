@@ -63,7 +63,7 @@ function CvStep({ iv, next }) {
       {mode !== "paste" ? (
         <label className="dropzone card">
           <Upload size={28} /><b>Choose your CV</b><span className="small muted">PDF, Word (.docx) or text file</span>
-          <input type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; if (f) analyse(f, f.name); }} />
+          <input type="file" accept=".pdf,.docx,.txt,.md,image/jpeg,image/png,image/webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; if (f) analyse(f, f.name); }} />
         </label>
       ) : (
         <div className="stack">

@@ -2,13 +2,14 @@
 import A from "./skills-a.js";
 import B from "./skills-b.js";
 import C from "./skills-c.js";
+import { EXTRA_QS } from "./extra.js";
 
 export const GROUPS = [
   { id: "A", title: "Core skills for most roles", blurb: "The foundation every platform tests: reading, writing, detail, thinking, rules, research, time, quality, adaptability and professionalism.", skills: A },
   { id: "B", title: "AI training, evaluation, and data skills", blurb: "The day-to-day work of AI training: evaluating, prompting, rubrics, fact-checking, safety, labelling, data and comparisons.", skills: B },
   { id: "C", title: "Technical and specialist skills that widen opportunities", blurb: "Skills that open better-paid and specialist work: spreadsheets, statistics, Python, coding, SQL, expertise, audio, images and tools.", skills: C },
 ];
-export const CORE = [...A, ...B, ...C].map((s) => ({ ...s, id: `core-${s.n}`, group: s.n <= 10 ? "A" : s.n <= 20 ? "B" : "C" }));
+export const CORE = [...A, ...B, ...C].map((s) => ({ ...s, quiz: EXTRA_QS[s.n] ? [...s.quiz, EXTRA_QS[s.n]] : s.quiz, id: `core-${s.n}`, group: s.n <= 10 ? "A" : s.n <= 20 ? "B" : "C" }));
 export const coreById = Object.fromEntries(CORE.map((s) => [s.id, s]));
 
 export const INTRO = {
@@ -28,4 +29,4 @@ export const ORDER = [
 ];
 
 export const RATINGS = [["beginner", "Beginner"], ["developing", "Developing"], ["confident", "Confident"]];
-export const CHECK_PASS = 1; // both quick-check questions right
+export const CHECK_PASS = 1; // every quick-check question right

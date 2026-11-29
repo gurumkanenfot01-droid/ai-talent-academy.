@@ -151,7 +151,7 @@ function QuickCheck({ s, st }) {
       {answered === s.quiz.length && (
         <div className={`fb ${right === s.quiz.length ? "ok" : "bad"}`}>
           {right === s.quiz.length ? <CheckCircle2 size={20} /> : <XCircle size={20} />}
-          <div className="grow"><b>{right} of {s.quiz.length} right.</b> {right === s.quiz.length ? "Quick check passed. This counts towards your Pathway step." : "Read the explanations above, then try again. You need both right."}</div>
+          <div className="grow"><b>{right} of {s.quiz.length} right.</b> {right === s.quiz.length ? "Quick check passed. This counts towards your Pathway step." : "Read the explanations above, then try again. You need all of them right."}</div>
           <button className="btn sm" onClick={() => { setPicks({}); setRound(round + 1); }}><RotateCcw size={14} /> Try again</button>
         </div>
       )}
@@ -167,7 +167,7 @@ function CoreStart({ s, next }) {
     <>
       <div className="lesson-start" style={{ marginTop: 0, marginBottom: 14 }}>
         <span style={{ fontSize: "2rem" }} aria-hidden="true">📖</span>
-        <div className="grow"><b>Start skill {s.n}: {s.title}</b><div className="small">Short cards, then a 2-question quiz · about 4 min</div></div>
+        <div className="grow"><b>Start skill {s.n}: {s.title}</b><div className="small">Short cards, then a 3-question quiz · about 4 min</div></div>
         <button className="btn" onClick={() => setOpen(true)}><Play size={16} /> Start</button>
       </div>
       {open && <LessonPlayer deck={deck} onClose={() => setOpen(false)}

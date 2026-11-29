@@ -4,3 +4,4 @@ public/pyodide
 .env
 .env.*
 !.env.example
+public/ocr

@@ -1,6 +1,6 @@
 // Home dashboard: welcome, stats with weekly trends, continue learning, current step + next up,
 // 7-day activity chart, recommended courses, and the founder section.
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { BookOpen, Target, Flame, Star, ArrowRight, Play, ArrowUpRight, Lock, CheckCircle2, Mic, Terminal, FileSearch, ClipboardCheck, Route as RouteIcon } from "lucide-react";
 import { SKILLS, PY_MODULES } from "../data/catalog.js";
 import { useStore, skillResult, streak } from "../lib/store.js";
@@ -12,6 +12,46 @@ import { useProgram } from "./Program.jsx";
 import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import { matchTheme } from "../visual/themes.js";
 import { photoUrl } from "../components/PageHero.jsx";
+import { setKit } from "../lib/store.js";
+import { BellRing, CalendarPlus } from "lucide-react";
+
+// A daily recurring calendar event with an alert, so the phone's own calendar reminds the learner.
+function studyIcs(time) {
+  const [h, m] = time.split(":").map(Number);
+  const d = new Date(); d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1);
+  const p = (n) => String(n).padStart(2, "0");
+  const local = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(h)}${p(m)}00`;
+  const end = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p((h + (m + 30 >= 60 ? 1 : 0)) % 24)}${p((m + 30) % 60)}00`;
+  const url = location.href.split("#")[0];
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI Talent Academy//Study reminder//EN", "BEGIN:VEVENT", `UID:study-${Date.now()}@ai-talent-academy`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, `DTSTART:${local}`, `DTEND:${end}`, "RRULE:FREQ=DAILY", "SUMMARY:AI Talent Academy: study time", `DESCRIPTION:30 minutes: your next Bootcamp day, a practice session or a lesson. ${url}`, `URL:${url}`, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Time to study", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+}
+
+function Today({ st, bday, bs }) {
+  const ymd = (t) => new Date(t).toISOString().slice(0, 10);
+  const today = ymd(Date.now()), yest = ymd(Date.now() - 86400000);
+  const days = st.days || [];
+  const items = [];
+  if (!days.includes(today) && days.includes(yest)) items.push([Flame, `Keep your ${streak(st.days)}-day streak: do one lesson or practice session today.`, "#/practice"]);
+  if (bday) items.push([BookOpen, `Bootcamp Day ${bday.n}: ${bday.title}${bs?.tried ? ` (${bs.right}/${bs.qa} right so far)` : ""}`, `#/bootcamp/${bday.n}`]);
+  const waiting = (st.kit?.tracker || []).filter((r) => (Date.now() - (r.edited || r.at)) / 86400000 > 14 && ["Applied", "Interview done", "Under review", "Assessment"].includes(r.status));
+  if (waiting.length) items.push([BellRing, `${waiting.length} application${waiting.length > 1 ? "s have" : " has"} waited 2+ weeks: follow up politely.`, "#/setup/tracker"]);
+  const lastLog = (st.kit?.worklog || [])[0];
+  if (lastLog && (Date.now() - new Date(lastLog.date).getTime()) / 86400000 > 7) items.push([CalendarPlus, "No work logged for a week. Add your recent sessions while you remember them.", "#/setup/worklog"]);
+  const [time, setTime] = useState(st.kit?.studyTime || "19:00");
+  const addCal = () => { setKit("studyTime", time); const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([studyIcs(time)], { type: "text/calendar" })), download: "ai-talent-study-reminder.ics" }); a.click(); };
+  return (
+    <section className="card">
+      <div className="dash-head"><h2>Today</h2></div>
+      {items.length ? items.map(([I, t, h]) => <a key={t} className="dash-rec" href={h}><span className="dash-stat-ico blue"><I size={16} /></span><span className="grow small">{t}</span><ArrowUpRight size={15} className="faint" /></a>)
+        : <p className="small muted" style={{ margin: 0 }}>You're all caught up. Keep the habit going with a short practice session.</p>}
+      <div className="dash-remind">
+        <span className="small"><b>Daily reminder</b> in your phone's calendar</span>
+        <div className="row" style={{ gap: 6 }}><input type="time" className="input" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Reminder time" /><button className="btn sm" onClick={addCal}><CalendarPlus size={14} /> Add</button></div>
+        {st.kit?.studyTime && <span className="small faint">Added for {st.kit.studyTime}. Open the downloaded file to save it.</span>}
+      </div>
+    </section>
+  );
+}
 import { bootcampProgress, dayStats } from "./Bootcamp.jsx";
 import { DAYS } from "../bootcamp/days.js";
 
@@ -141,6 +181,7 @@ export default function Dashboard() {
         </div>
 
         <aside className="dash-side">
+          <Today st={st} bday={bday} bs={bs} />
           {program.current && <section className="card dash-current">
             <div className="small faint">Current step · {steps[curIdx]?.stage}</div>
             <b className="dash-current-title">{program.current.title}</b>

@@ -24,7 +24,7 @@ const HELPERS = [
   { icon: Search, name: "Search", text: "The search bar at the top (or Ctrl K) finds any lesson, practice task, interview or test." },
   { icon: Lightbulb, name: "Explain mode", text: "Tap the lightbulb, then tap any text for a simple line-by-line explanation with examples." },
   { icon: Bot, name: "Ask AI", text: "The Ask AI button answers questions about the work and the site, in simple words." },
-  { icon: Smartphone, name: "Phone or computer", text: "Everything works on a phone. On a computer you get a side menu; on a phone, the bar at the bottom and More." },
+  { icon: Smartphone, name: "Phone or computer", text: "Everything works on a phone. On a computer you get a side menu; on a phone, the bar at the bottom and More. Install it as an app (Install the app button, or Add to Home Screen on iPhone) and lessons you've opened work offline." },
 ];
 
 const STARTS = [
