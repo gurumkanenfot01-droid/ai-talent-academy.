@@ -1801,3 +1801,6 @@ body.li-lock { overflow: hidden; }
 .li-promo-light b { color: var(--text); } .li-promo-light .muted { color: var(--muted) !important; } .li-promo-light .eyebrow { color: var(--brand) !important; }
 .grid.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 860px) { .grid.g3 { grid-template-columns: 1fr; } }
+.mk-pic { margin: 14px 0; text-align: center; }
+.mk-pic img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow); }
+.mk-pic figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }

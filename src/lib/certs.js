@@ -1,6 +1,15 @@
 // Certificate data + drawing on a canvas (downloadable as PNG).
 import { PARTS, SKILLS, PY_PARTS, PY_MODULES } from "../data/catalog.js";
 import { partResult, overall } from "./store.js";
+import { QA } from "../bootcamp/qa.js";
+
+// 7-Day Bootcamp: a day is complete when read and 70% of its task bank is right.
+function bootcampCert(st) {
+  const days = [1, 2, 3, 4, 5, 6, 7].map((n) => { const qa = QA[n] || []; const right = qa.filter((_, i) => st.path?.[`boot:${n}:q${i}`] === 1).length; const read = st.path?.[`boot:${n}:read`]; return { right, total: qa.length, read, done: !!read && qa.length > 0 && right / qa.length >= 0.7 }; });
+  const right = days.reduce((a, d) => a + d.right, 0), total = days.reduce((a, d) => a + d.total, 0);
+  const t = Math.max(0, ...days.map((d) => (typeof d.read === "number" ? d.read : 0)));
+  return { key: "bootcamp", title: "AI Training Roles: 7-Day Bootcamp", subtitle: "Introduction to AI training, skills, CV, LinkedIn, setup, accounts and interviews", unlocked: days.every((d) => d.done), progress: days.filter((d) => d.done).length / 7, score: total ? right / total : 0, date: t ? new Date(t) : new Date(), color: "#2563EB", major: true };
+}
 
 function certId(name, key) {
   let h = 2166136261;
@@ -29,7 +38,7 @@ export function certificateList(st, name) {
   });
   const o = overall(st);
   list.push({ key: "all", title: "AI Talent Professional", subtitle: `All ${SKILLS.length} modules`, unlocked: o.passed === o.total, progress: o.passed / o.total, score: o.score, date: completedAt(SKILLS, st), color: "#F2603F", major: true });
-  return [...list, ...pyList].map((c) => ({ ...c, id: certId(name || "", c.key) }));
+  return [bootcampCert(st), ...list, ...pyList].map((c) => ({ ...c, id: certId(name || "", c.key) }));
 }
 
 export function drawCertificate(canvas, cert, name) {

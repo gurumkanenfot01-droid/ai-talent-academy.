@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Copy, Check, CheckCircle2, Circle, FileText, Lightbulb, ShieldCheck, Plus, Trash2, Mic, Eye, Volume2, ArrowRight, Users, ListChecks, Mail, CalendarDays, AlertTriangle, Sparkles } from "lucide-react";
 import PageHero from "../components/PageHero.jsx";
 import { ROLES12, role12ById, ROLE_QS, COMMON_QS, BRIDGES } from "../bootcamp/roles.js";
-import { useStore, savePath } from "../lib/store.js";
+import { useStore, savePath, setKit, getState } from "../lib/store.js";
 import { speak, stopSpeaking } from "../components/Walkthrough.jsx";
 
 function CopyBtn({ text, label = "Copy" }) {
@@ -27,6 +27,7 @@ function Check1({ id, label, detail }) {
 const MAP = [["Marked scripts with a marking scheme", "Rating with a rubric"], ["Wrote model answers", "Writing ideal responses"], ["Proofread or edited documents", "Reviewing and rewriting AI text"], ["Checked invoices, records or data", "Fact-checking and attention to detail"], ["Followed company procedures", "Following guidelines"], ["Reported problems to a supervisor", "Flagging tasks"], ["Trained new staff", "Understanding quality standards"], ["Explained things to customers or students", "Clear written explanations"], ["Tested products or code", "Evaluating outputs"]];
 const GPT_PROMPT = "The second attachment is the CV I want to optimise. The first attachment is the CV I want to use as a model. Look at the background and experience in the second CV and rewrite it for an AI training role, using the layout and style of the first CV. Keep it to 2 pages. Do not add unnecessary information. Do not invent jobs, dates, degrees, certificates, numbers or skills I don't have. Make it a CV that Mercor, micro1 and other AI training platforms would accept.";
 
+const CV_IMG = { generalist: "d3-p012-006", education: "d3-p014-007", finance: "d3-p016-008", legal: "d3-p018-009", coding: "d3-p020-010", data: "d3-p022-011", marketing: "d3-p024-012", engineering: "d3-p026-013", writing: "d3-p028-014", agriculture: "d3-p030-015", chemistry: "d3-p032-016", hausa: "d3-p034-017" };
 export function SampleCvs() {
   const [id, setId] = useState("generalist");
   const [why, setWhy] = useState(true);
@@ -39,6 +40,7 @@ export function SampleCvs() {
       <div className="row wrap" style={{ gap: 8, marginTop: 14 }}><a className="btn sm" href="#/cvlab">← Back to CV Lab</a><a className="btn sm" href="#/bootcamp/3">Day 3: CV Optimisation</a></div>
       <section className="card stack" style={{ marginTop: 16 }}>
         <RolePicker value={id} onChange={setId} />
+        <figure className="mk-pic" style={{ margin: 0 }}><a href={`bootcamp/${CV_IMG[id]}.webp`} target="_blank" rel="noreferrer"><img src={`bootcamp/${CV_IMG[id]}.webp`} alt={`Full sample CV: ${r.name}`} loading="lazy" /></a><figcaption>The full sample CV for {r.name} (fictional details). Tap to open it full size. Below: every point explained.</figcaption></figure>
         <div className="kit-cv">
           <div className="cv-doc">
             <div className="cv-doc-name">Nenfot Jabari</div>
@@ -154,15 +156,19 @@ const TKEY = "ata-tracker-v1";
 const loadT = () => { try { return JSON.parse(localStorage.getItem(TKEY) || "[]"); } catch { return []; } };
 
 function Tracker() {
-  const [rows, setRows] = useState(loadT);
+  const st = useStore();
+  const rows = st.kit?.tracker || [];
+  // one-time move of rows saved by the older, device-only tracker
+  useEffect(() => { const old = loadT(); if (old.length) { const have = new Set((getState().kit?.tracker || []).map((r) => r.id)); setKit("tracker", [...old.filter((r) => !have.has(r.id)), ...(getState().kit?.tracker || [])]); try { localStorage.removeItem(TKEY); } catch { /* ignore */ } } }, []);
   const [f, setF] = useState({ platform: "Mercor", role: "", status: "Applied", next: "" });
-  const save = (r) => { setRows(r); try { localStorage.setItem(TKEY, JSON.stringify(r)); } catch { /* ignore */ } };
+  const save = (r) => setKit("tracker", r);
+  const remove = (id) => { setKit("removed", [...(getState().kit?.removed || []), id]); save(rows.filter((x) => x.id !== id)); };
   const STATUS = ["Applied", "Interview done", "Assessment", "Under review", "Offer", "Active", "Not selected"];
   const old = (r) => (Date.now() - r.at) / 86400000 > 14 && ["Applied", "Interview done", "Under review", "Assessment"].includes(r.status);
   return (
     <section className="card stack" style={{ marginTop: 16 }}>
       <div className="row"><ListChecks size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Application tracker</h2><span className="chip">{rows.length}</span></div>
-      <p className="small muted" style={{ margin: 0 }}>One row per application. Check it for 10 minutes a day; follow up on anything waiting more than 2 weeks. Saved on this device.</p>
+      <p className="small muted" style={{ margin: 0 }}>One row per application. Check it for 10 minutes a day; follow up on anything waiting more than 2 weeks. Saved with your progress, and synced to your account when you're signed in.</p>
       <div className="kit-tform">
         <select className="input" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })}>{["Mercor", "micro1", "Handshake AI", "Outlier", "Workada", "Mindrift", "Pareto AI", "OpenTrain AI", "RWS TrainAI", "Other"].map((p) => <option key={p}>{p}</option>)}</select>
         <input className="input" placeholder="Role (e.g. AI Response Evaluator)" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })} />
@@ -173,8 +179,8 @@ function Tracker() {
       {rows.map((r) => (
         <div key={r.id} className={`kit-trow${old(r) ? " old" : ""}`}>
           <div className="grow"><b>{r.platform}</b> · {r.role}<div className="small faint">{new Date(r.at).toLocaleDateString()}{r.next ? ` · Next: ${r.next}` : ""}{old(r) ? " · Waiting 2+ weeks: follow up politely" : ""}</div></div>
-          <select className="input" value={r.status} onChange={(e) => save(rows.map((x) => (x.id === r.id ? { ...x, status: e.target.value } : x)))}>{STATUS.map((s) => <option key={s}>{s}</option>)}</select>
-          <button className="icon-btn" aria-label="Delete" onClick={() => save(rows.filter((x) => x.id !== r.id))}><Trash2 size={15} /></button>
+          <select className="input" value={r.status} onChange={(e) => save(rows.map((x) => (x.id === r.id ? { ...x, status: e.target.value, edited: Date.now() } : x)))}>{STATUS.map((s) => <option key={s}>{s}</option>)}</select>
+          <button className="icon-btn" aria-label="Delete" onClick={() => remove(r.id)}><Trash2 size={15} /></button>
         </div>
       ))}
     </section>

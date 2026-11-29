@@ -90,7 +90,8 @@ export function RateTool({ task, r, set }) {
     <>
       <div className="sim-instr"><Info size={15} /> Rate the response on each dimension, then give an overall score that agrees with your ratings.</div>
       <Inputs task={task} />
-      <div className="sim-pane"><div className="sim-label">Response</div><div className="sim-text">{task.response}</div></div>
+      {task.scene && <div className="sim-scene"><div className="sim-label">Image</div><Zoom label="the image"><EmojiScene scene={task.scene} label="Image" /></Zoom></div>}
+      <div className="sim-pane"><div className="sim-label">{task.scene ? "AI caption" : "Response"}</div><div className="sim-text">{task.response}</div></div>
       <div className="stack" style={{ marginTop: 16 }}>
         {task.dims.map((d) => (
           <div key={d.id} className="dim-row">
@@ -258,6 +259,7 @@ export function WriteTool({ task, r, set }) {
     <>
       <div className="sim-instr"><Info size={15} /> {task.brief}</div>
       {task.prompt && <Inputs task={task} />}
+      {task.scene && <div className="sim-scene"><div className="sim-label">Image</div><Zoom label="the image"><EmojiScene scene={task.scene} label="Image to describe" /></Zoom></div>}
       {task.audio && <div className="sim-pane" style={{ marginTop: 10 }}><div className="sim-label">Audio clip</div>
         <div className="row wrap" style={{ gap: 8 }}><button className="btn primary sm" onClick={() => speak(task.audio)}><Volume2 size={15} /> Play the audio</button><span className="small muted">Play it as many times as you need. On real projects you'd use headphones and slow playback.</span></div></div>}
       {(task.context || []).map((c) => <div key={c.label} className="sim-pane" style={{ marginTop: 10 }}><div className="sim-label">{c.label}</div><div className="sim-text" style={{ whiteSpace: "pre-wrap" }}>{c.text}</div></div>)}

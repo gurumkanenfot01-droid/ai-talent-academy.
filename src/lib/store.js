@@ -5,7 +5,7 @@ import { SKILLS, PASS_MARK } from "../data/catalog.js";
 import { supa } from "./supa.js";
 
 const KEY = "ata-progress-v1";
-const blank = () => ({ tasks: {}, cv: { levels: {} }, days: [], practice: { answers: {}, sessions: [], current: null }, classroom: {}, path: {}, updated: 0 });
+const blank = () => ({ tasks: {}, cv: { levels: {} }, days: [], practice: { answers: {}, sessions: [], current: null }, classroom: {}, path: {}, kit: {}, updated: 0 });
 let state = load();
 const subs = new Set();
 let userId = null;
@@ -15,7 +15,7 @@ function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || "{}");
     const b = blank();
-    return { ...b, ...raw, practice: { ...b.practice, ...(raw.practice || {}) }, classroom: raw.classroom || {}, path: raw.path || {} };
+    return { ...b, ...raw, practice: { ...b.practice, ...(raw.practice || {}) }, classroom: raw.classroom || {}, path: raw.path || {}, kit: raw.kit || {} };
   } catch { return blank(); }
 }
 function emit() { subs.forEach((f) => f()); }
@@ -83,6 +83,12 @@ export function savePath(key, value) {
   persist();
 }
 
+// Small synced collections (e.g. the application tracker).
+export function setKit(key, value) {
+  state = { ...state, kit: { ...(state.kit || {}), [key]: value }, updated: Date.now() };
+  persist();
+}
+
 export function resetProgress() { state = blank(); persist(); }
 
 // ---- derived values ----
@@ -132,7 +138,13 @@ function merge(a, b) {
     const x = a.path?.[k], y = b.path?.[k];
     if (x && y && typeof x === "object" && typeof y === "object") path[k] = (x.best ?? x.score ?? 0) >= (y.best ?? y.score ?? 0) ? x : y;
   }
-  return { tasks, cv, days, practice, classroom, path, updated: Math.max(a.updated || 0, b.updated || 0) };
+  // career kit (application tracker): union of rows by id, newest copy of each row wins
+  const ta = a.kit?.tracker || [], tb = b.kit?.tracker || [];
+  const rows = new Map();
+  for (const r of [...ta, ...tb]) { const o = rows.get(r.id); if (!o || (r.edited || r.at || 0) >= (o.edited || o.at || 0)) rows.set(r.id, r); }
+  const removed = new Set([...(a.kit?.removed || []), ...(b.kit?.removed || [])]);
+  const kit = { ...(older.kit || {}), ...(newer.kit || {}), tracker: [...rows.values()].filter((r) => !removed.has(r.id)).sort((x, y) => y.at - x.at), removed: [...removed].slice(-500) };
+  return { tasks, cv, days, practice, classroom, path, kit, updated: Math.max(a.updated || 0, b.updated || 0) };
 }
 
 async function pushCloud() {

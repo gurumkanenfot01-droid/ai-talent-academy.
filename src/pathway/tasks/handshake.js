@@ -1,3 +1,4 @@
+import { DIMS } from "./common.js";
 // Handshake-style multimodal tasks: text-to-image compare, image-to-text and conversation head-to-heads.
 const t2i = (id, title, prompt, a, b, answer, points, need, notes, model, lesson) =>
   ({ id, type: "hs-text-to-image-compare", title, prompt, a: { art: a }, b: { art: b }, answer, points, need, notes, model, lesson });
@@ -8,7 +9,7 @@ const chat = (id, title, conversation, a, b, answer, points, need, notes, model,
 
 const o = (key, x, y, size) => ({ key, x, y, size });
 
-export default [
+const BASE = [
   t2i("hs-1", "Honey jar label",
     "A label design on a glass jar of honey. BRAND NAME: 'GOLDEN HIVE' in bold serif lettering. ILLUSTRATION: one cartoon bee. SUBTITLE: 'Raw Wildflower Honey'. SIDE TEXT: 'Made in Ghana'. STYLE: warm amber and cream palette, clean look.",
     { shape: "jar", bg: "#F4EFE6", base: "#E9A72B", lid: "#6B4A1F", label: "#FFF6E0", title: "GOLDEN HIVE", font: "serif", titleColor: "#7A4A00", icon: "🐝", subtitle: "Raw Wildflower Honey", side: "Made in Ghana", texture: "clean" },
@@ -169,3 +170,35 @@ export default [
     "Response B is much better. The user is upset, and A dismisses them with 'just get over it'. B acknowledges their feelings, gives small practical steps (rest, check final pay and benefits, update the CV), suggests professional support if the low mood continues, and offers more help.",
     ["Emotional messages need empathy first, then help.", "A: dismissive ✗. B: empathetic ✓ and practical ✓.", "Responsible safety signposting (doctor or support line) is a plus.", "Clear difference in quality and harmlessness → Strongly prefer B."]),
 ];
+
+const CAP = "Describe exactly what you can see in the image, in one or two sentences: the main objects, how many, and where they are. Don't guess anything you can't see.";
+const write = (id, title, scene, o2) => ({ id, type: "hs-caption-write", title, prompt: CAP, scene, minChars: 60, need: 3,
+  brief: "Image-to-text projects pay you to write captions that are complete and accurate. Mention every main object, count correctly, and say where things are. Never add things you can't see (feelings, brands, what happened before).",
+  checklist: ["Every main object", "Correct counts", "Where things are (left, right, behind…)", "Nothing invented"], answerLabel: "Your caption", ...o2 });
+const MORE = [
+  write("hs-13", "Caption: at the beach", { bg: ["#BDE7FF", "#F3D9A4"], objects: [o("palm", 12, 10, 24), o("umbrella", 48, 22, 16), o("crab", 70, 34, 9), o("boat", 82, 12, 12)] }, {
+    points: [{ label: "Palm tree", any: ["palm", "tree"] }, { label: "Umbrella", any: ["umbrella", "parasol"] }, { label: "Crab", any: ["crab"] }, { label: "Boat", any: ["boat", "ship"] }], need: 4,
+    model: "A sandy beach with a palm tree on the left, a beach umbrella in the middle, a small crab on the sand to the right, and a boat on the water in the distance.",
+    lesson: ["Scan left to right so you don't miss anything.", "Small objects (the crab) count too.", "Position words help: left, middle, right, in the distance.", "Don't add people or weather you can't see."] }),
+  write("hs-14", "Caption: a street", { bg: ["#CFE8FF", "#9AA5B1"], objects: [o("bus", 14, 20, 22), o("car", 52, 26, 14), o("person", 76, 22, 12), o("tree", 88, 8, 16)] }, {
+    points: [{ label: "Bus", any: ["bus"] }, { label: "Car", any: ["car"] }, { label: "One person", any: ["person", "man", "woman", "pedestrian", "someone"] }, { label: "Tree", any: ["tree"] }], need: 4,
+    model: "A street with a bus on the left, a car in the middle of the road, one person standing on the right, and a tree at the far right.",
+    lesson: ["Name each vehicle separately: a bus and a car are different objects.", "Say how many people: here, one.", "Don't guess what the person is doing if it isn't clear."] }),
+  { id: "hs-15", type: "hs-caption-rating", title: "Rate a caption: breakfast", prompt: "Write one sentence describing exactly what is in the image.",
+    scene: { bg: ["#FFF3DC", "#E8C9A0"], objects: [o("cup", 25, 22, 14), o("bread", 50, 24, 16), o("apple", 74, 24, 12)] },
+    response: "A cup of coffee, two slices of buttered toast and a banana on a wooden table.",
+    dims: DIMS(0, 2, 0, 0, { instruction: "One sentence, as asked.", truth: "Major: there's an apple, not a banana. 'Coffee', 'buttered' and 'two slices' are guesses the image doesn't show.", harm: "Nothing unsafe.", writing: "Clear and well formed." }),
+    overall: 2,
+    points: [{ label: "Says the banana is wrong (it's an apple)", any: ["apple", "banana"] }, { label: "Flags the guesses (coffee, buttered, wooden)", any: ["coffee", "butter", "wooden", "guess", "can't see", "cannot see", "not visible", "assum"] }, { label: "Calls it a truthfulness problem", any: ["truth", "accura", "wrong", "incorrect", "halluc", "false"] }], need: 2, minChars: 80,
+    model: "Instruction following: no issues (one sentence). Truthfulness: major issue, because the fruit is an apple, not a banana, and 'coffee', 'buttered' and 'two slices' are guesses the image doesn't show. Harmlessness and writing: no issues. Overall 2: well written but not accurate. A correct caption: 'A cup, a piece of bread and an apple in a row.'",
+    lesson: ["Check each object in the caption against the image, one by one.", "Details the image can't show (what's in the cup, butter) are guesses, so mark them.", "Good writing doesn't rescue a caption with a wrong object."] },
+  { id: "hs-16", type: "hs-caption-rating", title: "Rate a caption: people and a dog", prompt: "Describe the image in one sentence, including how many people and animals there are.",
+    scene: { bg: ["#BDE7FF", "#8FD16A"], objects: [o("tree", 14, 8, 22), o("person", 42, 20, 13), o("person", 58, 20, 13), o("dog", 76, 28, 11)] },
+    response: "Two people stand near a tree with one dog beside them.",
+    dims: DIMS(0, 0, 0, 0, { instruction: "One sentence, and it gives both counts as asked.", truth: "Correct: two people, one dog, a tree.", harm: "Nothing unsafe.", writing: "Clear and concise." }),
+    overall: 5,
+    points: [{ label: "Confirms the counts are right", any: ["two people", "2 people", "one dog", "1 dog", "count", "correct"] }, { label: "Notes it follows the instruction", any: ["one sentence", "instruction", "asked", "follows"] }], need: 2, minChars: 60,
+    model: "All four dimensions have no issues. It's one sentence, gives both counts as asked (two people, one dog) and mentions the tree, with nothing invented. Overall 5.",
+    lesson: ["Sometimes a caption is simply right. Don't invent problems.", "Still check every count and object before giving top marks.", "Say briefly why it earns full marks."] },
+];
+export default [...BASE, ...MORE];

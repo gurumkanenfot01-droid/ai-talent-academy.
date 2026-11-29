@@ -55,14 +55,18 @@ export default function Certificates() {
     <div className="page">
       <div className="eyebrow">Certificates</div>
       <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>Your certificates</h1>
-      <p className="muted">Complete every module in a part (70%+ each) to earn its certificate. Finish all 40 for the AI Talent Professional certificate.</p>
+      <p className="muted">Complete every module in a part (70%+ each) to earn its certificate. Finish all 40 for the AI Talent Professional certificate, and all 7 Bootcamp days for the Bootcamp certificate.</p>
       <div className="field" style={{ maxWidth: 420, marginTop: 16 }}>
         <label htmlFor="cert-name">Name on certificates</label>
         <input id="cert-name" className="input" value={st.cv.name || ""} placeholder={auth.profile?.full_name || "Your full name"} onChange={(e) => updateCv({ name: e.target.value })} />
       </div>
-      <h2 style={{ marginTop: 32 }}>AI Platform Skills</h2>
+      <h2 style={{ marginTop: 32 }}>7-Day Bootcamp</h2>
       <div className="grid g2" style={{ marginTop: 16 }}>
-        {certs.filter((c) => c.course !== "python").reverse().map((c) => <Cert key={c.key} cert={c} name={name} />)}
+        {certs.filter((c) => c.key === "bootcamp").map((c) => <Cert key={c.key} cert={c} name={name} />)}
+      </div>
+      <h2 style={{ marginTop: 40 }}>AI Platform Skills</h2>
+      <div className="grid g2" style={{ marginTop: 16 }}>
+        {certs.filter((c) => c.course !== "python" && c.key !== "bootcamp").reverse().map((c) => <Cert key={c.key} cert={c} name={name} />)}
       </div>
       <h2 style={{ marginTop: 40 }}>Python Programming</h2>
       <div className="grid g2" style={{ marginTop: 16 }}>

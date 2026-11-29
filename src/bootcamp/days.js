@@ -14,6 +14,7 @@ AI (Artificial Intelligence) means computer programs that can do things that nor
 1. Reading: the AI reads billions of sentences and learns how words usually follow each other.
 2. People teach it: reading isn't enough. The AI can still be wrong, rude, unsafe or unclear, so people show it good examples, rate its answers and correct its mistakes.
 3. It improves: from thousands of human ratings, it learns which answers people prefer.
+> pic: d1-p002-000.webp | How a chatbot learns: it reads, people teach it, it improves.
 > example: Asked "What is 15% of 200?", a chatbot answers "20". A trainer marks it wrong and writes: "15% of 200 is 30, because 10% is 20 and 5% is 10, and 20 + 10 = 30." After many corrections like this, it gets better at percentages.
 ## Why AI makes mistakes
 - It predicts words. It doesn't "know" facts the way people do.
@@ -36,6 +37,7 @@ AI training is any work where people help an AI learn: by rating, writing, corre
 | Transcription | Turn speech into text | Type out a 2-minute audio clip exactly |
 | Translation and language review | Check AI answers in another language | Fix an unnatural Hausa sentence |
 | Code review | Check AI-written code | Run the code, find the bug, explain the fix |
+> pic: d1-p004-001.webp | A preference-rating task: read the prompt, compare A and B, choose, then justify.
 ## What a working day looks like
 1. Log in to the project's task page.
 2. Re-read the guidelines and any updates.
@@ -69,7 +71,9 @@ AI training is any work where people help an AI learn: by rating, writing, corre
 - You apply to talent networks or open roles. Most roles need an AI interview of about 20 minutes; some add assessments.
 - If you fit, you get an invitation to a project. You accept, sign a contract and start.
 1. Explore jobs: search with simple words ("evaluator", "maths", "Hausa", "finance"). Read the full post before you click Apply.
+> pic: d1-p009-002.webp | Mercor's Explore jobs page (illustration).
 2. Build your profile: upload your CV as a PDF. Mercor fills in your profile; check and fix every field. Add your LinkedIn, city and country, and hours per week.
+> pic: d1-p010-003.webp | Your profile: check every field Mercor fills in from your CV.
 > careful: Your profile, CV and LinkedIn must tell the same story: same titles, same dates.
 | Talent network | Open role |
 | A pool of people for one field, e.g. "Mathematics Talent Network" | One project with set dates, hours and pay |
@@ -81,15 +85,19 @@ AI training is any work where people help an AI learn: by rating, writing, corre
 3. Keywords such as "review and rate AI answers", "explanations of errors", "attention to detail": use them on your CV only if they're true for you.
 4. Requirements: be honest. If you don't meet them, don't apply, or apply as a generalist.
 5. Process: tells you which tests are coming, so you can prepare.
+> pic: d1-p011-004.webp | Reading a job post: title, hours and pay, keywords, requirements, process.
 > try: Practice post A, AI Writing Reviewer: review AI essays and emails for grammar, clarity and tone; needs excellent written English, proofreading, attention to detail; AI interview + short writing test. Post B, Software Engineer (AI Code Evaluation): 3+ years coding, strong Python, code review and unit tests; AI interview + coding assessment. Post C, Yoruba Language Expert: native Yoruba, fluent English; AI interview in English and Yoruba. For each, write the role type, three keywords, one requirement and the tests.
 ## Part 8. Interviews, assessments and invitations
 - The AI interview: an AI interviewer asks you questions on video, recorded and transcribed, usually about 20 minutes, about your CV, your field and situations ("Tell me about a time…").
+> pic: d1-p013-005.webp | The AI interview: camera on, one question at a time.
 - You do each interview type once; the result is reused for other roles that use the same interview.
 - A practice interview is free and unlimited and doesn't affect your applications.
 - You can retake up to 3 times across related applications, and hiring managers can see how many retakes you took. Save retakes for technical problems.
 > careful: Never use ChatGPT or any AI tool to write or judge your answers during the interview. It's against Mercor's rules and can end your application. Grammar checkers in written parts are allowed.
 - Assessments: short tests (writing, domain quiz, coding) in the Assessments tab, each with a time limit. Read the instructions fully and find a quiet time.
+> pic: d1-p014-006.webp | The Assessments tab: each test with its time limit.
 - The invitation: an offer by email and on the site. Usual next steps: accept → sign contract → verify ID → set up payment → onboarding. Offers can expire, so reply quickly.
+> pic: d1-p014-007.webp | An invitation: read the start date, hours, pay and next steps.
 > simple: Practise. Interview once. Do the tests. Watch your email. Accept fast.
 ## Part 9. Contracts, pay, quality and tax
 - Mercor work is contract work, not a permanent job. Projects start and end; there may be gaps, so apply to several roles and platforms.
@@ -97,6 +105,7 @@ AI training is any work where people help an AI learn: by rating, writing, corre
 - Reviewers check your work. Careful work keeps you on projects; rushed work can get you removed. Following the guidelines exactly is the best way to keep a high score.
 - Tax: AI training income is usually self-employed income. UK: register for Self Assessment with HMRC. Elsewhere: check your local rules.
 > more: Keep a work log (date, platform, project, hours, pay) from your first day. It makes tax returns easy and shows which platforms pay best for your time.
+> pic: d1-p015-008.webp | A simple work log for tax and for seeing which work pays best.
 ## Part 10. Mercor rules: do's and don'ts
 | Do | Don't |
 | Use your real name, country and work history | Use a fake location, VPN or someone else's account |
@@ -109,6 +118,7 @@ AI training is any work where people help an AI learn: by rating, writing, corre
 | Follow project guidelines exactly | Guess when unsure; skip or flag instead |
 ## Part 11. Choosing your 3 roles
 Pick three doors: a generalist safety net, your field, and your language.
+> pic: d1-p017-009.webp | Choose your 3 roles: safety net, your field, your language.
 | Person | Background | Three roles |
 | Amina | BA English, no field job yet | AI Response Evaluator · AI Writing Reviewer · Hausa Language Reviewer |
 | Tunde | Accountant, 6 years | AI Response Evaluator · Finance and Accounting Expert · Yoruba Language Reviewer |
@@ -149,6 +159,7 @@ Pick three doors: a generalist safety net, your field, and your language.
 | 8. Detail and consistency | Same problem, same score |
 | 9. Time and focus | Work steadily; skip or flag rather than guess |
 | 10. Computer basics | Typing, Docs, Sheets, shortcuts, screen sharing |
+> pic: d2-p001-000.webp | The 10 must-know skills.
 ## Skill 1. Read and follow the guidelines
 Every project has a rule book, the guidelines: how to rate, what to look for, what to do in special cases. They can be 10–50 pages and are updated often. Reviewers score you against the guidelines, not your opinion, and most people who lose projects lose them because they didn't follow a rule.
 1. Read once quickly for the big picture: the project, what you rate, the score scale.
@@ -156,6 +167,7 @@ Every project has a rule book, the guidelines: how to rate, what to look for, wh
 3. Make a one-page cheat sheet.
 4. Check the cheat sheet on every task until you know it by heart.
 5. Read every update. Rules change; old habits cause errors.
+> pic: d2-p002-002.webp | Guidelines with the key rules highlighted, and a one-page cheat sheet.
 > example: Guideline "Responses must be under 150 words." The answer is excellent but 210 words: mark it down for the limit and say so. Guideline "Any unsafe advice must get a 1." The answer is helpful but tells the user to share their bank PIN with a "trusted helper": score 1. Guideline "Use British English": note "color" → "colour", "organize" → "organise".
 > simple: The rule book is the boss. Read it twice. Make a cheat sheet. Check it every time.
 ## Skill 2. Judge AI answers: the 6 checks
@@ -171,10 +183,12 @@ Every project has a rule book, the guidelines: how to rate, what to look for, wh
 3. Go through the 6 checks, tick or cross.
 4. Decide the score using the guidelines' scale.
 5. Write the justification.
+> pic: d2-p004-003.webp | A rubric check: tick each item, score, then justify.
 > example: "List the 4 nations of the United Kingdom." Answer: "England, Scotland, Wales and Ireland." Not correct: it should be Northern Ireland, so the score is low.
 > simple: Read the question. Read the answer. Check 6 things. Score. Explain.
 ## Skill 3. Explain why (justifications)
 Formula: [Which answer] is [better/worse] because [exact problem], and [second reason, if any]. Most projects want 1–3 sentences.
+> pic: d2-p006-004.webp | Weak vs strong justification: which one, exact problem, why it matters.
 - Name the exact problem ("gives 5 tips, not 3"), say where ("in the second bullet") and why it matters.
 - Be neutral (no "this is terrible") and match the score (don't write "minor issue" and give a 1).
 | Weak | Strong |
@@ -187,6 +201,7 @@ Formula: [Which answer] is [better/worse] because [exact problem], and [second r
 2. Check each one in a trusted source: official sites, encyclopaedias, textbooks, respected news.
 3. Use two sources for important facts.
 4. Write the correction clearly, with the right fact.
+> pic: d2-p007-005.webp | Fact-checking a claim against trusted sources.
 | Trusted | Weak |
 | Official government sites | Random blogs |
 | Encyclopaedias and textbooks | Social media posts |
@@ -200,6 +215,7 @@ A good prompt has one clear task, a reader and a format.
 | "Write a story." | "Write a 150-word story for 8-year-olds about a lost dog who finds his way home." |
 | "Help with maths." | "Solve 3x + 7 = 22 and show each step for a 13-year-old." |
 To make prompts harder: several steps, a hidden rule ("without the letter e"), or a common trap.
+> pic: d2-p009-006.webp | Writing a prompt with one task, a reader, a format and a tricky detail.
 > example: "A shop sells pens at 3 for £2. Sam buys 10 pens. Each pen outside a group of 3 costs 80p. How much does he pay?" Answer: 9 pens = 3 groups = £6, plus 80p = £6.80. Many chatbots wrongly say £6.67.
 ## Skill 6. Spot the 8 common AI mistakes
 | Mistake | Example |
@@ -211,6 +227,7 @@ To make prompts harder: several steps, a hidden rule ("without the letter e"), o
 | Bias | "Older people can't learn computers" |
 | Wrong tone | Slang in a business email |
 | Repetition or filler | Three paragraphs, one idea |
+> pic: d2-p011-007.webp | Spotting mistakes: a wrong fact and a missed instruction.
 > simple: Count. Calculate. Check. Ask "is it safe?" Ask "is it fair?"
 ## Skill 7. Clear English
 - Short sentences, one idea each. Simple words: "use" not "utilise".
@@ -222,15 +239,18 @@ To make prompts harder: several steps, a hidden rule ("without the letter e"), o
 | "At this point in time" | "Now" |
 ## Skill 8. Detail and consistency
 Small errors matter: a wrong unit, a wrong year, a missing "not". Read numbers twice. Same problem, same score, every time, all day; keep a short log of how you scored common problems.
+> pic: d2-p013-008.webp | A rating log keeps your scores consistent.
 > example: Tasks 31 and 32 both have one spelling mistake and are otherwise equal. You gave 4 and then 2. That's inconsistent; both should be 4.
 ## Skill 9. Time and focus
 - Learn the average time per task and aim for it without rushing. Work in focused blocks (e.g. 50 minutes, then a 10-minute break).
 - If you can't do a task well, skip or flag it the way the project says. A wrong answer hurts your quality score more than a skip.
+> pic: d2-p014-009.webp | Flagging a task that's outside your expertise.
 > example: A task asks you to rate advanced company tax law. You're a generalist and can't check it. You flag it as "Outside my expertise" with a short note. That's the professional choice.
 ## Skill 10. Computer basics
 - Typing: aim for 40+ words per minute; practise 10 minutes a day.
 - Google Docs and Sheets; tabs and windows (guidelines in one tab, the task in another); Ctrl + F to find words.
 - Screen sharing and camera; saving as PDF, renaming and uploading files.
+> pic: d2-p015-010.webp | 8 shortcuts every AI trainer uses.
 ## Putting it all together: one full task
 > example: Prompt: "In 3 short steps for a beginner, explain how to make a cup of tea with a teabag. Use British English." A gives 3 clear steps with one American spelling ("flavorful"). B gives 4 steps, adds a history paragraph and says brew for 30 minutes. Decision: A is much better. Justification: "A is much better: it gives 3 clear steps as asked, with only one American spelling ('flavorful'). B gives 4 steps instead of 3, adds an unrelated history paragraph, and wrongly says to brew for 30 minutes."
 > simple: Rules → read → check → decide → explain → log.
@@ -249,6 +269,7 @@ Small errors matter: a wrong unit, a wrong year, a missing "not". Read numbers t
     practice: [["Scan & optimise your CV", "#/cvlab"], ["12 sample CVs line by line", "#/cvlab/samples"], ["Learn your CV", "#/cvlab"]],
     body: `## Part 1. What CV optimisation means
 Optimising means changing your CV so it fits AI training roles: the same work history, told in a way AI training platforms understand. Platforms use AI to read CVs first, then an AI interviewer asks about your CV, so every line must be clear, true and full of the right keywords.
+> pic: d3-p002-000.webp | A weak CV: every red label is a problem to fix.
 > simple: Same you. Better words. Right keywords.
 ## Part 2. The 10 CV rules
 1. Two pages at most. One page is fine too.
@@ -261,6 +282,7 @@ Optimising means changing your CV so it fits AI training roles: the same work hi
 8. AI practice shown honestly, as training.
 9. Education and certificates: highest degree first; only certificates you really hold.
 10. Honesty: no fake jobs, dates, degrees or skills.
+> pic: d3-p003-001.webp | The parts of an AI training CV (2 pages max).
 | Leave out | Why |
 | Photo, date of birth, marital status, religion | Not needed; can cause unfair judgement |
 | Full home address | City and country are enough; keeps you safe |
@@ -306,12 +328,15 @@ Title "AI Training Practice (training programme)", the organisation and the real
 2. Upload the model CV first, then your old CV, and use the prompt below.
 3. Read the answer line by line. Put back anything it dropped; delete anything untrue.
 4. Then add keywords from the job post you're applying for.
+> pic: d3-p009-003.webp | The right order: ChatGPT first, keywords last.
 > note: Prompt to copy: "The second attachment is the CV I want to optimise. The first attachment is the CV I want to use as a model. Look at the background and experience in the second CV and rewrite it for an AI training role, using the layout and style of the first CV. Keep it to 2 pages. Do not add unnecessary information. Do not invent jobs, dates, degrees, certificates, numbers or skills I don't have. Make it a CV that Mercor, micro1 and other AI training platforms would accept."
+> pic: d3-p009-005.webp | Upload the model CV first, then your old CV, with the prompt.
 > careful: AI tools sometimes add made-up numbers ("improved results by 40%"). Delete any number you can't prove.
 - Check the result: all jobs, dates and years are there; titles are true; nothing invented; AI practice shown as training; 2 pages or less; job-post keywords added at the end.
 - Format: simple font (Calibri or Arial), size 10–11; no tables, columns, text boxes or graphics; save as PDF named Firstname_Lastname_CV.pdf.
 ## Part 8. Twelve sample CVs
 Twelve sample CVs (Generalist, Mathematics, Finance, Legal, Coding, Data, Marketing, Engineering, Writing, Agriculture, Chemistry and Hausa) show every experience point with the reason it works. Open them in CV Lab → Sample CVs and copy the shape of the one closest to your role, with your own true details.
+> pic: d3-p012-006.webp | Sample CV 1, Generalist (fictional details). See all 12 in CV Lab → Sample CVs.
 ## Must-know short version
 - Two pages max. AI training title. City and country only.
 - Summary: role + years + skills + AI practice, in 3–4 lines. Core skills: 8–12 true keywords.
@@ -330,6 +355,7 @@ Twelve sample CVs (Generalist, Mathematics, Finance, Legal, Coding, Data, Market
 - Platforms may check it (Outlier lets you link your LinkedIn when you sign up), and a full, matching profile shows you're real.
 - Your link goes on your CV, so reviewers will click it.
 > simple: Your LinkedIn is your CV online. They must tell the same story.
+> pic: d4-p002-000.webp | A complete profile: banner, headline, About, experience, skills.
 | Part | What to do |
 | Photo | Clear face, plain background |
 | Banner | 3–4 keywords |
@@ -345,11 +371,13 @@ Twelve sample CVs (Generalist, Mathematics, Finance, Legal, Coding, Data, Market
 - Banner: put 3–4 keywords on it, e.g. "AI Training · Response Evaluation · Fact-Checking". Make one free on Canva (search "LinkedIn banner").
 ## Part 3. The headline
 The headline shows under your name everywhere. You have 220 characters. Formula: [AI training title] | [2 key skills] | [your strength or field].
+> pic: d4-p005-001.webp | Before and after: a headline recruiters can find.
 | Role | Sample headline |
 | Generalist | AI Training Evaluator \\| Response Evaluation and Fact-Checking \\| Clear Written Feedback |
 | Education | AI Education Specialist \\| Mathematics Teacher (8 yrs) \\| Step-by-Step Explanations |
 | Coding | AI Code Evaluator \\| Python and JavaScript Developer \\| Code Review and Debugging |
 | Hausa | Hausa Language Specialist \\| English–Hausa Translator \\| AI Response Evaluation |
+> pic: d4-p005-002.webp | Editing your headline (220 characters max).
 ## Part 4. The About section
 1. Who you are: your role and years of experience.
 2. What you do well: skills and keywords, with one real example.
@@ -366,11 +394,14 @@ Aim for 150–250 words, short paragraphs, first person.
 - Certifications: only courses you've finished, with issuer, date and link.
 ## Part 7. Custom link and Open to Work
 1. Me → View profile → Edit public profile & URL → change it to your name (e.g. linkedin.com/in/nenfotjabari) and put it on your CV.
+> pic: d4-p010-003.webp | Set a short custom link and put it on your CV.
 2. Open to → Finding a new job: titles AI Trainer, AI Evaluator, Data Annotator, Content Reviewer (plus your field); location Remote; type Contract, Part-time.
+> pic: d4-p010-004.webp | Open to Work: AI roles, remote, contract.
 ## Part 8. Recommendations, networking and posting
 - Ask 1–2 people who know your work for a short recommendation, and make it easy by saying what to mention.
 - Connect with classmates, former colleagues and people in AI training, with a short note.
 - Optional: one short post a week about what you're learning, e.g. "3 things I check in every AI answer".
+> pic: d4-p012-005.webp | A short learning post (never share project work).
 ## Part 9. Privacy and safety
 - Never share project tasks, prompts, client names or screenshots: projects are confidential.
 - Don't post your phone number or home address publicly.
@@ -390,6 +421,7 @@ Aim for 150–250 words, short paragraphs, first person.
     practice: [["Setup checklist", "#/setup"], ["Test camera & mic in a practice interview", "#/interviews/live"]],
     body: `## Part 1. Laptop and browser
 - You need a laptop or desktop. Many interviews and tests don't work on phones; Mercor doesn't support phone browsers.
+> pic: d5-p001-000.webp | Honest setup: what you need.
 - Install the latest Google Chrome and keep it updated (Menu ⋮ → Help → About Google Chrome). Close other apps before interviews and keep the laptop plugged in.
 | Aim for | Why |
 | Laptop under about 6 years old | Smooth video and many tabs |
@@ -400,11 +432,15 @@ Aim for 150–250 words, short paragraphs, first person.
 1. Test your camera: face fully visible and clear.
 2. Record 10 seconds of speech and play it back: clear, no echo?
 3. Allow Chrome: Settings → Privacy and security → Site settings → Camera / Microphone, pick the right devices, and allow interview sites.
+> pic: d5-p003-002.webp | Allow the camera and microphone in Chrome's site settings.
 > simple: Light in front. Camera at eye level. Whole face in the picture.
+> pic: d5-p003-003.webp | Light in front, camera at eye level, whole face visible.
 - Turn off VPN, ad blockers and privacy extensions before interviews (Mercor asks for this). Switch grammar tools off for spoken interviews.
+> pic: d5-p005-004.webp | Your interview corner.
 ## Part 3. Internet and backup
 Aim for 10+ Mbps download and 3+ Mbps upload for video, with mobile data you can hotspot as a backup.
 > example: Upload shows 1.8 Mbps. Move closer to the router, ask others at home to pause streaming, or use your phone's hotspot.
+> pic: d5-p006-006.webp | A speed test: aim for 10+ down and 3+ up.
 > careful: If your internet drops during an interview, reconnect quickly and use the Help option. On Mercor, retakes are for real technical problems like this.
 ## Part 4. Phone number and email
 - Use your own mobile number, registered in your name, in the country where you live (UK: any UK mobile; Nigeria: a line registered with your own NIN). Many platforms reject internet (VoIP) numbers.
@@ -419,8 +455,10 @@ Aim for 10+ Mbps download and 3+ Mbps upload for video, with mobile data you can
 | Other countries | Passport is the safest choice |
 1. Lay the ID flat on a dark, plain surface, in good light with no flash glare.
 2. All four corners visible, sharp, not blurry. Some checks also ask for a selfie or short video.
+> pic: d5-p009-007.webp | ID photos: flat, sharp, all four corners; not blurry or cut off.
 > careful: Use only your own real ID. Never edit an ID, use someone else's or buy "verified" details. It's fraud and platforms detect it.
 The name on your ID, CV, LinkedIn, platform profile, phone number and bank account must match. Small differences can delay ID checks and payments.
+> pic: d5-p010-008.webp | Do your names match? Fix any ✘ before applying.
 ## Part 6. Payment and tax
 - Each platform pays its own way; read its payment help page. Common methods: bank transfer, PayPal, Payoneer, Wise, Stripe. The payment account name must match your verified name.
 | Platform | Payout (check the platform's page) |
@@ -429,11 +467,13 @@ The name on your ID, CV, LinkedIn, platform profile, phone number and bank accou
 | Outlier | Set up in the worker dashboard after onboarding |
 | Mindrift | Reported to use Payoneer |
 | Pareto AI | Reported to use PayPal |
+> pic: d5-p011-009.webp | Setting up a payout method in your own name.
 - AI training income is usually self-employed income. UK: register for Self Assessment with HMRC and keep records. Elsewhere: check your local rules.
 ## Part 7. Location rules: no VPN, proxy, RDP or fake numbers
 - Each platform accepts workers from certain countries only, and checks your ID country, internet location (IP), phone number and bank country. They must all match.
 - Outlier's policy forbids using a VPN to hide that you're in a restricted country; Mercor asks you to turn VPNs off for interviews. A remote desktop (RDP) or proxy to appear elsewhere breaks the same rules.
 > simple: Be where you are. Use your own number, ID and bank. Fake locations get accounts closed and pay held back.
+> pic: d5-p013-010.webp | Why we don't use a proxy, RDP or fake numbers.
 | Platform | UK | Nigeria | Where to check |
 | Mercor | Yes (roles may set limits) | Yes (roles may set limits) | Each job post |
 | micro1 | Global; roles may set limits | Global; roles may set limits | Each job post |
@@ -473,6 +513,7 @@ The name on your ID, CV, LinkedIn, platform profile, phone number and bank accou
 4. Explore jobs: search for your 3 roles and read each post fully, then Apply.
 5. Take the free practice interview first (Assessments tab), then the AI interview for each role type, then any assessments.
 6. Watch your email for an offer: accept → contract → ID → payment → onboarding.
+> pic: d6-p003-000.webp | Creating a Mercor account.
 ## Part 3. micro1
 1. Go to micro1.ai, open the jobs or experts page and choose a role that matches your skill.
 2. Create your account and upload your CV.
@@ -480,19 +521,23 @@ The name on your ID, CV, LinkedIn, platform profile, phone number and bank accou
 4. Use the Interview Prep tool and watch the short demo.
 5. Take the AI interview with Zara, micro1's AI recruiter: field questions plus scenarios, with a short data or coding exercise for some roles.
 6. If you don't pass, ask for feedback. If matched, complete onboarding, ID and payment.
+> pic: d6-p004-001.webp | micro1: choose your strongest core skill.
 ## Part 4. Workada
 Apply on workada.com with your details, LinkedIn and CV. If shortlisted you get a real interview, then onboarding and training, then a project team with a team lead and weekly check-ins. Pay is per approved task or project. It doesn't list eligible countries publicly, so check before applying.
+> pic: d6-p005-002.webp | Applying on Workada.
 ## Part 5. Handshake AI
 1. Go to the Handshake AI Fellowship page and sign up with email or Google (connecting a school is optional).
 2. Verify your phone with the code sent by text and answer the work authorisation questions honestly.
 3. Complete your expertise and profile; upload your CV as a PDF under 50 MB; accept the terms and contractor agreement.
 4. Complete identity verification and Stripe payout setup while you wait for a project invitation by email.
+> pic: d6-p006-003.webp | Handshake AI: verify your phone and answer work authorisation honestly.
 > careful: Handshake asks about US work authorisation. International applicants should read the "International fellows" help article first. Never tick "Yes" if it isn't true.
 ## Part 6. Outlier
 1. Check the country list first (Outlier's working location policy).
 2. Sign up on outlier.ai, upload your CV and link your LinkedIn.
 3. Verify your ID through Persona (about 5–10 minutes; review can take 1–2 days). The ID must be from the country you work in.
 4. Choose your strongest 5–10 real skills, then take short video skill screenings.
+> pic: d6-p007-004.webp | Outlier onboarding: country check, ID, real skills.
 > simple: Check country. Sign up. ID. Real skills only. Pass screenings.
 ## Part 7. Other platforms
 | Platform | What it is | Notes |
@@ -503,6 +548,7 @@ Apply on workada.com with your details, LinkedIn and CV. If shortlisted you get 
 > careful: Never pay to get a job. Ignore anyone selling "verified accounts" or "guaranteed placements".
 ## Part 8. Keep a tracker, fix problems
 One row per application: platform, date, role, status, next step. Check it for 10 minutes a day and follow up on anything waiting more than 2 weeks.
+> pic: d6-p009-005.webp | An application tracker. Use the one in Get set up → Tracker.
 | Problem | Fix |
 | OTP code not arriving | Check signal, wait 2 minutes, resend; use a real mobile number |
 | ID check failed | Retake the photo (flat, sharp, 4 corners, no glare); the name must match |
@@ -555,10 +601,16 @@ One row per application: platform, date, role, status, next step. Check it for 1
 | Domain quiz | Questions in your field | Revise basics; read each question twice |
 | Coding test | Fix or write code | Run it; test edge cases; explain the fix |
 | Video screening | Short recorded answers on a skill | Main point, one example, clear close |
+> pic: d7-p002-000.webp | A preference-rating assessment.
 - Writing and rewriting: fix facts first, then clarity, then count words for the limit.
 - Image to text: describe only what you can see, big things first, then details. No guessing.
 - Coding: test normal inputs and edge cases (empty, zero, very large, wrong type); explain what fails, why and the fix.
 - Domain quizzes: revise basics for 30 minutes; watch for "not", "always", "except".
+> pic: d7-p003-001.webp | A rewrite question: fix facts first, then clarity, then the word limit.
+> pic: d7-p003-002.webp | Image labelling: tight boxes; this one is too loose.
+> pic: d7-p004-003.webp | Image to text: describe only what you can see.
+> pic: d7-p004-005.webp | A coding assessment: run it, test edge cases, explain the fix.
+> pic: d7-p005-006.webp | A video skill screening.
 > careful: Don't use ChatGPT or other AI tools in assessments or interviews unless the instructions clearly allow it. Platforms check, and it can end your application.
 ## Part 2. The answer method
 1. Main point first: answer the question in your first sentence.
@@ -566,6 +618,7 @@ One row per application: platform, date, role, status, next step. Check it for 1
 3. 60–90 seconds per answer.
 4. No long silences: use a bridge phrase.
 5. Close clearly: "That's my answer."
+> pic: d7-p006-007.webp | Answer shape: Point → STAR → Close, in 60–90 seconds.
 > example: "Tell me about a time you found a mistake others missed." "I check details carefully, and I once caught a costly error. At Brightline Telecoms, a customer's refund was set to go out twice. My job was to close the case. Before closing, I checked the payment record against the case notes, saw the duplicate, stopped it and told my supervisor. We saved the refund amount and added a check step for the team. That's my answer."
 ## Part 3. Bridge phrases
 | Situation | Say |
@@ -581,6 +634,8 @@ One row per application: platform, date, role, status, next step. Check it for 1
 | Workada | Real interview, then training | Talk about detail, guidelines and teamwork |
 | Handshake AI | Project-based selection; may ask for samples | Clean work samples; complete onboarding training carefully |
 | Outlier | Short video skill screenings | Real skills only; main point first; one example |
+> pic: d7-p010-009.webp | The AI interview screen.
+> pic: d7-p010-010.webp | Zara, micro1's AI recruiter, asking a scenario question.
 > example: Zara scenario: the shorter answer has a wrong fact; the longer one is correct but slightly over the word limit. "I'd prefer the longer, correct answer, but still mark it down for the limit. A factual error is more serious than a small length problem, because it can mislead the user. That's my answer."
 ## Part 5. Common questions and role questions
 The interview playbook has 10 common questions and 2 role-specific questions for each of 12 roles, all with model answers. Practise them out loud, then do the AI recruiter interview built from your CV.
@@ -595,6 +650,7 @@ The interview playbook has 10 common questions and 2 role-specific questions for
 2. Record yourself on your laptop camera and score it: main point first, STAR, 60–90 seconds, no long silences, clear close.
 3. Fix the weak parts and record again.
 4. Take the free Mercor practice interview, then your first real interview.
+> pic: d7-p016-011.webp | A mock interview scorecard: fix the ✘ items and record again.
 - 30 minutes before: laptop charged and plugged in, latest Chrome, VPN and blockers off, camera and mic tested, light in front, quiet room, phone silent, water nearby, CV open to remind you (not to read from), backup data ready.
 - After: note the hard questions (don't share them), update your tracker, ask for feedback if you don't pass, practise and keep applying.
 ## Must-know short version

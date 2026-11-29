@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, CheckCircle2, Circle, ArrowRight, ArrowLeft, Clock, Eye, Check, X, ListChecks, BookOpen, Target, RotateCcw, Rocket, Volume2 } from "lucide-react";
 import PageHero, { photoUrl } from "../components/PageHero.jsx";
-import Markup, { headings, slug } from "../components/Markup.jsx";
+import Markup, { headings, slug, parseMarkup } from "../components/Markup.jsx";
+import LessonVideo from "../components/visual/LessonVideo.jsx";
+import { lessonSlides } from "../visual/slides.js";
 import { DAYS, dayByN } from "../bootcamp/days.js";
 import { QA } from "../bootcamp/qa.js";
 import { useStore, savePath } from "../lib/store.js";
@@ -31,7 +33,8 @@ function Overview() {
         stats={[[`${p.done}/7`, "days complete"], ["185", "practice questions"], ["12", "sample CVs"]]}>
         <a className="btn primary" href={`#/bootcamp/${next.n}`}><Rocket size={16} /> {p.done ? "Continue" : "Start"} Day {next.n}: {next.short}</a>
       </PageHero>
-      <div className="notice" style={{ marginTop: 14 }}><BookOpen size={15} /> Each day: read the notes, answer the task bank (reveal each explanation and mark yourself), then do the homework and the practice on this site. A day is complete when you've read it and got 70% of its questions right. All days are open; any order works.</div>
+      {p.done === 7 && <a className="fb-note ok" href="#/certificates" style={{ marginTop: 14, textDecoration: "none" }}><CheckCircle2 size={16} /><span><b>Bootcamp complete!</b> Your certificate is ready to download in Certificates →</span></a>}
+      <div className="notice" style={{ marginTop: 14 }}><BookOpen size={15} /> Each day: read the notes, answer the task bank (reveal each explanation and mark yourself), then do the homework and the practice on this site. A day is complete when you've read it and got 70% of its questions right. Finish all 7 for your Bootcamp certificate. All days are open; any order works.</div>
       <div className="boot-days">
         {DAYS.map((d, i) => {
           const s = p.days[i];
@@ -98,6 +101,19 @@ function TaskBank({ n }) {
   );
 }
 
+// A short narrated video per day: each part's opening content, its warnings and its plain-English summary.
+function daySlides(d) {
+  const sections = [];
+  for (const b of parseMarkup(d.body)) {
+    if (b.t === "h") { if (/must-know/i.test(b.text)) break; sections.push({ title: b.text.replace(/^Part \d+\.\s*/, ""), blocks: [], n: 0 }); continue; }
+    const s = sections[sections.length - 1]; if (!s) continue;
+    if (b.t === "call" && (b.kind === "careful" || b.kind === "simple")) s.blocks.push({ t: b.kind === "careful" ? "warn" : "tip", x: b.text });
+    else if (s.n < 1 && (b.t === "p" || b.t === "ul" || b.t === "ol")) { s.blocks.push(b.t === "p" ? { t: "p", x: b.text } : { t: "list", x: b.items.slice(0, 4) }); s.n++; }
+    else if (s.n < 1 && b.t === "table") { s.blocks.push({ t: "list", x: b.rows.slice(0, 4).map((r) => `${r[0]}: ${r[1] || ""}`) }); s.n++; }
+  }
+  return lessonSlides({ title: `Day ${d.n}: ${d.title}`, summary: d.goal, sections: sections.map(({ title, blocks }) => ({ title, blocks: blocks.slice(0, 3) })) });
+}
+
 function DayPage({ n }) {
   const st = useStore();
   const d = dayByN[n];
@@ -107,7 +123,7 @@ function DayPage({ n }) {
   if (!d) return <div className="page card">That day doesn't exist. <a href="#/bootcamp">All days</a></div>;
   const s = dayStats(st, n);
   const prev = dayByN[n - 1], next = dayByN[n + 1];
-  const plain = d.body.replace(/^##\s+/gm, "").replace(/^>\s*\w+:\s*/gm, "").replace(/^\|.*$/gm, "").replace(/^[-\d.]+\s+/gm, "");
+  const plain = d.body.replace(/^> pic:.*$/gm, "").replace(/^##\s+/gm, "").replace(/^>\s*\w+:\s*/gm, "").replace(/^\|.*$/gm, "").replace(/^[-\d.]+\s+/gm, "");
   return (
     <div className="page boot-page">
       <a href="#/bootcamp" className="btn ghost sm"><ArrowLeft size={16} /> All 7 days</a>
@@ -126,6 +142,7 @@ function DayPage({ n }) {
           <a href="#homework" onClick={(e) => { e.preventDefault(); document.getElementById("homework")?.scrollIntoView({ behavior: "smooth" }); }}><b>Homework</b></a>
         </aside>
         <div className="stack" style={{ minWidth: 0 }}>
+          <LessonVideo key={n} title={`Video lesson: Day ${d.n}`} slides={daySlides(d)} />
           <section className="card"><Markup src={d.body} />
             <div className="row wrap" style={{ gap: 8, marginTop: 16 }}>
               {s.read ? <span className="chip ok-chip"><CheckCircle2 size={13} /> Marked as read</span> : <button className="btn primary" onClick={() => savePath(`boot:${n}:read`, Date.now())}><Check size={16} /> I've read today's notes</button>}

@@ -60,7 +60,7 @@ function build() {
   for (const r of ROLES) add("Interview", r.name, r.blurb, `#/interviews/${r.id}`, [...r.focus, ...r.pool.map((x) => x.text)].join(" "));
   for (const t of TESTS) add("Assessment", t.title, t.blurb, "#/assessments", `${t.level} test screening`);
   for (const [title, sub, href, text] of PAGES) add("Page", title, sub, href, text);
-  for (const d of DAYS) add("Bootcamp", `Day ${d.n}: ${d.title}`, d.goal, `#/bootcamp/${d.n}`, d.body.replace(/[#>|]/g, " ").slice(0, 6000));
+  for (const d of DAYS) add("Bootcamp", `Day ${d.n}: ${d.title}`, d.goal, `#/bootcamp/${d.n}`, d.body.replace(/^> pic:.*$/gm, "").replace(/[#>|]/g, " ").slice(0, 6000));
   return out;
 }
 

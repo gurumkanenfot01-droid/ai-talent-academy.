@@ -16,6 +16,8 @@ export const TYPES = {
   "hs-text-to-image-compare": { name: "Text-to-image compare", tool: "compare", limitMin: 6 },
   "hs-image-to-text-h2h": { name: "Image-to-text head-to-head", tool: "compare", limitMin: 5 },
   "hs-conversation-response-h2h": { name: "Conversation response head-to-head", tool: "compare", limitMin: 6 },
+  "hs-caption-write": { name: "Image caption writing", tool: "write", limitMin: 5 },
+  "hs-caption-rating": { name: "Image caption rating", tool: "rate", limitMin: 6 },
   "ol-dimension-rating": { name: "Dimension rating", tool: "rate", limitMin: 8 },
   "ol-side-by-side": { name: "Side-by-side preference", tool: "compare", limitMin: 6 },
   "ol-ideal-response": { name: "Ideal response rewrite", tool: "rewrite", limitMin: 10 },
