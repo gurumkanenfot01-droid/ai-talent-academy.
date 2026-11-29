@@ -1,7 +1,7 @@
 // The live task workflow: brief → pick task type (timer starts) → do the task →
 // submit → confirm time → feedback. Modelled on how timed AI-training projects run.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Pin, CheckSquare, Timer, Pause, Play, X, CheckCircle2, XCircle, MinusCircle, Volume2, RotateCcw, ArrowRight, ListChecks, Loader2 } from "lucide-react";
+import { Lightbulb, AlertTriangle, Pin, CheckSquare, Timer, Pause, Play, X, CheckCircle2, XCircle, MinusCircle, Volume2, RotateCcw, ArrowRight, ListChecks, Loader2 } from "lucide-react";
 import { TOOLS, canSubmit, Conversation } from "./Tools.jsx";
 import DesignArt from "./DesignArt.jsx";
 import EmojiScene from "../practice/EmojiScene.jsx";
@@ -26,10 +26,31 @@ function useTimer(running) {
   return [secs, setSecs];
 }
 
+const WHAT = {
+  interview: "You'll answer an interview question in writing or out loud, like an AI interview.",
+  rubric: "You'll grade an AI answer against a checklist (rubric): mark each item met or not met, then explain why.",
+  compare: "You'll compare two AI answers, choose which is better on a 5-point scale, and explain why.",
+  rate: "You'll rate one AI answer on several dimensions (accuracy, instructions, safety, writing).",
+  rewrite: "You'll rewrite a weak AI answer into the ideal one.",
+  write: "You'll write expert content from scratch: a prompt, a rubric or an ideal answer.",
+};
 function Brief({ step, task }) {
   const tool = task.typeName;
+  const [why, setWhy] = useState(false);
   return (
     <>
+      <section className="sim-box sim-explain">
+        <h3><Lightbulb size={17} color="var(--brand)" /> What is this page?</h3>
+        <p style={{ margin: "4px 0 8px" }}>This is a <b>practice copy of a real AI-training task screen</b>. Real platforms show the same parts: instructions, a list of task types, a timer and the task itself. It's here so the real thing feels familiar.</p>
+        <ol className="sim-steps">
+          <li><b>Read</b> the instructions below.</li>
+          <li><b>Click the highlighted task type</b> (<code>{task.type}</code>, “{tool}”) in the box further down. That starts your {task.limitMin}-minute timer.</li>
+          <li><b>Do the task.</b> {WHAT[task.tool] || ""}</li>
+          <li><b>Submit.</b> You'll get a score, what you got right and wrong, a model answer and a short lesson.</li>
+        </ol>
+        <button className="btn sm ghost" onClick={() => setWhy(!why)}>{why ? "Hide" : "What are “task types” and “certified”?"}</button>
+        {why && <p className="small muted" style={{ margin: "8px 0 0" }}>On real projects each kind of work has a code (a “task type”). You pass a short test for each one; once you pass, you're <b>certified</b> for it. You may only work on types you're certified for, and you must select the type you're doing so your time is paid correctly. The “not certified” codes are here on purpose, so you learn not to click them.</p>}
+      </section>
       <section className="sim-box">
         <h3><AlertTriangle size={17} color="var(--c-amber)" /> Important</h3>
         <ol>
@@ -61,15 +82,15 @@ function TypePicker({ step, task, onPick, picked }) {
   return (
     <section className="sim-box">
       <h3><CheckSquare size={17} color="var(--ok)" /> Please select the task type you're working on from the approved list below.</h3>
-      <div className="small muted" style={{ margin: "4px 0 10px" }}>Your assigned task: <b>{task.typeName}</b></div>
+      <div className="small muted" style={{ margin: "4px 0 10px" }}>Your assigned task: <b>{task.typeName}</b>. Click the matching code (<code>{task.type}</code>) to start.</div>
       <div className="type-list">
         {certified.map((k) => (
           <button key={k} className={`type-chip${picked === k ? " on" : ""}`} disabled={!!picked} onClick={() => {
             if (k !== task.type) setWarn(`"${TYPES[k].name}" is certified, but it isn't the task you were assigned. On real projects your time is tracked against the task type you select, so always pick the matching one.`);
             else { setWarn(null); onPick(k); }
-          }}>{picked === k && "✓ "}<code>{k}</code></button>
+          }}>{picked === k && "✓ "}<code>{k}</code> <span className="small muted">{TYPES[k].name}</span>{!picked && k === task.type && <span className="type-hint">← Click this one: it matches your task</span>}</button>
         ))}
-        {others.map((k) => <button key={k} className="type-chip locked" disabled={!!picked} onClick={() => setWarn(`"${k}" isn't in your certified list. Never work on uncertified task types; that time may not be paid.`)}><code>{k}</code> <span className="faint small">not certified</span></button>)}
+        {others.map((k) => <button key={k} className="type-chip locked" disabled={!!picked} onClick={() => setWarn(`"${k}" isn't in your certified list. Never work on uncertified task types; that time may not be paid.`)}><code>{k}</code> <span className="faint small">{TYPES[k].name} · not certified</span></button>)}
       </div>
       {warn && <div className="notice" style={{ marginTop: 10 }}>{warn}</div>}
     </section>

@@ -251,7 +251,25 @@ export function RewriteTool({ task, r, set }) {
   );
 }
 
-export const TOOLS = { compare: CompareTool, rate: RateTool, rubric: RubricTool, interview: InterviewTool, rewrite: RewriteTool };
+// Expert writing tasks (write a prompt, a rubric or a golden response from scratch).
+export function WriteTool({ task, r, set }) {
+  const [ex, setEx] = useState(false);
+  return (
+    <>
+      <div className="sim-instr"><Info size={15} /> {task.brief}</div>
+      {task.prompt && <Inputs task={task} />}
+      {(task.context || []).map((c) => <div key={c.label} className="sim-pane" style={{ marginTop: 10 }}><div className="sim-label">{c.label}</div><div className="sim-text" style={{ whiteSpace: "pre-wrap" }}>{c.text}</div></div>)}
+      {task.checklist && <div className="callout tip" style={{ marginTop: 12 }}><Lightbulb size={16} /><span><b>A strong answer includes:</b> {task.checklist.join(" · ")}</span></div>}
+      {task.example && <div style={{ marginTop: 10 }}><button className="btn sm ghost" onClick={() => setEx(!ex)}><Lightbulb size={14} /> {ex ? "Hide" : "Show"} a worked example (different topic)</button>
+        {ex && <div className="sim-pane" style={{ marginTop: 8 }}><div className="sim-label">Worked example</div><div className="sim-text" style={{ whiteSpace: "pre-wrap" }}>{task.example}</div></div>}</div>}
+      <div style={{ marginTop: 16 }}>
+        <Feedback value={r.text || ""} onChange={(text) => set({ text })} min={task.minChars ?? 150} label={task.answerLabel || "Your answer"} hint={task.hint || ""} placeholder={task.placeholder || ""} />
+      </div>
+    </>
+  );
+}
+
+export const TOOLS = { compare: CompareTool, rate: RateTool, rubric: RubricTool, interview: InterviewTool, rewrite: RewriteTool, write: WriteTool };
 
 export function canSubmit(task, r) {
   const n = (r.text || "").trim().length >= (task.minChars ?? (task.tool === "rubric" ? 80 : 100));
