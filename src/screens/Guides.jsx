@@ -9,6 +9,7 @@ import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import LessonVideo from "../components/visual/LessonVideo.jsx";
 import { lessonSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
+import LectureVideos from "../components/LectureVideos.jsx";
 
 export const GUIDE_ICONS = { Scale, SlidersHorizontal, ListChecks, PenLine, SearchCheck, Tags, ImageIcon, MessageSquareText, Mic };
 
@@ -46,6 +47,7 @@ export function GuidePage({ id }) {
         <div className="grow"><div className="eyebrow">How to do the task</div><h1 style={{ marginTop: 6, fontSize: "clamp(1.7rem, 5vw, 2.4rem)" }}>{g.title}</h1></div>
       </div>
       <p className="muted">{g.what}</p>
+      <LectureVideos lectureKey={`guide:${g.id}`} />
       <div className="row wrap small faint" style={{ gap: 14 }}><span><Clock size={14} style={{ verticalAlign: -2 }} /> {g.time}</span><span>{g.steps.length} steps</span></div>
       <div style={{ marginTop: 14 }}><LessonPhoto theme={matchTheme(g.title, g.what)} title={g.title} seed={g.id} height={200} /></div>
       <div style={{ marginTop: 16 }}><LessonVideo key={g.id} title={`Video guide: ${g.title}`} slides={slides} /></div>

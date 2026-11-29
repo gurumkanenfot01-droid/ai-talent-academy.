@@ -18,6 +18,7 @@ import Locked, { NextStep } from "../components/Locked.jsx";
 import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
 import { coreDeck } from "../lesson/decks.js";
 import { Lock } from "lucide-react";
+import LectureVideos from "../components/LectureVideos.jsx";
 
 const passed = (st, s) => (st.path?.[s.id]?.best ?? 0) >= 1;
 const rating = (st, s) => st.path?.[`rate:${s.id}`] || null;
@@ -198,6 +199,7 @@ function SkillPage({ s, st, locks }) {
       <div className="eyebrow" style={{ marginTop: 12 }}>Group {s.group} · Skill {s.n} of 30 · Pathway Step {step.number}: {step.name}</div>
       <h1 style={{ fontSize: "2rem", marginTop: 6 }}>{s.title}</h1>
       <div style={{ marginTop: 16 }}>
+        <LectureVideos lectureKey={`core:${s.n}`} />
         <LessonVideo key={s.id} title={`Video lesson: ${s.title}`} slides={lessonSlides({
           title: s.title, summary: s.def,
           sections: [

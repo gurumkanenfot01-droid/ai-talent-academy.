@@ -42,7 +42,7 @@ export default function Account() {
     else if (mode === "in") res = await signIn(form.email.trim(), form.password);
     else res = await resetPassword(form.email.trim());
     setBusy(false);
-    if (res.error) return setMsg({ bad: true, text: res.error.message });
+    if (res.error) return setMsg({ bad: true, text: /INVITE_ONLY|saving new user/i.test(res.error.message) ? "This academy is invite-only. Ask your teacher to add your email to the class list, then try again." : res.error.message });
     if (mode === "up" && !res.data.session) setMsg({ text: "Check your email to confirm your account, then sign in." });
     if (mode === "reset") setMsg({ text: "If that email has an account, a reset link is on its way." });
   };

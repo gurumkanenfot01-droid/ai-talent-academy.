@@ -59,8 +59,20 @@ Good to know:
    ```sql
    update public.profiles set role = 'teacher' where email = 'you@example.com';
    ```
-3. Refresh the site: a **Teacher** tab appears with every learner's progress, the hardest modules and a CSV export.
+3. Refresh the site: **Teacher admin** appears in the sidebar (on phones under **More**).
 4. As teacher you can also: pin posts and write **Announcements** in Community, create **courses and lessons** in Classroom (paste YouTube, Vimeo, Loom or Google Drive video links), and add **live events** in Calendar. Members only see these after signing in.
+
+## 7. Teacher admin (manage students and lecture videos)
+If you set up Supabase **before** this feature existed, run `supabase/admin.sql` once (SQL Editor → New query → paste → Run). New setups get it from `setup-all.sql`.
+
+**Teacher admin** has five tabs:
+- **Overview:** number of students, who was active this week, Bootcamp completion per day (and the question missed most), students who need a nudge, and the hardest modules.
+- **Students:** every student with their Bootcamp, core skills, AI skills, Python, practice and pathway progress. Search, filter by cohort or status, sort, export to CSV. Tick students to **set a cohort, pause, activate, reset progress, remove or email** them. Click a name to see everything they've done, keep a **private note**, change their name or cohort, or make them a teacher.
+- **Add students:** add one student or paste a whole list (name, email per line). They get their name and cohort automatically when they sign up with that email. Copy the ready-made invitation or share it on WhatsApp.
+- **Lecture videos:** pick any lecture (7 Bootcamp days, 40 AI skill modules, every Python module, 30 core skills, role tracks, practice types, how-to guides, platform steps) and add a YouTube, Vimeo, Loom or Google Drive link, or upload a video file (up to 50 MB each on Supabase's free plan). Students see them on that lecture under **Videos from your teacher**. You can reorder, edit and delete. Tip: upload to YouTube as **Unlisted**.
+- **Settings:** **Invite-only** (only people on your class list can create an account) and an **announcement** shown at the top of every page.
+
+**Optional: invite emails and permanent deletes.** In Supabase open **Project Settings → API** and copy the **service_role** secret key. In Vercel open **Settings → Environment Variables**, add `SUPABASE_SERVICE_ROLE_KEY` with that value and **Redeploy**. Keep this key secret: never paste it anywhere else. Without it, "Remove" blocks the account instead of deleting it, and you share the sign-up link yourself.
 
 ## Learners
 Share the link. They create an account to save progress online, or just start learning (progress is then kept on that device only).

@@ -14,6 +14,7 @@ import { aiStatus, checkAnswerAi } from "../ai/client.js";
 import { useAuth } from "../lib/auth.js";
 import { Sparkles, Loader2, GraduationCap, PlayCircle, Plus } from "lucide-react";
 import { useData, listBootcampCourses, isTeacher } from "../community/api.js";
+import LectureVideos from "../components/LectureVideos.jsx";
 
 export function dayStats(st, n) {
   const qa = QA[n] || [];
@@ -162,6 +163,7 @@ function DayPage({ n }) {
           <a href="#homework" onClick={(e) => { e.preventDefault(); document.getElementById("homework")?.scrollIntoView({ behavior: "smooth" }); }}><b>Homework</b></a>
         </aside>
         <div className="stack" style={{ minWidth: 0 }}>
+          <LectureVideos lectureKey={`boot:${n}`} />
           <LessonVideo key={n} title={`Video lesson: Day ${d.n}`} slides={daySlides(d)} />
           <section className="card"><Markup src={d.body} />
             <div className="row wrap" style={{ gap: 8, marginTop: 16 }}>

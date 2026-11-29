@@ -4,6 +4,7 @@ import { Sparkles, Scale, Tags, BarChart3, PenLine, Languages, GraduationCap, Co
 import { trackById, trackSkills } from "../../data/roleTracks.js";
 import { useStore, skillResult } from "../../lib/store.js";
 import PageHero from "../../components/PageHero.jsx";
+import LectureVideos from "../../components/LectureVideos.jsx";
 
 export const TRACK_ICONS = { Sparkles, Scale, Tags, BarChart3, PenLine, Languages, GraduationCap, Code2, Cpu };
 
@@ -27,6 +28,7 @@ export default function RoleTrack({ id }) {
           {p.next && <a className="btn primary" href={`#/skill/${p.next.id}`}><PlayCircle size={16} /> {p.passed ? "Continue" : "Start"}: {p.next.title}</a>}
         </PageHero>
       </div>
+      <div style={{ marginTop: 16 }}><LectureVideos lectureKey={`track:${t.id}`} /></div>
       <section className="card stack" style={{ marginTop: 16 }}>
         <div className="row"><h2 className="grow" style={{ fontSize: "1.2rem" }}>Lessons</h2><span className="small faint">All open · recommended order</span></div>
         <ol className="track-list">

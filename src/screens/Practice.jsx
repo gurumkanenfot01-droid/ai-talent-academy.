@@ -20,6 +20,7 @@ import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import { matchTheme } from "../visual/themes.js";
 import Pip from "../components/Pip.jsx";
 import { speak } from "../components/Walkthrough.jsx";
+import LectureVideos from "../components/LectureVideos.jsx";
 
 const ICONS = { Scale, Tags, Image: ImageIcon, ScanText };
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -134,6 +135,7 @@ function Learn({ type }) {
       <div className="eyebrow" style={{ marginTop: 12 }}>Learn first</div>
       <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>{type.title}</h1>
       <p className="muted">{type.blurb}</p>
+      <LectureVideos lectureKey={`practice:${type.id}`} />
       <LessonPhoto theme={matchTheme(type.title, type.blurb)} title={type.title} seed={type.id} height={210} />
 
       <section className="section">

@@ -21,6 +21,7 @@ import SimpleExample from "../components/visual/SimpleExample.jsx";
 import { lessonSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
 import { Lightbulb, ListChecks } from "lucide-react";
+import LectureVideos from "../components/LectureVideos.jsx";
 
 const pctTxt = (x) => `${Math.round(x * 100)}%`;
 
@@ -91,6 +92,7 @@ function Learn({ step, nextTab, gates }) {
       {playing && <LessonPlayer deck={deck} onClose={() => setPlaying(false)}
         onFinish={() => gates.row.unlocked && savePath(`read:${step.id}`, Date.now())}
         nextHref={gates.row.unlocked ? nextTab : null} nextLabel={`Next: ${TAB_NAMES[nextTab.split("/").pop()]}`} />}
+      <LectureVideos lectureKey={`step:${step.id}`} />
       <LessonVideo key={step.id} title={`Video lesson: Step ${step.number} ${step.name}`} slides={lessonSlides({ title: `Step ${step.number}: ${step.name}`, summary: step.tagline, sections: step.learn.map(([h, t]) => ({ title: h, blocks: [{ t: "p", x: t }] })) })} />
       {step.learn.map(([h, text], i) => (
         <section key={i} className="card learn-card">

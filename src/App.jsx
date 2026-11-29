@@ -1,4 +1,5 @@
 import TranslateButton from "./components/TranslateButton.jsx";
+import Announcement, { Blocked } from "./components/Announcement.jsx";
 import { useEffect, useState } from "react";
 import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered, Users, UserCircle, Info, Rocket, ShieldCheck, Share2 } from "lucide-react";
 import Search, { openSearch } from "./components/Search.jsx";
@@ -60,7 +61,7 @@ function useTheme() {
   return [dark, () => setTheme(dark ? "light" : "dark")];
 }
 
-const CAREER = ["career", "cv", "certificates", "pictures", "account", "teacher", "cvlab", "credits"];
+const CAREER = ["career", "cv", "certificates", "pictures", "cvlab", "credits"];
 const INTERVIEWS = ["interviews", "interview"];
 const CLASSROOM = ["classroom", "modules", "python", "skill", "core"];
 const COMMUNITY = ["community", "calendar", "members"];
@@ -71,6 +72,7 @@ export default function App() {
   const { explainOn } = useAi();
   const auth = useAuth();
   const isTeacher = auth.profile?.role === "teacher";
+  const blocked = !isTeacher && ["suspended", "removed"].includes(auth.profile?.status) && route[0] !== "account";
   const [more, setMore] = useState(false);
   useBackClose(more, () => setMore(false));
   const top = CLASSROOM.includes(route[0]) ? "classroom" : COMMUNITY.includes(route[0]) ? "community" : CAREER.includes(route[0]) ? "career" : INTERVIEWS.includes(route[0]) ? "interviews" : route[0] || "";
@@ -89,7 +91,7 @@ export default function App() {
     case "cv": page = <Cv />; break;
     case "certificates": page = <Certificates />; break;
     case "account": page = <Account />; break;
-    case "teacher": page = <Teacher />; break;
+    case "teacher": page = <Teacher route={route} />; break;
     case "pictures": page = <Pictures />; break;
     case "credits": page = <Credits />; break;
     case "about": page = <About />; break;
@@ -131,6 +133,7 @@ export default function App() {
           <div className="side-label">Help & account</div>
           <a href="#/about" className={route[0] === "about" ? "on" : ""}><Info size={18} />About</a>
           <a href="#/account" className={route[0] === "account" ? "on" : ""}><UserCircle size={18} />Account</a>
+          {(isTeacher || !cloudEnabled) && <a href="#/teacher" className={route[0] === "teacher" ? "on" : ""} aria-current={route[0] === "teacher" ? "page" : undefined}><ShieldCheck size={18} />Teacher admin</a>}
         </div>
         <div className="side-card">
           <b>Keep going</b>
@@ -162,7 +165,7 @@ export default function App() {
       </header>
       <ExplainBar />
       <OfflineBar />
-      <main className="shell" id="main" tabIndex={-1}>{route[0] && <PageNav route={route} />}{page}
+      <main className="shell" id="main" tabIndex={-1}><Announcement />{blocked ? <Blocked status={auth.profile.status} /> : <>{route[0] && <PageNav route={route} />}{page}</>}
         <footer className="site-foot">AI Talent Academy · Founded by <b>Jabari Nenfot G</b> · <a href="#/about">About</a> · <a href="#/credits">Photo credits</a></footer>
       </main>
       <ExplainMode />
@@ -181,6 +184,7 @@ export default function App() {
             <a href="#/setup" onClick={() => setMore(false)}><span className="more-ico"><ShieldCheck size={22} /></span>Get set up</a>
             <a href="#/linkedin" onClick={() => setMore(false)}><span className="more-ico"><Share2 size={22} /></span>LinkedIn</a>
             <a href="#/about" onClick={() => setMore(false)}><span className="more-ico"><Info size={22} /></span>About</a>
+            {(isTeacher || !cloudEnabled) && <a href="#/teacher" onClick={() => setMore(false)}><span className="more-ico"><ShieldCheck size={22} /></span>Teacher admin</a>}
             {nav.filter(([p]) => !phoneMain.includes(p)).map(([p, label, , I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} onClick={() => setMore(false)}><span className="more-ico"><I size={22} /></span>{label}</a>)}
             <a href="#/cvlab" onClick={() => setMore(false)}><span className="more-ico"><FileText size={22} /></span>CV Lab</a>
             <a href="#/core" onClick={() => setMore(false)}><span className="more-ico"><Award size={22} /></span>Core skills</a>

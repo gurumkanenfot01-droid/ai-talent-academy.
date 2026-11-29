@@ -22,6 +22,7 @@ import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
 import { lessonDeck } from "../lesson/decks.js";
 import { Lock } from "lucide-react";
 import { openExplain } from "../components/ai/bus.js";
+import LectureVideos from "../components/LectureVideos.jsx";
 
 // Group the lesson into sections (one per heading) so each gets a picture and a simple example.
 function sections(blocks) {
@@ -165,6 +166,7 @@ export default function Skill({ id }) {
 
       <LessonStart skill={skill} list={list} i={i} playing={playing} setPlaying={setPlaying} labelAnswers={labelAnswers} onResult={onResult} next={next} lessonOpen={locks.lessonOpen} />
       <div style={{ marginTop: 22 }}>
+        <LectureVideos lectureKey={`skill:${skill.id}`} />
         <LessonVideo key={skill.id} title={`Video lesson: ${skill.title}`} slides={lessonSlides({ title: skill.title, summary: skill.summary, blocks: skill.blocks })} />
       </div>
 
