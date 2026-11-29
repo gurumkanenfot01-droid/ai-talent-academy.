@@ -191,11 +191,11 @@ export function Setup({ route }) {
   const st = useStore();
   const tab = route[1] || "checklist";
   const done = SETUP.filter(([k]) => st.path?.[`setup:${k}`]).length;
-  const TABS = [["checklist", "Honest setup", ShieldCheck], ["accounts", "Create accounts", Users], ["tracker", "Tracker & messages", ListChecks]];
+  const TABS = [["checklist", "Honest setup", ShieldCheck], ["accounts", "Create accounts", Users], ["tracker", "Tracker & messages", ListChecks], ["worklog", "Work log", CalendarDays], ["typing", "Typing test", Sparkles]];
   return (
     <div className="page narrow">
       <PageHero eyebrow="Get set up · From Days 5–6" title="Set up honestly, sign up everywhere you're accepted" photo="setup" accent="teal"
-        text="Device, phone, email, ID and payment ready in your own name; step-by-step sign-up for each platform; and a tracker for every application." stats={[[`${done}/${SETUP.length}`, "setup items done"]]} />
+        text="Device, phone, email, ID and payment ready in your own name; step-by-step sign-up for each platform; a tracker for every application; a work log for pay and tax; and a typing test." stats={[[`${done}/${SETUP.length}`, "setup items done"]]} />
       <nav className="cv-tabs" role="tablist" style={{ marginTop: 14 }}>{TABS.map(([id, l, I]) => <a key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} href={`#/setup${id === "checklist" ? "" : `/${id}`}`}><I size={15} /> {l}</a>)}</nav>
       {tab === "checklist" && <section className="card stack" style={{ marginTop: 16 }}>
         <h2 style={{ fontSize: "1.2rem" }}>Final setup checklist</h2>
@@ -215,6 +215,8 @@ export function Setup({ route }) {
           <Check1 id={`acct:${p.name}`} label={`I've created my ${p.name} account${p.name === "Others" ? "s" : ""}`} />
         </section>)}
       </>}
+      {tab === "worklog" && <WorkLog />}
+      {tab === "typing" && <TypingTest />}
       {tab === "tracker" && <>
         <Tracker />
         <section className="card stack" style={{ marginTop: 16 }}>
@@ -223,6 +225,83 @@ export function Setup({ route }) {
         </section>
       </>}
     </div>
+  );
+}
+
+
+// ---------------- Work log (Day 1 & 5: keep a log for tax and to see which work pays best) ----------------
+function WorkLog() {
+  const st = useStore();
+  const rows = st.kit?.worklog || [];
+  const today = new Date().toISOString().slice(0, 10);
+  const [f, setF] = useState({ date: today, platform: "Mercor", project: "", hours: "", pay: "" });
+  const cur = st.kit?.currency || "£";
+  const save = (r) => setKit("worklog", r);
+  const hours = rows.reduce((a, r) => a + (+r.hours || 0), 0), pay = rows.reduce((a, r) => a + (+r.pay || 0), 0);
+  const byP = Object.values(rows.reduce((m, r) => { const k = r.platform; m[k] = m[k] || { platform: k, hours: 0, pay: 0 }; m[k].hours += +r.hours || 0; m[k].pay += +r.pay || 0; return m; }, {})).sort((a, b) => b.pay / (b.hours || 1) - a.pay / (a.hours || 1));
+  const csv = () => { const lines = [["Date", "Platform", "Project", "Hours", `Paid (${cur})`], ...rows.map((r) => [r.date, r.platform, r.project, r.hours, r.pay])]; const blob = new Blob([lines.map((l) => l.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" }); const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `ai-work-log-${today}.csv` }); a.click(); };
+  return (
+    <section className="card stack" style={{ marginTop: 16 }}>
+      <div className="row wrap" style={{ gap: 8 }}><CalendarDays size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Work log</h2>
+        <select className="input" style={{ width: "auto" }} value={cur} onChange={(e) => setKit("currency", e.target.value)} aria-label="Currency">{["£", "$", "€", "₦", "₵", "KSh", "R"].map((c) => <option key={c}>{c}</option>)}</select>
+        {rows.length > 0 && <button className="btn sm" onClick={csv}><FileText size={14} /> Download CSV</button>}</div>
+      <p className="small muted" style={{ margin: 0 }}>Log every work session from day one. It makes your tax return easy (UK: HMRC Self Assessment; elsewhere, your local rules) and shows which platform pays best for your time. Synced with your progress.</p>
+      <div className="kit-tform kit-wform">
+        <input className="input" type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} aria-label="Date" />
+        <select className="input" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })}>{["Mercor", "micro1", "Handshake AI", "Outlier", "Workada", "Mindrift", "Pareto AI", "OpenTrain AI", "RWS TrainAI", "Other"].map((p) => <option key={p}>{p}</option>)}</select>
+        <input className="input" placeholder="Project" value={f.project} onChange={(e) => setF({ ...f, project: e.target.value })} />
+        <input className="input" type="number" min="0" step="0.25" placeholder="Hours" value={f.hours} onChange={(e) => setF({ ...f, hours: e.target.value })} />
+        <input className="input" type="number" min="0" step="0.01" placeholder={`Paid (${cur}), if known`} value={f.pay} onChange={(e) => setF({ ...f, pay: e.target.value })} />
+        <button className="btn primary" disabled={!(+f.hours > 0)} onClick={() => { save([{ ...f, id: Date.now(), at: Date.now() }, ...rows].sort((a, b) => b.date.localeCompare(a.date))); setF({ ...f, project: "", hours: "", pay: "" }); }}><Plus size={15} /> Log</button>
+      </div>
+      {rows.length > 0 && <>
+        <div className="li-tiles"><div><b>{hours.toFixed(1)}</b><span>hours logged</span></div><div><b>{cur}{pay.toFixed(2)}</b><span>paid</span></div><div><b>{hours ? `${cur}${(pay / hours).toFixed(2)}` : "–"}</b><span>per hour overall</span></div><div><b>{rows.length}</b><span>sessions</span></div></div>
+        {byP.length > 1 && <div className="mk-table-wrap"><table className="mk-table"><thead><tr><th>Platform</th><th>Hours</th><th>Paid</th><th>Per hour</th></tr></thead><tbody>{byP.map((x) => <tr key={x.platform}><td>{x.platform}</td><td>{x.hours.toFixed(1)}</td><td>{cur}{x.pay.toFixed(2)}</td><td><b>{x.hours ? `${cur}${(x.pay / x.hours).toFixed(2)}` : "–"}</b></td></tr>)}</tbody></table></div>}
+        {rows.map((r) => <div key={r.id} className="kit-trow"><div className="grow"><b>{r.date}</b> · {r.platform}{r.project ? ` · ${r.project}` : ""}<div className="small faint">{r.hours} h{r.pay ? ` · ${cur}${(+r.pay).toFixed(2)}` : " · pay not entered yet"}</div></div><button className="icon-btn" aria-label="Delete" onClick={() => save(rows.filter((x) => x.id !== r.id))}><Trash2 size={15} /></button></div>)}
+      </>}
+    </section>
+  );
+}
+
+// ---------------- Typing test (Day 2, skill 10: aim for 40+ words per minute) ----------------
+const PASSAGES = [
+  "Read the guidelines twice before you start. Check every answer against the six checks: correct, complete, follows instructions, clear, safe and helpful. Then write a short justification that names the exact problem.",
+  "A is better because it gives exactly three tips as the prompt asked. B gives five tips and adds an unrelated story, which breaks the instruction and makes the answer harder to read.",
+  "When a task is outside your expertise, flag it with a short note instead of guessing. A wrong answer hurts your quality score more than a skip, and reviewers notice careful work.",
+  "Fact-check every number, name and date in trusted sources. The River Severn, not the Thames, is the longest river in the United Kingdom, and the standard rate of VAT is twenty percent.",
+];
+function TypingTest() {
+  const st = useStore();
+  const [k, setK] = useState(0);
+  const [text, setText] = useState("");
+  const [t0, setT0] = useState(null);
+  const [res, setRes] = useState(null);
+  const target = PASSAGES[k];
+  const best = st.path?.["typing:best"];
+  const finish = (val) => {
+    const mins = (Date.now() - t0) / 60000;
+    const typed = val.trim().split(/\s+/), want = target.split(/\s+/);
+    const right = typed.filter((w, i) => w === want[i]).length;
+    const acc = right / want.length;
+    const wpm = Math.round(typed.length / Math.max(mins, 1 / 60));
+    const net = Math.round(wpm * acc);
+    setRes({ wpm, acc, net });
+    if (!best || net > (best.net || 0)) savePath("typing:best", { net, wpm, acc: Math.round(acc * 100), at: Date.now() });
+  };
+  const reset = (next) => { setText(""); setT0(null); setRes(null); if (next) setK((k + 1) % PASSAGES.length); };
+  return (
+    <section className="card stack" style={{ marginTop: 16 }}>
+      <div className="row wrap" style={{ gap: 8 }}><ListChecks size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Typing speed test</h2>{best && <span className="chip">Best: {best.net} wpm</span>}</div>
+      <p className="small muted" style={{ margin: 0 }}>AI training work is lots of reading and writing. Aim for 40+ words per minute with high accuracy. Type the passage exactly; the timer starts on your first key.</p>
+      <div className="boot-a typing-target">{target.split(" ").map((w, i) => { const typed = text.split(/\s+/); const state = i < typed.length - 1 ? (typed[i] === w ? "ok" : "bad") : i === typed.length - 1 ? "now" : ""; return <span key={i} className={`tw ${state}`}>{w} </span>; })}</div>
+      {!res ? <textarea className="input" rows={4} value={text} placeholder="Start typing here…" onChange={(e) => { const v = e.target.value; if (!t0) setT0(Date.now()); setText(v); if (v.trim().length >= target.length) finish(v); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (t0) finish(text); } }} aria-label="Type the passage" spellCheck={false} autoCorrect="off" autoCapitalize="off" />
+        : <div className="stack" style={{ gap: 8 }}>
+          <div className="li-tiles"><div><b>{res.net}</b><span>words per minute (accuracy-adjusted)</span></div><div><b>{res.wpm}</b><span>raw wpm</span></div><div><b>{Math.round(res.acc * 100)}%</b><span>accuracy</span></div></div>
+          <div className={`fb-note ${res.net >= 40 && res.acc >= 0.95 ? "ok" : "mid"}`}><Sparkles size={15} /><span>{res.net >= 40 && res.acc >= 0.95 ? "On target: 40+ words per minute with high accuracy." : res.acc < 0.95 ? "Slow down a little: accuracy matters more than speed. Aim for 95%+." : "Keep practising 10 minutes a day. 40+ words per minute is the target."}</span></div>
+          <div className="row wrap" style={{ gap: 8 }}><button className="btn" onClick={() => reset(false)}>Try again</button><button className="btn primary" onClick={() => reset(true)}>Next passage</button></div>
+        </div>}
+      {!res && <span className="small faint">Press Enter when you've finished.</span>}
+    </section>
   );
 }
 

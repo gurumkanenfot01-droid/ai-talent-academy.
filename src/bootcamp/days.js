@@ -7,7 +7,7 @@ export const DAYS = [
   {
     n: 1, title: "Introduction to AI Training and Mercor", short: "Intro & Mercor", photo: "ml", minutes: 60,
     goal: "Understand what AI training work is, the roles you can apply for, and how Mercor works from sign-up to offer.",
-    practice: [["Try a Mercor-style task", "#/pathway/mercor/live"], ["Skills by role", "#/classroom"], ["Platform pathway", "#/pathway"]],
+    practice: [["Try a Mercor-style task", "#/pathway/mercor/live"], ["Skills by role", "#/classroom"], ["Start your work log", "#/setup/worklog"], ["Platform pathway", "#/pathway"]],
     body: `## Part 1. What AI is and how chatbots learn
 AI (Artificial Intelligence) means computer programs that can do things that normally need human thinking: writing, answering questions or recognising pictures. A chatbot is an AI you talk to by typing, such as ChatGPT, Claude or Gemini. Chatbots are built on LLMs, Large Language Models: "large" because they learn from huge amounts of text, "language" because they work with words.
 > simple: AI = a computer program that can "think" in a simple way. Chatbot = an AI you can chat with. LLM = the "brain" inside the chatbot that works with words.
@@ -146,7 +146,7 @@ Pick three doors: a generalist safety net, your field, and your language.
   {
     n: 2, title: "The Top 10 Must-Know Skills", short: "Top 10 skills", photo: "evaluation", minutes: 75,
     goal: "Learn the ten skills every AI training project checks, with worked examples and a full practice task.",
-    practice: [["Preference-rating practice", "#/practice/preference"], ["Generalist skills track", "#/classroom/role/generalist"], ["Foundations live tasks", "#/pathway/foundations/live"]],
+    practice: [["Typing speed test", "#/setup/typing"], ["Preference-rating practice", "#/practice/preference"], ["Generalist skills track", "#/classroom/role/generalist"], ["Foundations live tasks", "#/pathway/foundations/live"]],
     body: `## The 10 skills
 | Skill | In one line |
 | 1. Read the guidelines | The rule book is the boss |
@@ -418,7 +418,7 @@ Aim for 150–250 words, short paragraphs, first person.
   {
     n: 5, title: "Honest Setup: Device, Phone, ID and Payment", short: "Honest setup", photo: "setup", minutes: 45,
     goal: "Get your laptop, interview corner, phone, email, ID, payment and tax ready, honestly and safely.",
-    practice: [["Setup checklist", "#/setup"], ["Test camera & mic in a practice interview", "#/interviews/live"]],
+    practice: [["Setup checklist", "#/setup"], ["Work log (pay & tax)", "#/setup/worklog"], ["Test camera & mic in a practice interview", "#/interviews/live"]],
     body: `## Part 1. Laptop and browser
 - You need a laptop or desktop. Many interviews and tests don't work on phones; Mercor doesn't support phone browsers.
 > pic: d5-p001-000.webp | Honest setup: what you need.
@@ -496,7 +496,7 @@ The name on your ID, CV, LinkedIn, platform profile, phone number and bank accou
   {
     n: 6, title: "Account Creation on Every Platform", short: "Accounts", photo: "computer", minutes: 60,
     goal: "Create complete, honest accounts on the platforms that accept your country, and track every application.",
-    practice: [["Sign-up guides & tracker", "#/setup/accounts"], ["Platform pathway", "#/pathway"]],
+    practice: [["Sign-up guides", "#/setup/accounts"], ["Application tracker", "#/setup/tracker"], ["Platform pathway", "#/pathway"]],
     body: `## Part 1. The 6 steps every platform uses
 1. Sign up with email (or Google).
 2. Verify your email and phone.

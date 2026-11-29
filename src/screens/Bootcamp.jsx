@@ -10,6 +10,9 @@ import { DAYS, dayByN } from "../bootcamp/days.js";
 import { QA } from "../bootcamp/qa.js";
 import { useStore, savePath } from "../lib/store.js";
 import { speak, stopSpeaking } from "../components/Walkthrough.jsx";
+import { aiStatus, checkAnswerAi } from "../ai/client.js";
+import { useAuth } from "../lib/auth.js";
+import { Sparkles, Loader2 } from "lucide-react";
 
 export function dayStats(st, n) {
   const qa = QA[n] || [];
@@ -60,6 +63,20 @@ function TaskBank({ n }) {
   const qa = QA[n] || [];
   const [open, setOpen] = useState({});
   const [draft, setDraft] = useState({});
+  const [ai, setAi] = useState(false);
+  const [checks, setChecks] = useState({});
+  const auth = useAuth();
+  useEffect(() => { aiStatus().then((s) => setAi(!!s.enabled && (!s.signin || !!auth.session))); }, [auth.session]);
+  const reveal = (i) => {
+    setOpen((o) => ({ ...o, [i]: true }));
+    const a = (draft[i] || "").trim();
+    if (ai && a.length >= 2) {
+      setChecks((c) => ({ ...c, [i]: { busy: true } }));
+      checkAnswerAi({ question: qa[i].q, model: qa[i].a, answer: a })
+        .then((r) => setChecks((c) => ({ ...c, [i]: r })))
+        .catch(() => setChecks((c) => ({ ...c, [i]: null })));
+    }
+  };
   const key = (i) => `boot:${n}:q${i}`;
   const s = dayStats(st, n);
   const [show, setShow] = useState(() => typeof window === "undefined" || window.innerWidth > 760 || s.tried > 0);
@@ -73,7 +90,7 @@ function TaskBank({ n }) {
     <section className="card stack" id="bank">
       <div className="row wrap" style={{ gap: 8 }}><ListChecks size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.25rem" }}>Task bank: {qa.length} questions</h2><span className="chip">{s.right}/{qa.length} right</span>
         {s.tried > 0 && <button className="btn sm ghost" onClick={() => { if (confirm("Clear your answers for this day's task bank?")) qa.forEach((_, i) => savePath(key(i), null)); setOpen({}); }}><RotateCcw size={13} /> Reset</button>}</div>
-      <p className="small muted" style={{ margin: 0 }}>Answer each question first (in your head or in the box), then reveal the answer and explanation and mark yourself honestly. 70% right completes the day.</p>
+      <p className="small muted" style={{ margin: 0 }}>Answer each question first (in your head or in the box), then reveal the answer and explanation and mark yourself honestly. If you type your answer, the AI checks it too. 70% right completes the day.</p>
       {qa.map((x, i) => {
         const v = st.path?.[key(i)];
         return (
@@ -81,12 +98,14 @@ function TaskBank({ n }) {
             <div className="row" style={{ gap: 10, alignItems: "flex-start" }}><span className="boot-qn">{i + 1}</span><b className="grow">{x.q}</b></div>
             {!open[i] && v == null ? (
               <div className="stack" style={{ gap: 6, marginLeft: 38 }}>
-                <input className="input" placeholder="Your answer (optional)" value={draft[i] || ""} onChange={(e) => setDraft({ ...draft, [i]: e.target.value })} onKeyDown={(e) => e.key === "Enter" && setOpen({ ...open, [i]: true })} />
-                <button className="btn sm" style={{ width: "fit-content" }} onClick={() => setOpen({ ...open, [i]: true })}><Eye size={14} /> Reveal the answer</button>
+                <input className="input" placeholder="Your answer (optional)" value={draft[i] || ""} onChange={(e) => setDraft({ ...draft, [i]: e.target.value })} onKeyDown={(e) => e.key === "Enter" && reveal(i)} />
+                <button className="btn sm" style={{ width: "fit-content" }} onClick={() => reveal(i)}><Eye size={14} /> {ai && (draft[i] || "").trim() ? "Check my answer" : "Reveal the answer"}</button>
               </div>
             ) : (
               <div className="stack" style={{ gap: 6, marginLeft: 38 }}>
                 {draft[i] && <div className="small faint">You wrote: “{draft[i]}”</div>}
+                {checks[i]?.busy && <div className="small faint"><Loader2 size={13} className="spin" /> The AI is checking your answer…</div>}
+                {checks[i]?.verdict && <div className={`fb-note ${checks[i].verdict === "correct" ? "ok" : checks[i].verdict === "partly" ? "mid" : "bad"}`}><Sparkles size={15} /><span><b>{checks[i].verdict === "correct" ? "Correct." : checks[i].verdict === "partly" ? "Partly right." : "Not quite."}</b> {checks[i].feedback}</span></div>}
                 <div className="boot-a"><b>Answer:</b> {x.a}</div>
                 {v == null ? <div className="row wrap" style={{ gap: 6 }}><span className="small muted">Did you get it?</span>
                   <button className="btn sm ok-btn" onClick={() => savePath(key(i), 1)}><Check size={14} /> I got it right</button>

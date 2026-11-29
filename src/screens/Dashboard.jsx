@@ -12,6 +12,8 @@ import { useProgram } from "./Program.jsx";
 import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import { matchTheme } from "../visual/themes.js";
 import { photoUrl } from "../components/PageHero.jsx";
+import { bootcampProgress, dayStats } from "./Bootcamp.jsx";
+import { DAYS } from "../bootcamp/days.js";
 
 const DAY = 86400000;
 const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
@@ -81,7 +83,11 @@ export default function Dashboard() {
   let drill = null;
   for (const t of TYPES) { for (const tier of TIERS) { if (!tierStats(st.practice, t.id, tier.id).passed && tierUnlocked(st.practice, t.id, tier.id)) { drill = { t, tier }; break; } } if (drill) break; }
   const nextTest = TESTS.find((t) => !t.optional && (st.path?.[`assess:${t.id}`]?.best ?? 0) < PASS);
+  const bc = bootcampProgress(st);
+  const bday = DAYS.find((d, i) => !bc.days[i].done);
+  const bs = bday && dayStats(st, bday.n);
   const cont = [
+    bday && { kind: "Bootcamp", title: `Day ${bday.n}: ${bday.title}`, sub: bday.goal, href: `#/bootcamp/${bday.n}`, pct: bs.qa ? (bs.read ? 0.3 : 0) + 0.7 * (bs.right / bs.qa) : 0, theme: matchTheme(bday.title, bday.goal), meta: `~${bday.minutes} min · ${bs.qa} questions` },
     nextLesson && { kind: "Lesson", title: nextLesson.title, sub: nextLesson.part.title, href: `#/skill/${nextLesson.id}`, pct: skillResult(nextLesson, st).score, theme: matchTheme(nextLesson.title, nextLesson.summary), meta: `${nextLesson.minutes || 5} min · ${nextLesson.tasks.length} tasks` },
     drill && { kind: "Practice", title: `${drill.t.title} · ${drill.tier.name}`, sub: drill.t.blurb, href: `#/practice/${drill.t.id}/${drill.tier.id}`, pct: (() => { const s = tierStats(st.practice, drill.t.id, drill.tier.id); return s.total ? s.correct / s.total : 0; })(), theme: matchTheme(drill.t.title, drill.t.blurb), meta: "10 tasks · pass 8/10" },
     nextTest && { kind: "Test", title: nextTest.title, sub: nextTest.blurb, href: "#/assessments", pct: st.path?.[`assess:${nextTest.id}`]?.best || 0, theme: matchTheme("test evaluation quality", nextTest.blurb), meta: `${nextTest.count} questions · ${nextTest.minutes} min` },

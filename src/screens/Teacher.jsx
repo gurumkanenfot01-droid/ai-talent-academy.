@@ -5,6 +5,7 @@ import { useAuth } from "../lib/auth.js";
 import { PARTS, SKILLS, PY_MODULES, PY_PARTS } from "../data/catalog.js";
 import { skillResult, overall, partResult } from "../lib/store.js";
 import { overallPractice } from "../practice/index.js";
+import { bootcampProgress } from "./Bootcamp.jsx";
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 const blank = { tasks: {}, cv: {}, days: [], practice: { answers: {}, sessions: [] } };
@@ -27,7 +28,7 @@ export default function Teacher() {
       const byUser = Object.fromEntries(progress.map((p) => [p.user_id, p]));
       setRows(profiles.filter((p) => p.role !== "teacher").map((p) => {
         const st = { ...blank, ...(byUser[p.id]?.data || {}) };
-        return { ...p, st, o: overall(st), py: overall(st, PY_MODULES), pr: overallPractice({ answers: {}, sessions: [], ...(st.practice || {}) }), last: byUser[p.id]?.updated_at };
+        return { ...p, st, o: overall(st), py: overall(st, PY_MODULES), pr: overallPractice({ answers: {}, sessions: [], ...(st.practice || {}) }), bc: bootcampProgress({ path: {}, ...st }), last: byUser[p.id]?.updated_at };
       }));
     })();
   }, [auth.profile]);
@@ -46,8 +47,8 @@ export default function Teacher() {
   }).filter((x) => x.n > 0).sort((a, b) => a.avg - b.avg).slice(0, 5);
 
   const exportCsv = () => {
-    const head = ["Name", "Email", "Modules passed", "Average score", "Python modules passed", "Practice tasks mastered", "Practice accuracy", "Last active", ...PARTS.map((p) => `Part ${p.number} passed`), ...SKILLS.map((s) => `M${s.number} ${s.title}`), ...PY_MODULES.map((s) => `Python ${s.number} ${s.title}`)];
-    const lines = rows.map((r) => [r.full_name, r.email, r.o.passed, pct(r.o.score), `${r.py.passed}/${r.py.total}`, r.pr.correct, r.pr.accuracy === null ? "" : pct(r.pr.accuracy), r.last ? new Date(r.last).toLocaleString() : "", ...PARTS.map((p) => partResult(p, r.st).passed), ...[...SKILLS, ...PY_MODULES].map((s) => { const x = skillResult(s, r.st); return x.attempted ? pct(x.score) : ""; })]);
+    const head = ["Name", "Email", "Bootcamp days complete", "Modules passed", "Average score", "Python modules passed", "Practice tasks mastered", "Practice accuracy", "Last active", ...PARTS.map((p) => `Part ${p.number} passed`), ...SKILLS.map((s) => `M${s.number} ${s.title}`), ...PY_MODULES.map((s) => `Python ${s.number} ${s.title}`)];
+    const lines = rows.map((r) => [r.full_name, r.email, `${r.bc.done}/7`, r.o.passed, pct(r.o.score), `${r.py.passed}/${r.py.total}`, r.pr.correct, r.pr.accuracy === null ? "" : pct(r.pr.accuracy), r.last ? new Date(r.last).toLocaleString() : "", ...PARTS.map((p) => partResult(p, r.st).passed), ...[...SKILLS, ...PY_MODULES].map((s) => { const x = skillResult(s, r.st); return x.attempted ? pct(x.score) : ""; })]);
     const csv = [head, ...lines].map((l) => l.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -110,11 +111,12 @@ export default function Teacher() {
         </div>
         <div className="table-wrap">
           <table className="data">
-            <thead><tr><th>Learner</th><th>AI skills</th><th>Average</th><th>Python</th><th>Practice</th><th>Progress</th><th>Last active</th></tr></thead>
+            <thead><tr><th>Learner</th><th>Bootcamp</th><th>AI skills</th><th>Average</th><th>Python</th><th>Practice</th><th>Progress</th><th>Last active</th></tr></thead>
             <tbody>
               {shown.map((r) => (
                 <tr key={r.id} onClick={() => setOpen(r.id)} style={{ cursor: "pointer" }}>
                   <td><strong>{r.full_name || "(no name)"}</strong><div className="faint small">{r.email}</div></td>
+                  <td>{r.bc.done}/7 days</td>
                   <td>{r.o.passed}/{r.o.total}</td>
                   <td>{pct(r.o.score)}</td>
                   <td>{r.py.passed}/{r.py.total}</td>
@@ -123,7 +125,7 @@ export default function Teacher() {
                   <td className="faint">{r.last ? new Date(r.last).toLocaleDateString() : "never"}</td>
                 </tr>
               ))}
-              {!shown.length && <tr><td colSpan={7} className="faint">No learners yet. Share the site link and ask them to create an account.</td></tr>}
+              {!shown.length && <tr><td colSpan={8} className="faint">No learners yet. Share the site link and ask them to create an account.</td></tr>}
             </tbody>
           </table>
         </div>
