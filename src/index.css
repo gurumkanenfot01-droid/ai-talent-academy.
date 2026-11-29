@@ -1899,3 +1899,5 @@ details.card > summary::-webkit-details-marker { display: none; }
 .ann-bar { display: flex; gap: 10px; align-items: center; background: var(--brand-soft); color: var(--text); border: 1px solid var(--brand); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-weight: 500; }
 .ann-bar svg { color: var(--brand); flex: none; }
 :root:not([data-theme="dark"]) .chip.coral { color: #B23A1E; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip.coral { color: var(--coral); } }
+:root[data-theme="dark"] .chip.coral { color: var(--coral); }
