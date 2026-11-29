@@ -1,9 +1,10 @@
 // About: everything a newcomer needs to know: what AI-training work is, what the academy offers,
 // every section explained, how to start, what to expect, privacy and FAQ.
-import { Info, Sparkles, Compass, House, ListOrdered, GraduationCap, Target, Mic, ClipboardCheck, Route, FileSearch, Briefcase, Award, MessagesSquare, Search, Lightbulb, Bot, ShieldCheck, HelpCircle, CheckCircle2, AlertTriangle, Rocket, Users, Clock, Smartphone, ArrowRight, Heart } from "lucide-react";
+import { Share2, Info, Sparkles, Compass, House, ListOrdered, GraduationCap, Target, Mic, ClipboardCheck, Route, FileSearch, Briefcase, Award, MessagesSquare, Search, Lightbulb, Bot, ShieldCheck, HelpCircle, CheckCircle2, AlertTriangle, Rocket, Users, Clock, Smartphone, ArrowRight, Heart } from "lucide-react";
 import PageHero from "../components/PageHero.jsx";
 
 const SECTIONS = [
+  { icon: Rocket, name: "7-Day Bootcamp", href: "#/bootcamp", what: "The full introduction course: Day 1 AI training and Mercor, Day 2 the top 10 skills, Day 3 CV, Day 4 LinkedIn, Day 5 honest setup, Day 6 creating accounts on every platform, Day 7 assessments and interviews.", expect: "Notes with examples and tables, a task bank of 25–30 questions per day with answers and explanations, homework, and links to practise each day's skills here." },
   { icon: House, name: "Home", href: "#/", what: "Your dashboard: lessons passed, practice accuracy, day streak and points, what to continue, your next step and a 7-day activity chart.", expect: "Open it any time to see where you are and jump back in." },
   { icon: ListOrdered, name: "My path", href: "#/program", what: "A recommended order for the whole academy, in five stages, from getting started to applying on platforms.", expect: "Nothing is locked. Follow it if you want guidance, or skip to any section." },
   { icon: GraduationCap, name: "Learn", href: "#/classroom", what: "All courses: Start Here, the 30 Core Skills Checklist, AI-training skills grouped by role (Generalist, Evaluator, Annotator, Data quality, Prompt writer, Writing, Subject-matter expert) and a full Python & coding section.", expect: "Short lessons with pictures, narrated videos, examples and line-by-line explanations, then practice questions. Score 70% to pass a lesson." },
@@ -12,6 +13,8 @@ const SECTIONS = [
   { icon: ClipboardCheck, name: "Tests", href: "#/assessments", what: "Timed screening tests like the ones platforms use (foundations, evaluation, annotation, writing, expert, safety, a full mock) and a generalist assessment.", expect: "A timer, a review of every question with explanations at the end, and as many retakes as you like." },
   { icon: Route, name: "Platforms", href: "#/pathway", what: "A step-by-step pathway onto real platforms: Foundations, then Mercor, micro1, Handshake AI and Outlier, then more platforms grouped by track.", expect: "For each step: how the platform works, the skills it tests, live practice tasks and a readiness check." },
   { icon: FileSearch, name: "CV Lab", href: "#/cvlab", what: "Upload your CV for a strict 100-point scan (ready at 90+), live line-by-line checks, one-click fixes and an Optimise button, then download it as Word or PDF. The Learn your CV tab explains your own CV line by line and has a short CV course.", expect: "An honest score. It never invents facts: it fixes what it can and asks you for the real details it needs." },
+  { icon: ShieldCheck, name: "Get set up", href: "#/setup", what: "An honest setup checklist (laptop, camera, phone, email, ID, payment, tax), step-by-step sign-up guides for Mercor, micro1, Handshake AI, Outlier, Workada and others, an application tracker and ready-to-use messages.", expect: "Everything in your own name and country. No VPNs, borrowed numbers or bought accounts." },
+  { icon: Share2, name: "LinkedIn", href: "#/linkedin", what: "Build your headline and About section from a role template, see banner keywords and top 5 skills, and tick off every part of your profile.", expect: "A LinkedIn that matches your CV exactly, which platforms and recruiters check." },
   { icon: Briefcase, name: "Career", href: "#/career", what: "Your CV builder, certificates and career tools in one place.", expect: "Build a clean CV from your progress, and download certificates for parts you complete." },
   { icon: Award, name: "Certificates", href: "#/certificates", what: "A certificate for each course part you complete, and a major certificate for each full course.", expect: "Download or share them, and add them to your CV (CV Lab can add them for you)." },
   { icon: MessagesSquare, name: "Community", href: "#/community", what: "Posts, questions, live events on the calendar and a members list, with levels from points.", expect: "Ask questions, share wins and join live sessions run by teachers." },
@@ -25,7 +28,7 @@ const HELPERS = [
 ];
 
 const STARTS = [
-  { icon: Rocket, title: "I'm completely new", steps: ["Read Start Here (about 30 minutes)", "Do the Generalist AI trainer skills in Learn", "Try easy preference-rating practice", "Upload your CV to CV Lab"], href: "#/classroom" },
+  { icon: Rocket, title: "I'm completely new", steps: ["Do the 7-Day Bootcamp, one day at a time", "Do the Generalist AI trainer skills in Learn", "Try easy preference-rating practice", "Upload your CV to CV Lab"], href: "#/bootcamp" },
   { icon: Users, title: "I know what role I want", steps: ["Open Learn and pick your role's skills", "Practise that role's tasks", "Take the matching test", "Do the AI recruiter interview from your CV"], href: "#/classroom" },
   { icon: Clock, title: "I have an interview soon", steps: ["Upload your CV to CV Lab and optimise it to 90+", "Read Learn your CV to prepare each bullet", "Do the AI recruiter video interview", "Fix the points marked ✗ and do it again"], href: "#/interviews/live" },
 ];

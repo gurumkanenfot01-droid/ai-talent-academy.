@@ -1,3 +1,4 @@
+import { DAYS } from "../bootcamp/days.js";
 // Site-wide search: lessons, modules, core skills, Pathway steps, platforms, practice and pages.
 import { COURSES } from "../data/catalog.js";
 import { CORE } from "../core/index.js";
@@ -34,6 +35,11 @@ const PAGES = [
   ["Picture guide", "Every coding idea as a picture", "#/pictures", "pictures images guide visual"],
   ["Photo credits", "Where our lesson photos come from", "#/credits", "photos credits licence"],
   ["Account", "Sign in and your profile", "#/account", "account sign in login profile"],
+  ["7-Day Bootcamp", "The full introduction, day by day", "#/bootcamp", "bootcamp start here introduction course 7 days"],
+  ["LinkedIn optimiser", "Headline, About, skills and profile checklist", "#/linkedin", "linkedin headline about banner profile recommendation"],
+  ["Get set up", "Honest setup, platform sign-up guides and application tracker", "#/setup", "setup id phone otp vpn payment tax tracker account creation sign up mercor micro1 outlier handshake"],
+  ["Sample CVs", "12 sample CVs, line by line", "#/cvlab/samples", "sample cv example resume chatgpt method"],
+  ["Interview playbook", "Answer method, bridge phrases and model answers", "#/interviews/playbook", "interview questions star bridge phrases model answers zara mercor"],
 ];
 
 let INDEX = null;
@@ -54,6 +60,7 @@ function build() {
   for (const r of ROLES) add("Interview", r.name, r.blurb, `#/interviews/${r.id}`, [...r.focus, ...r.pool.map((x) => x.text)].join(" "));
   for (const t of TESTS) add("Assessment", t.title, t.blurb, "#/assessments", `${t.level} test screening`);
   for (const [title, sub, href, text] of PAGES) add("Page", title, sub, href, text);
+  for (const d of DAYS) add("Bootcamp", `Day ${d.n}: ${d.title}`, d.goal, `#/bootcamp/${d.n}`, d.body.replace(/[#>|]/g, " ").slice(0, 6000));
   return out;
 }
 

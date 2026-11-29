@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered, Users, UserCircle, Info } from "lucide-react";
+import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered, Users, UserCircle, Info, Rocket, ShieldCheck, Share2 } from "lucide-react";
 import Search, { openSearch } from "./components/Search.jsx";
 import Home from "./screens/Dashboard.jsx";
 import Modules from "./screens/Modules.jsx";
@@ -11,6 +11,8 @@ import Teacher from "./screens/Teacher.jsx";
 import Pictures from "./screens/Pictures.jsx";
 import Credits from "./screens/Credits.jsx";
 import About from "./screens/About.jsx";
+import Bootcamp from "./screens/Bootcamp.jsx";
+import { SampleCvs, LinkedInPage, Setup } from "./screens/CareerKit.jsx";
 import Practice from "./screens/Practice.jsx";
 import Career from "./screens/Career.jsx";
 import CvLab from "./screens/CvLab.jsx";
@@ -91,7 +93,10 @@ export default function App() {
     case "about": page = <About />; break;
     case "practice": page = <Practice route={route} />; break;
     case "career": page = <Career />; break;
-    case "cvlab": page = <CvLab />; break;
+    case "cvlab": page = route[1] === "samples" ? <SampleCvs /> : <CvLab />; break;
+    case "bootcamp": page = <Bootcamp route={route} />; break;
+    case "linkedin": page = <LinkedInPage />; break;
+    case "setup": page = <Setup route={route} />; break;
     case "pathway": page = <Pathway route={route} />; break;
     case "core": page = <Core route={route} />; break;
     case "interview": page = <Interview />; break;
@@ -113,7 +118,7 @@ export default function App() {
           <span className="logo-mark"><LogoMark size={22} /></span>
           <span className="logo-text"><b>AI Talent</b><i>Academy</i></span>
         </a>
-        {[["Main", nav.slice(0, 6)], ["Grow", [...nav.slice(6, 7), nav[8], ["cvlab", "CV Lab", "CV Lab", FileText], ["certificates", "Certificates", "Certificates", Award]]], ["Community", [nav[7], ["calendar", "Calendar", "Calendar", CalendarDays], ["members", "Members", "Members", Users]]]].map(([g, items]) => (
+        {[["Main", [nav[0], ["bootcamp", "7-Day Bootcamp", "Bootcamp", Rocket], ...nav.slice(1, 6)]], ["Grow", [...nav.slice(6, 7), ["setup", "Get set up", "Setup", ShieldCheck], nav[8], ["cvlab", "CV Lab", "CV Lab", FileText], ["linkedin", "LinkedIn", "LinkedIn", Share2], ["certificates", "Certificates", "Certificates", Award]]], ["Community", [nav[7], ["calendar", "Calendar", "Calendar", CalendarDays], ["members", "Members", "Members", Users]]]].map(([g, items]) => (
           <div key={g} className="side-group">
             <div className="side-label">{g}</div>
             {items.map(([p, label, , I]) => { const on = p === top || (p === route[0] && p !== ""); return <a key={p} href={`#/${p}`} className={on ? "on" : ""} aria-current={on ? "page" : undefined}><I size={18} />{label}</a>; })}
@@ -165,6 +170,9 @@ export default function App() {
       {more && <div className="more-sheet" onClick={() => setMore(false)}>
         <div className="more-panel" onClick={(e) => e.stopPropagation()}>
           <div className="more-grid">
+            <a href="#/bootcamp" onClick={() => setMore(false)}><span className="more-ico"><Rocket size={22} /></span>Bootcamp</a>
+            <a href="#/setup" onClick={() => setMore(false)}><span className="more-ico"><ShieldCheck size={22} /></span>Get set up</a>
+            <a href="#/linkedin" onClick={() => setMore(false)}><span className="more-ico"><Share2 size={22} /></span>LinkedIn</a>
             <a href="#/about" onClick={() => setMore(false)}><span className="more-ico"><Info size={22} /></span>About</a>
             {nav.filter(([p]) => !phoneMain.includes(p)).map(([p, label, , I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} onClick={() => setMore(false)}><span className="more-ico"><I size={22} /></span>{label}</a>)}
             <a href="#/cvlab" onClick={() => setMore(false)}><span className="more-ico"><FileText size={22} /></span>CV Lab</a>

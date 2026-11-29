@@ -6,6 +6,7 @@ import { partResult } from "../lib/store.js";
 import { tierStats } from "../practice/index.js";
 import { pathwayProgress } from "../pathway/progress.js";
 import { START_HERE } from "../community/starthere.js";
+import { QA } from "../bootcamp/qa.js";
 
 const partById = Object.fromEntries([...PARTS, ...PY_PARTS].map((p) => [p.id, p]));
 const partDone = (id) => ({ st }) => { const p = partById[id]; return !!p && partResult(p, st).complete; };
@@ -16,12 +17,14 @@ const test = (id, pass = 0.7) => ({ st }) => (st.path?.[`assess:${id}`]?.best ??
 const seen = (...keys) => ({ st }) => keys.every((k) => !!st.path?.[`seen:${k}`]);
 const drill = (type) => ({ st }) => tierStats(st.practice, type, "easy").passed;
 const stepReady = (i) => ({ st }) => !!pathwayProgress(st).steps[i]?.ready;
+const bootDone = (st, n) => { const qa = QA[n] || []; return !!st.path?.[`boot:${n}:read`] && qa.length > 0 && qa.filter((_, i) => st.path?.[`boot:${n}:q${i}`] === 1).length / qa.length >= 0.7; };
 const stepPct = (i) => ({ st }) => pathwayProgress(st).steps[i]?.pct || 0;
 
 export const STAGES = [
   {
     id: "start", title: "Get started", blurb: "How the academy works and the core skills every platform checks first.",
     steps: [
+      { id: "bootcamp", title: "7-Day Bootcamp: the full introduction", meta: "7 days · notes + 185 practice questions", href: "#/bootcamp", done: ({ st }) => [1, 2, 3, 4, 5, 6, 7].every((n) => bootDone(st, n)), pct: ({ st }) => [1, 2, 3, 4, 5, 6, 7].filter((n) => bootDone(st, n)).length / 7 },
       { id: "start-here", title: "Start Here: how this academy works", meta: "6 short lessons · 15 min", href: `#/classroom/${START_HERE.id}`, done: ({ st }) => START_HERE.lessons.every((l) => st.classroom?.[l.id]) },
       { id: "core-a", title: "Core skills 1–10: the foundations", meta: "Reading, instructions, detail, quality · 40 min", href: "#/core", done: coreDone(1, 10), pct: corePct(1, 10) },
       { id: "guides-1", title: "How to do the 3 most common tasks", meta: "Side-by-side, rubric grading, text labelling", href: "#/practice/how-to/side-by-side", done: seen("guide-side-by-side", "guide-rubric-grading", "guide-text-labelling") },

@@ -326,7 +326,7 @@ export default function CvLab() {
     <div className="page narrow">
       <PageHero eyebrow="CV Intelligence Lab" title="Make your CV ready for AI-training platforms" photo="prompt" accent="coral"
         text="An honest, evidence-based report: a score, a checklist of what platforms expect, stronger versions of your weak bullets, best-matching roles and readiness for Mercor-, Handshake-, Outlier- and micro1-style platforms." />
-      <div className="row wrap"><a className="btn sm" href="#/cv">My CV builder</a><button className="btn sm" onClick={() => setShowGuide(!showGuide)}><BookMarked size={14} /> {showGuide ? "Hide" : "Read"} the CV guide</button>{!primary && <button className="btn sm" onClick={() => setLearn(!learn)}><GraduationCap size={14} /> Learn about CVs</button>}</div>
+      <div className="row wrap"><a className="btn sm primary" href="#/cvlab/samples">12 sample CVs, line by line</a><a className="btn sm" href="#/cv">My CV builder</a><button className="btn sm" onClick={() => setShowGuide(!showGuide)}><BookMarked size={14} /> {showGuide ? "Hide" : "Read"} the CV guide</button>{!primary && <button className="btn sm" onClick={() => setLearn(!learn)}><GraduationCap size={14} /> Learn about CVs</button>}</div>
       {showGuide && !primary && <CvGuide />}
       {learn && !primary && <LearnCv text="" />}
 

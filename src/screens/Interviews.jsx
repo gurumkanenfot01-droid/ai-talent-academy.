@@ -12,6 +12,7 @@ import { useProgram } from "./Program.jsx";
 import { OrderedSteps } from "../components/OrderedSteps.jsx";
 import { matchTheme } from "../visual/themes.js";
 import LiveInterview from "../components/interview/LiveInterview.jsx";
+import { Playbook } from "./CareerKit.jsx";
 import { Video } from "lucide-react";
 
 const ICONS = { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3 };
@@ -70,6 +71,7 @@ function Hub() {
         <span className="grow"><span className="eyebrow">New · most realistic</span><b>AI recruiter video interview, built from your CV</b><span className="small muted">Upload your CV, then an AI interviewer asks questions about your roles, claims and tools out loud, on camera, with follow-ups. Every answer is graded: what was right, what was wrong, and why.</span></span>
         <span className="btn primary"><Video size={16} /> Start</span>
       </a>
+      <a className="card li-promo li-promo-light" href="#/interviews/playbook"><span className="grow"><span className="eyebrow">Before you interview</span><b>Interview playbook</b><span className="small muted">The answer method, bridge phrases, 10 common questions and questions for 12 roles, all with model answers.</span></span><span className="btn"><ArrowRight size={16} /></span></a>
       <InterviewOrder />
       <section className="section">
         <div className="section-head"><div><div className="eyebrow">By field</div><h2>Domain (expert) interviews</h2></div><span className="small muted">{DOMAINS.length} domains</span></div>
@@ -166,6 +168,7 @@ function RolePage({ id }) {
 
 export default function Interviews({ route }) {
   if (route[1] === "live") return <LiveInterview roleId={route[2]} />;
+  if (route[1] === "playbook") return <Playbook />;
   return route[1] ? <RolePage id={route[1]} /> : <Hub />;
 }
 export { ROLES };

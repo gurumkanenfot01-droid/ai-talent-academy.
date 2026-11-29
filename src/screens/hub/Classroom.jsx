@@ -22,6 +22,7 @@ import { matchTheme } from "../../visual/themes.js";
 import { openExplain } from "../../components/ai/bus.js";
 import { Lightbulb } from "lucide-react";
 import RoleTrack, { TRACK_ICONS, trackProgress } from "./RoleTrack.jsx";
+import { bootcampProgress } from "../Bootcamp.jsx";
 import { ROLE_TRACKS, CODING_TRACKS } from "../../data/roleTracks.js";
 
 // Turn a lesson's plain text into blocks (paragraphs and bullet lists) for the video and picture.
@@ -209,8 +210,9 @@ function Grid({ courses }) {
   const cv = useCvLab();
   return (
     <>
-      <Sec eyebrow="Begin here" title="Foundations" text="New to AI-training work? These two give you the basics. Everything else is open too; start wherever you like.">
-        <div className="grid g2">
+      <Sec eyebrow="Begin here" title="Foundations" text="New to AI-training work? Start with the 7-Day Bootcamp: the full introduction, one day at a time. Everything else is open too.">
+        <div className="grid g3">
+          <CourseCard href="#/bootcamp" image={photoUrl("default", 1) || photoUrl("default")} title="7-Day Bootcamp: start here" text="What AI training is, the top 10 skills, CV, LinkedIn, honest setup, accounts on every platform, and assessments and interviews. 185 practice questions." color="teal" icon={Rocket} pct={bootcampProgress(st).pct} />
           <CourseCard href={`#/classroom/${START_HERE.id}`} image={photoUrl("prompt", 1) || photoUrl("prompt")} title={START_HERE.title} text={START_HERE.description} color="orange" icon={Rocket} pct={done(st, START_HERE.lessons)} />
           <CourseCard href="#/core" image={photoUrl("rubric", 1) || photoUrl("rubric")} title="30 Core Skills Checklist" text="The skills AI and data platforms look for: learn each one line by line, self-rate, and pass a quick check." color="amber" icon={ListChecks} pct={CORE.filter((c) => (st.path?.[c.id]?.best ?? 0) >= 1).length / CORE.length} />
         </div>

@@ -102,7 +102,7 @@ export default function Dashboard() {
         <a className="btn primary" href={program.current?.href || "#/program"}><Play size={15} /> {program.done ? "Continue learning" : "Start learning"}</a>
       </section>
 
-      {!passed && !Object.keys(st.practice?.answers || {}).length && <a className="card dash-new" href="#/about"><span className="dash-stat-ico blue">?</span><span className="grow"><b>New here? Read About first</b><span className="small muted">What AI-training work is, what to expect, every section explained, and where to start. A 5-minute read.</span></span><ArrowRight size={16} /></a>}
+      {!passed && !Object.keys(st.practice?.answers || {}).length && <a className="card dash-new" href="#/bootcamp"><span className="dash-stat-ico blue">1</span><span className="grow"><b>New here? Start the 7-Day Bootcamp</b><span className="small muted">The full introduction, one day at a time: AI training work, the top 10 skills, CV, LinkedIn, honest setup, accounts and interviews. (Or <u>read About</u> first.)</span></span><ArrowRight size={16} /></a>}
       <section className="dash-stats">
         <Stat icon={BookOpen} tone="blue" label="Lessons passed" value={`${passed}`} trend={weekLessons ? `↑ ${weekLessons} tasks this week` : `of ${lessons.length} lessons`} />
         <Stat icon={Target} tone="green" label="Practice accuracy" value={prac.accuracy === null ? "–" : `${Math.round(prac.accuracy * 100)}%`} trend={`${prac.completed} tasks completed`} />
