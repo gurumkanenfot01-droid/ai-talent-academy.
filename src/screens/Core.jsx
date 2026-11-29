@@ -219,7 +219,7 @@ function SkillPage({ s, st, locks }) {
 
       <div style={{ marginTop: 14 }}><LessonPhoto theme={matchTheme(s.title, `${s.def} ${s.example}`)} title={s.title} seed={s.title} height={190} /></div>
       <div className="card" style={{ marginTop: 14 }}>
-        <div className="row"><h3 className="grow">Line by line, in simple words</h3><button className="btn sm ghost" onClick={() => speak(s.simple.join(" "))}><Volume2 size={15} /> Read all</button></div>
+        <div className="row"><h2 className="grow h3like">Line by line, in simple words</h2><button className="btn sm ghost" onClick={() => speak(s.simple.join(" "))}><Volume2 size={15} /> Read all</button></div>
         <ol className="simple-lines">{s.simple.map((l, k) => <li key={k}>{l}</li>)}</ol>
       </div>
 

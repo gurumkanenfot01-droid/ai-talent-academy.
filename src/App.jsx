@@ -114,6 +114,7 @@ export default function App() {
 
   return (
     <>
+      <button type="button" className="skip-link" onClick={() => { const m = document.getElementById("main"); m?.focus(); m?.scrollIntoView(); }}>Skip to main content</button>
       <aside className="sidebar" aria-label="Sidebar menu">
         <a href="#/" className="logo side-logo" aria-label="AI Talent Academy home">
           <span className="logo-mark"><LogoMark size={22} /></span>
@@ -159,7 +160,7 @@ export default function App() {
       </header>
       <ExplainBar />
       <OfflineBar />
-      <main className="shell">{route[0] && <PageNav route={route} />}{page}
+      <main className="shell" id="main" tabIndex={-1}>{route[0] && <PageNav route={route} />}{page}
         <footer className="site-foot">AI Talent Academy · Founded by <b>Jabari Nenfot G</b> · <a href="#/about">About</a> · <a href="#/credits">Photo credits</a></footer>
       </main>
       <ExplainMode />

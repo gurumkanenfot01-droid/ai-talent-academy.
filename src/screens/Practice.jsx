@@ -202,17 +202,17 @@ function Briefing({ type, tier, n, onStart, resumed }) {
         </div>
       </div>
       <div className="card">
-        <h3>What this practice is about</h3>
+        <h2 className="h3like">What this practice is about</h2>
         {b.about.map((t) => <p key={t} style={{ margin: "8px 0 0" }}>{t}</p>)}
       </div>
       <div className="grid g2">
         <div className="card">
-          <h3>What to expect · {tierInfo?.name}</h3>
+          <h2 className="h3like">What to expect · {tierInfo?.name}</h2>
           <p className="small" style={{ margin: "8px 0" }}><b>{tierInfo?.name} level:</b> {b.tiers[tier]}</p>
           <ul className="small brief-list">{SESSION_FACTS(n, PASS_SCORE).map((f) => <li key={f}>{f}</li>)}</ul>
         </div>
         <div className="card">
-          <h3>How to approach each task</h3>
+          <h2 className="h3like">How to approach each task</h2>
           <ol className="small brief-list">{b.approach.map((a) => <li key={a}>{a}</li>)}</ol>
           <div className="lbl" style={{ marginTop: 10 }}>Common mistakes</div>
           <ul className="small brief-list">{b.mistakes.map((m) => <li key={m}>{m}</li>)}</ul>

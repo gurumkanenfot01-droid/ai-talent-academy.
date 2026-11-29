@@ -52,7 +52,7 @@ function Sections({ skill }) {
     const hasPicture = sec.blocks.some((b) => b.t === "illus" || b.t === "flow");
     return (
       <section key={k} className="lesson-sec">
-        {sec.title && <h3>{sec.title}</h3>}
+        {sec.title && <h2 className="lesson-h">{sec.title}</h2>}
         {sec.title && !hasPicture && <LessonPhoto theme={theme} title={sec.title} seed={sec.title} height={190} />}
         {sec.blocks.map((b, j) => <Block key={j} b={b} />)}
         {text.trim().split(/\s+/).length > 12 && <button className="btn sm explain-sec" onClick={() => openExplain(proseOf(sec))}><Lightbulb size={15} /> Explain this section line by line</button>}
@@ -64,7 +64,7 @@ function Sections({ skill }) {
 
 function Block({ b }) {
   if (b.t === "p") return <p><Rich text={b.x} /></p>;
-  if (b.t === "h") return <h3>{b.x}</h3>;
+  if (b.t === "h") return <h2 className="h3like">{b.x}</h2>;
   if (b.t === "list") return <ul>{b.x.map((x, i) => <li key={i}><Rich text={x} /></li>)}</ul>;
   if (b.t === "tip") return <div className="callout tip"><Lightbulb size={18} /><div><Rich text={b.x} /></div></div>;
   if (b.t === "warn") return <div className="callout warn"><AlertTriangle size={18} /><div><Rich text={b.x} /></div></div>;

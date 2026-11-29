@@ -97,14 +97,14 @@ export function LinkedInPage() {
         <p className="small muted" style={{ margin: 0 }}>Formula: [AI training title] | [2 key skills] | [your strength or field]. It shows under your name everywhere.</p>
         <div className="grid g3"><input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="AI training title" /><input className="input" value={skills} onChange={(e) => setSkills(e.target.value)} placeholder="2 key skills" /><input className="input" value={strength} onChange={(e) => setStrength(e.target.value)} placeholder="Strength or field" /></div>
         <div className="boot-a"><b>{headline}</b></div>
-        <div className="row wrap" style={{ gap: 8 }}><span className={`small ${headline.length > 220 ? "" : "faint"}`} style={headline.length > 220 ? { color: "var(--coral)" } : undefined}>{headline.length}/220 characters</span><CopyBtn text={headline} /></div>
+        <div className="row wrap" style={{ gap: 8 }}><span className={`small ${headline.length > 220 ? "" : "faint"}`} style={headline.length > 220 ? { color: "var(--bad)" } : undefined}>{headline.length}/220 characters</span><CopyBtn text={headline} /></div>
       </section>
       <section className="card stack" style={{ marginTop: 16 }}>
         <h2 style={{ fontSize: "1.2rem" }}>2. About (3 short paragraphs, 150–250 words)</h2>
-        <label className="small faint">1 · Who you are: role and years of experience</label><textarea className="input" rows={2} value={p1} onChange={(e) => setP1(e.target.value)} />
-        <label className="small faint">2 · What you do well, with one real example ("In AI training practice I … At work I [one real result with a number].")</label><textarea className="input" rows={3} value={p2} onChange={(e) => setP2(e.target.value)} placeholder="In AI training practice I rate and compare AI responses using rubrics and write short justifications. At work I followed detailed guidelines on 40–60 cases a day and trained new staff on quality rules." />
-        <label className="small faint">3 · What you want: the roles you're open to</label><textarea className="input" rows={2} value={p3} onChange={(e) => setP3(e.target.value)} />
-        <div className="row wrap" style={{ gap: 8 }}><span className="small" style={{ color: aboutWords < 150 || aboutWords > 250 ? "var(--coral)" : "var(--ok)" }}>{aboutWords} words {aboutWords < 150 ? "(add more)" : aboutWords > 250 ? "(shorten)" : "✓"}</span><CopyBtn text={about} label="Copy About" /></div>
+        <label className="small faint" htmlFor="li-p1">1 · Who you are: role and years of experience</label><textarea id="li-p1" className="input" rows={2} value={p1} onChange={(e) => setP1(e.target.value)} />
+        <label className="small faint" htmlFor="li-p2">2 · What you do well, with one real example ("In AI training practice I … At work I [one real result with a number].")</label><textarea id="li-p2" className="input" rows={3} value={p2} onChange={(e) => setP2(e.target.value)} placeholder="In AI training practice I rate and compare AI responses using rubrics and write short justifications. At work I followed detailed guidelines on 40–60 cases a day and trained new staff on quality rules." />
+        <label className="small faint" htmlFor="li-p3">3 · What you want: the roles you're open to</label><textarea id="li-p3" className="input" rows={2} value={p3} onChange={(e) => setP3(e.target.value)} />
+        <div className="row wrap" style={{ gap: 8 }}><span className="small" style={{ color: aboutWords < 150 || aboutWords > 250 ? "var(--bad)" : "var(--ok)" }}>{aboutWords} words {aboutWords < 150 ? "(add more)" : aboutWords > 250 ? "(shorten)" : "✓"}</span><CopyBtn text={about} label="Copy About" /></div>
       </section>
       <section className="card stack" style={{ marginTop: 16 }}>
         <h2 style={{ fontSize: "1.2rem" }}>3. Banner and top 5 skills</h2>

@@ -58,7 +58,7 @@ export default function LessonVideo({ slides, title = "Video lesson" }) {
           </div>
           <div className="lvideo-text">
             <div className="lvideo-kind">{{ title: "Video lesson", tip: "Tip", warn: "Careful", code: "Code", example: "Simple example", recap: "Recap" }[s.kind] || `Part ${i}`}</div>
-            <h3>{s.title}</h3>
+            <p className="lvideo-h">{s.title}</p>
             <ul>{s.points.map((p, n) => <li key={n} className={`${n < shown ? "in" : ""}${playing && n === k ? " now" : ""}`}>{p}</li>)}</ul>
           </div>
           <div className="lvideo-pip"><Pip size={64} mood={s.pip} /></div>

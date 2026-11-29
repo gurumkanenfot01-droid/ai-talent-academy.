@@ -241,6 +241,7 @@ export default function Simulator({ step, task, next, backHref }) {
 
   return (
     <div className="sim">
+      <h1 className="sr-only">{task.title || task.typeName || "Practice task"}</h1><h2 className="sr-only">Task screen</h2>
       <div className="sim-top">
         <span className="small faint sim-crumb">{step.project?.name} / <b>{task.title}</b></span>
         {phase !== "feedback" && <TimerChip secs={secs} limit={task.limitMin} running={running} onToggle={phase === "work" ? () => setPaused(!paused) : null} />}
