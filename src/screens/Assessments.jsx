@@ -80,7 +80,7 @@ function AssessmentsHub() {
         <div className="section-head"><div><div className="eyebrow">Timed · in order</div><h2>Screening tests</h2></div><span className="small muted">Take them in order: each one unlocks the next. Technical tests (+) are optional.</span></div>
         <div className="grid g2">{(() => { let n = 0, blocked = false; return TESTS.map((t) => {
           const passedT = (st.path?.[`assess:${t.id}`]?.best ?? 0) >= PASS;
-          const locked = !t.optional && blocked && !teacher;
+          const locked = false;
           if (!t.optional) { n++; if (!passedT) blocked = true; }
           return <TestCard key={t.id} t={t} st={st} start={start} n={n} locked={locked} />;
         }); })()}</div>

@@ -9,7 +9,7 @@ import { GLOSSARY } from "./glossary.js";
 import { CORE, INTRO, ORDER } from "../core/index.js";
 
 const FAQ = [
-  ["How do I unlock the next step?", "Open the step, pass every item in '2 Practise skills', then pass at least 80% of its live tasks with 70% or more each. The Readiness tab shows what's left. When it's all done, the next step unlocks.", "#/pathway"],
+  ["Do I have to finish a step first?", "No. Every step, lesson, practice level, interview and test is open, so you can start wherever you like. The recommended order is: learn, practise, live tasks, then the readiness check. The Readiness tab shows what's left for a step.", "#/pathway"],
   ["How do live tasks work?", "Press Start task, read Important and Notes, choose your assigned task type from the approved list (this starts the timer), do the task, write your justification, Submit, then Confirm time. Feedback shows what was right and wrong in both responses, a model answer and a line-by-line lesson.", "#/pathway/foundations/live"],
   ["How do I write a good justification?", "Use three parts: which response is better → the main reason → one concrete example quoted from the responses. Keep it short and specific. Mention every big mistake you found.", "#/practice/preference"],
   ["What does Strongly vs Slightly prefer mean?", "Strongly: one response has a major problem (wrong fact, unsafe, broke a clear rule) and the other doesn't. Slightly: both are close and one is a bit better. Tie: equally good or equally bad on what matters.", "#/practice/preference"],
@@ -63,7 +63,7 @@ export function searchGuides(question, n = 3) {
 
 export function suggestionsFor(page) {
   if (page.startsWith("#/pathway/") && page.includes("/task/")) return ["What should I check first in this task?", "How do I write a good justification?", "What does Strongly vs Slightly prefer mean?"];
-  if (page.startsWith("#/pathway")) return ["Explain this step simply", "How do I unlock the next step?", "Which platform fits my background?"];
+  if (page.startsWith("#/pathway")) return ["Explain this step simply", "Do I have to finish a step first?", "Which platform fits my background?"];
   if (page.startsWith("#/practice")) return ["How do I decide which response is better?", "What is a hallucination?", "Give me a simple example"];
   if (page.startsWith("#/skill") || page.startsWith("#/python") || page.startsWith("#/modules")) return ["Explain this lesson simply", "Give me an easy example", "What should I practise next?"];
   if (page.startsWith("#/cvlab") || page.startsWith("#/cv")) return ["How can I make my CV better for AI jobs?", "Is my CV private?", "What skills do platforms look for?"];

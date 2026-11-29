@@ -62,7 +62,7 @@ export const BRIEFS = {
 
 export const SESSION_FACTS = (n, passPct) => [
   `${n} tasks in this session, one at a time.`,
-  `Pass with ${Math.round(passPct * n)} out of ${n} to unlock the next level.`,
+  `Pass with ${Math.round(passPct * n)} out of ${n}. Every level is open, so you can try any of them.`,
   "After each answer you'll see whether you were right and an explanation of every option.",
   "There's no timer here. Take your time and learn the method.",
   "Each new session picks tasks you haven't mastered yet.",

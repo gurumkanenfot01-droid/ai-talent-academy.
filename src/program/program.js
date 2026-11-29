@@ -84,7 +84,7 @@ export function programState(ctx, teacher = false) {
     const steps = stage.steps.map((s) => {
       const isDone = !!s.done(ctx);
       const pct = isDone ? 1 : s.pct ? s.pct(ctx) : 0;
-      let status = isDone ? "done" : blocked && !teacher ? "locked" : "open";
+      let status = isDone ? "done" : "open";
       if (!isDone && !current && !s.optional && status === "open") { current = s; status = "current"; }
       if (!isDone && !s.optional) blocked = true;
       if (!s.optional) { total++; if (isDone) done++; }

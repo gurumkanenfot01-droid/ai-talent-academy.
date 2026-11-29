@@ -11,6 +11,7 @@ import { speak } from "../components/Walkthrough.jsx";
 import Pip from "../components/Pip.jsx";
 import { SKILLS } from "../data/catalog.js";
 import CvEditor from "../components/cvlab/CvEditor.jsx";
+import LearnCv from "../components/cvlab/LearnCv.jsx";
 
 const Tag = ({ explicit }) => <span className={`chip ${explicit ? "brand-chip" : ""}`}>{explicit ? "Explicitly stated" : "Evidence inferred"}</span>;
 const Card = ({ icon: I, title, sub, children, speakText }) => (
@@ -265,7 +266,7 @@ export function CvGuide() {
   );
 }
 
-const TABS = [["overview", "Overview", LayoutDashboard], ["edit", "Scan & optimise", Wand2], ["fix", "Checklist", Wrench], ["evidence", "Skills & evidence", Sparkles], ["roles", "Role match", Target], ["guide", "CV guide", BookMarked]];
+const TABS = [["overview", "Overview", LayoutDashboard], ["edit", "Scan & optimise", Wand2], ["learn", "Learn your CV", GraduationCap], ["fix", "Checklist", Wrench], ["evidence", "Skills & evidence", Sparkles], ["roles", "Role match", Target], ["guide", "CV guide", BookMarked]];
 
 function Report({ version }) {
   const r = version.report;
@@ -278,6 +279,7 @@ function Report({ version }) {
       </nav>
       {tab === "overview" && <><Overview r={r} go={go} /><Suggestions version={version} report={r} /></>}
       {tab === "edit" && <CvEditor key={version.id} version={version} />}
+      {tab === "learn" && <LearnCv text={version.draft?.text || version.text} />}
       {tab === "fix" && <FixIt r={r} />}
       {tab === "evidence" && <Evidence r={r} />}
       {tab === "roles" && <RoleMatch r={r} />}
@@ -295,6 +297,7 @@ export default function CvLab() {
   const [drag, setDrag] = useState(false);
   const [viewId, setViewId] = useState(null);
   const [scanning, setScanning] = useState(null);
+  const [learn, setLearn] = useState(false);
   const fileRef = useRef(null);
   const primary = lab.versions.find((v) => v.id === viewId) || lab.versions.find((v) => v.primary);
   const [showGuide, setShowGuide] = useState(false);
@@ -323,8 +326,9 @@ export default function CvLab() {
     <div className="page narrow">
       <PageHero eyebrow="CV Intelligence Lab" title="Make your CV ready for AI-training platforms" photo="prompt" accent="coral"
         text="An honest, evidence-based report: a score, a checklist of what platforms expect, stronger versions of your weak bullets, best-matching roles and readiness for Mercor-, Handshake-, Outlier- and micro1-style platforms." />
-      <div className="row wrap"><a className="btn sm" href="#/cv">My CV builder</a><button className="btn sm" onClick={() => setShowGuide(!showGuide)}><BookMarked size={14} /> {showGuide ? "Hide" : "Read"} the CV guide</button></div>
+      <div className="row wrap"><a className="btn sm" href="#/cv">My CV builder</a><button className="btn sm" onClick={() => setShowGuide(!showGuide)}><BookMarked size={14} /> {showGuide ? "Hide" : "Read"} the CV guide</button>{!primary && <button className="btn sm" onClick={() => setLearn(!learn)}><GraduationCap size={14} /> Learn about CVs</button>}</div>
       {showGuide && !primary && <CvGuide />}
+      {learn && !primary && <LearnCv text="" />}
 
       {scanning && <CvScanner version={scanning} onDone={() => { addVersion(scanning); setScanning(null); setViewId(null); }} />}
       {!scanning && primary ? ((primary.report?.version || 1) < 2 && !primary.text

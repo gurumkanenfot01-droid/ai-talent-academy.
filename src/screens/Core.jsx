@@ -67,7 +67,7 @@ function Overview({ st, locks }) {
       </div>
       {overclaim.length > 0 && <div className="notice" style={{ marginTop: 14 }}><b>Check your claims:</b> you rated {overclaim.map((s) => s.title).join(", ")} as Confident but haven't passed the quick check yet. The guide says: do not claim a skill you cannot demonstrate.</div>}
 
-      <p className="small muted" style={{ margin: "8px 0 0" }}>Skills open one at a time, in the order of your Pathway steps. Pass a skill's quick check to unlock the next.</p>
+      <p className="small muted" style={{ margin: "8px 0 0" }}>All 30 skills are open. Start with any one, or go in order. Pass a skill's quick check to mark it done.</p>
 
       <section className="section">
         <div className="section-head"><div><div className="eyebrow">Recommended learning order</div><h2>Five stages</h2></div><a className="btn sm" href="#/pathway"><Route size={15} /> Follow it step by step in the Pathway</a></div>

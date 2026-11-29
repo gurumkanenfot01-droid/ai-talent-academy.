@@ -24,8 +24,8 @@ export default function Modules({ course = "skills" }) {
     <div className="page narrow">
       <PageHero eyebrow={course === "python" ? "Course" : "AI Platform Skills"} title={course === "python" ? c.title : "The skills AI companies hire for"} photo={course === "python" ? "error" : "compare"} accent={course === "python" ? "violet" : "teal"}
         text={course === "python"
-          ? "From zero coding experience to Python programs that use AI, with an AI chatbot as your coding buddy. Run every example in the browser. Lessons open one at a time."
-          : "Short lessons with pictures, videos and line-by-line explanations, then practice tasks. Score 70% to pass a lesson and unlock the next."}
+          ? "From zero coding experience to Python programs that use AI, with an AI chatbot as your coding buddy. Run every example in the browser. Every lesson is open: start anywhere, or follow the recommended order."
+          : "Short lessons with pictures, videos and line-by-line explanations, then practice tasks. Every lesson is open: start with any one. Score 70% to pass it."}
         stats={[[c.parts.length, course === "python" ? "modules" : "parts"], [c.modules.length, "lessons"], [`${c.parts.filter((x) => partResult(x, st).complete).length}`, "completed"]]} />
       <div style={{ margin: "14px 0" }}><SearchBox placeholder={course === "python" ? "Search Python lessons: loops, f-strings, APIs…" : "Search skills: rubric, fact-checking, prompts…"} /></div>
       {course === "python" && (
@@ -53,7 +53,7 @@ function PartCourse({ part, st, locks, active, after }) {
   const deck = useMemo(() => finalDeck(part), [part]);
   const r = partResult(part, st);
   const fDone = finalPassed(part, st);
-  const fOpen = r.complete || locks.teacher;
+  const fOpen = true;
   const steps = part.skills.length + 1;
   const done = r.passed + (fDone ? 1 : 0);
   const mins = part.skills.reduce((a, s) => a + (s.minutes || 5), 0) + 4;

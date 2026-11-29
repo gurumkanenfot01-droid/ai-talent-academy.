@@ -137,7 +137,7 @@ function Practise({ step, row, gates }) {
   const cur = row.items.findIndex((x) => !x.done);
   return (
     <div style={{ marginTop: 16 }}>
-      <p className="muted">Do these one at a time, in order. Each opens when the one above is passed. Practise as many times as you like: every lesson has explanations, line-by-line breakdowns and read-aloud.</p>
+      <p className="muted">Everything here is open. The order below is recommended, but you can start with any item. Practise as many times as you like: every lesson has explanations, line-by-line breakdowns and read-aloud.</p>
       <div className="stack">{row.items.map((x, i) => <ItemRow key={i} n={i + 1} x={x} open={gates.itemOpen(i)} current={i === cur} />)}</div>
       {gates.tabs.live
         ? <a className="btn primary" href={`#/pathway/${step.id}/live`} style={{ marginTop: 16 }}>Next: Live tasks <ArrowRight size={16} /></a>

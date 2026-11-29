@@ -31,7 +31,9 @@ function pathwayAsks(st, prog) {
   return { skills, core };
 }
 
-export function lockState(st, teacher = false) {
+// Everything is open: learners can start any section, lesson, step or test. The order is only a recommendation.
+export function lockState(st, realTeacher = false) {
+  const teacher = true;
   const base = pathwayProgress(st);
   // Teachers see every step unlocked.
   const prog = teacher ? { ...base, steps: base.steps.map((r) => ({ ...r, unlocked: true })) } : base;
@@ -92,5 +94,5 @@ export function lockState(st, teacher = false) {
     return { label: `Step ${step.number} readiness check`, href: `#/pathway/${step.id}/ready` };
   };
 
-  return { prog, lessonOpen, lessonBlocker, coreOpen, stepGates, next, teacher };
+  return { prog, lessonOpen, lessonBlocker, coreOpen, stepGates, next, teacher: realTeacher };
 }

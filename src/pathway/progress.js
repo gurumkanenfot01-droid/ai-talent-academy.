@@ -54,7 +54,7 @@ export function pathwayProgress(st) {
   const steps = STEPS.map((s) => {
     const p = stepProgress(s, st);
     const row = { step: s, ...p, unlocked };
-    unlocked = unlocked && p.ready;
+    // every step is open; `ready` still tracks completion
     return row;
   });
   const current = steps.find((s) => s.unlocked && !s.ready) || steps[steps.length - 1];

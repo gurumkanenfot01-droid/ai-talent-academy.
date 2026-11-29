@@ -35,7 +35,7 @@ function TierRows({ type, practice }) {
         return (
           <div key={tier.id} className="tier-row">
             <strong style={{ minWidth: 70 }}>{tier.name}</strong>
-            <span className={`chip ${open ? "ok" : ""}`}>{open ? <><CheckCircle2 size={12} /> Unlocked</> : <><Lock size={12} /> Locked</>}</span>
+            <span className={`chip ${open ? "ok" : ""}`}>{open ? <><CheckCircle2 size={12} /> Open</> : <><Lock size={12} /> Locked</>}</span>
             <div className="bar"><i style={{ width: `${(st.correct / st.total) * 100}%` }} /></div>
             <span className="faint small">{st.correct}/{st.total} correct · best {pct(st.best)}</span>
             {open

@@ -16,7 +16,8 @@ export function tierStats(practice, type, tier) {
   return { total: tasks.length, correct, best, passed, sessions: sessions.length };
 }
 
-export function tierUnlocked(practice, type, tier) {
+export function tierUnlocked() { return true; } // every level is open
+export function tierUnlockedOld(practice, type, tier) {
   const i = TIERS.findIndex((t) => t.id === tier);
   if (i === 0) return true;
   const below = TIERS[i - 1].id;

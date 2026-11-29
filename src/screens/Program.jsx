@@ -45,7 +45,7 @@ export default function Program() {
   return (
     <div className="page narrow">
       <PageHero eyebrow="My path" title="Your learning path, step by step" photo="algorithm" accent="gold"
-        text="Everything in the academy, in the order to do it. Finish each step to unlock the next. You can always go back to anything you've done."
+        text="A recommended order for the whole academy. Nothing is locked: jump to any step, or go straight to the section you need from the menu."
         stats={[[`${p.done}/${p.total}`, "steps done"], [`${Math.round(p.pct * 100)}%`, "complete"], [p.stages.length, "stages"]]} />
       {p.current && <div style={{ marginTop: 14 }}><ContinueCard /></div>}
 
