@@ -1,3 +1,4 @@
+import TranslateButton from "./components/TranslateButton.jsx";
 import { useEffect, useState } from "react";
 import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered, Users, UserCircle, Info, Rocket, ShieldCheck, Share2 } from "lucide-react";
 import Search, { openSearch } from "./components/Search.jsx";
@@ -150,6 +151,7 @@ export default function App() {
           <button className="top-search" onClick={() => openSearch()} aria-label="Search lessons, practice, interviews"><SearchIcon size={17} /><span>Search lessons, practice, interviews…</span><kbd>Ctrl K</kbd></button>
           <div className="top-actions">
             <button className="icon-btn search-btn" onClick={() => openSearch()} aria-label="Search (Ctrl K)" title="Search (Ctrl K)"><SearchIcon size={18} /><span>Search</span></button>
+            <TranslateButton />
             <button className={`icon-btn explain-toggle${explainOn ? " on" : ""}`} onClick={() => setExplainOn(!explainOn)} aria-pressed={explainOn} aria-label="Explain mode: tap any text for a simple line-by-line explanation" title="Explain mode"><Lightbulb size={18} /><span>Explain</span></button>
             <button className="icon-btn" onClick={toggle} aria-label={dark ? "Light mode" : "Dark mode"}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
             {cloudEnabled && (auth.session

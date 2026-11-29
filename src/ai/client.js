@@ -131,6 +131,14 @@ export async function checkAnswerAi(payload) {
   return data;
 }
 
+// ---------- translate a batch of page texts
+export async function translateAi(texts, lang) {
+  const r = await fetch("/api/ai", { method: "POST", headers: await authHeaders(), body: JSON.stringify({ mode: "translate", texts, lang }) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data.error) throw new Error(data.error || "The AI is not available right now.");
+  return data.items;
+}
+
 // ---------- chat (streamed)
 export async function chatWithAi(messages, ctx, onText, signal) {
   const r = await fetch("/api/ai", { method: "POST", headers: await authHeaders(), signal, body: JSON.stringify({ mode: "chat", messages, context: ctx }) });
