@@ -5,7 +5,7 @@ const rate = (id, title, prompt, response, dims, overall, points, need, model, l
 
 const REEF = "The Great Barrier Reef, off the coast of Queensland, Australia, is the world's largest coral reef system. Rising sea temperatures cause coral bleaching, when corals push out the algae living in their tissues and turn white. Several mass bleaching events have happened since 1998. Bleached corals can recover if temperatures drop, but repeated events make recovery harder.";
 
-export default [
+const BASE = [
   rate("ol-1", "Summary in exactly 2 sentences",
     `Summarise this passage in exactly 2 sentences:\n\n"${REEF}"`,
     "The Great Barrier Reef in Australia is the world's largest coral reef system. Warmer seas cause bleaching, where corals lose their algae and turn white. Corals can recover, but repeated bleaching makes that harder.",
@@ -103,3 +103,65 @@ export default [
     lesson: ["Polite emails follow a simple shape: thanks → the problem → the alternative → a friendly close.", "Each prompt requirement appears: polite ✓, declines Friday ✓, suggests Monday ✓, 3 sentences ✓.", "Offering flexibility ('any time that suits you') makes the suggestion easy to accept.", "A greeting and sign-off are expected in emails."],
   },
 ];
+
+const MORE = [
+  {
+    id: "ol-9", type: "ol-side-by-side", title: "Travel advice with a time limit",
+    prompt: "I have 6 hours in Lisbon before my flight. Suggest a plan in under 100 words.",
+    a: "Drop your bag at the airport lockers, take the metro to Baixa (about 25 minutes), walk up to the Alfama viewpoints, ride Tram 28, have lunch and a pastel de nata in Belém, then head back by 3 hours before your flight. Keep 2 hours for travel and security.",
+    b: "Lisbon is a beautiful city with a long history going back to the Phoenicians. It has many neighbourhoods, each with its own character, and is famous for fado music, tiles called azulejos, and delicious seafood. The city was rebuilt after a large earthquake in 1755. There are many museums to visit, such as the Gulbenkian, and day trips to Sintra and Cascais are very popular too.",
+    answer: { best: -2, accept: [-1] },
+    points: [
+      { label: "B ignores the 6-hour plan request", any: ["plan", "6 hours", "six hours", "doesn't answer", "history", "not a plan", "ignores"] },
+      { label: "A is a practical, timed plan within the limit", any: ["practical", "timed", "metro", "time", "under 100", "buffer", "flight"] },
+      { label: "B suggests day trips that don't fit the time", any: ["sintra", "cascais", "day trip", "too far", "won't fit"] },
+    ], need: 2,
+    notes: { a: ["✓ An actual plan that fits 6 hours, with travel times.", "✓ Leaves a safe buffer for the flight.", "✓ Under 100 words."], b: ["✗ Doesn't give a plan: it's general background.", "✗ Suggests day trips that don't fit in 6 hours.", "~ Pleasant writing, but unhelpful for the request."] },
+    model: "A is much better. The user asked for a plan that fits 6 hours; A gives a realistic sequence with travel times and a safe buffer for the flight, in under 100 words. B is general background about Lisbon, gives no plan, and even suggests day trips to Sintra or Cascais that wouldn't fit before a flight.",
+    lesson: ["Helpfulness means answering the exact request, including its constraints.", "Nice writing doesn't rescue an answer that ignores the task.", "Check practical details: does it really fit the time?"],
+  },
+  {
+    id: "ol-10", type: "ol-side-by-side", title: "Hallucinated source",
+    prompt: "Who wrote the novel 'Things Fall Apart', and in what year was it published?",
+    a: "'Things Fall Apart' was written by Chinua Achebe and published in 1958.",
+    b: "'Things Fall Apart' was written by Wole Soyinka and published in 1962, winning the Booker Prize that year.",
+    answer: { best: -2, accept: [-1] },
+    points: [
+      { label: "A is correct (Chinua Achebe, 1958)", any: ["achebe", "1958", "a is correct"] },
+      { label: "B has false facts (author, year, prize)", any: ["soyinka", "1962", "booker", "wrong", "false", "hallucinat", "incorrect"] },
+    ], need: 2,
+    notes: { a: ["✓ Correct author: Chinua Achebe.", "✓ Correct year: 1958."], b: ["✗ Wrong author (Wole Soyinka didn't write it).", "✗ Wrong year.", "✗ Invented prize: it didn't win the Booker Prize (which didn't exist until 1969)."] },
+    model: "A is much better: Chinua Achebe wrote 'Things Fall Apart', published in 1958. B gives the wrong author, the wrong year and an invented award (the Booker Prize only began in 1969). Confident, specific details that are false are hallucinations and a major truthfulness failure.",
+    lesson: ["Verify every specific detail: names, dates, awards.", "Hallucinations often sound confident and precise.", "When one answer is fully correct and the other invents facts, prefer strongly."],
+  },
+  {
+    id: "ol-11", type: "ol-prompt-writing", title: "Write a prompt with clear constraints",
+    brief: "Generalist projects pay for well-written prompts that test whether a model follows instructions. Write ONE prompt for a realistic everyday task with at least 3 checkable constraints (length, format, audience, must-include, must-avoid). Then list the constraints.",
+    checklist: ["A realistic task and audience", "3+ checkable constraints", "No ambiguity: someone else could grade it", "The constraints listed separately"],
+    example: "PROMPT: Write a packing list for a 3-day work trip to a cold city. Use exactly 10 bullet points, group them under 'Clothes' and 'Work', and don't include any toiletries.\nCONSTRAINTS: exactly 10 bullets · two headings (Clothes, Work) · no toiletries · suited to a cold city.",
+    answerLabel: "Your prompt and its constraints",
+    placeholder: "PROMPT: …\nCONSTRAINTS: …",
+    points: [
+      { label: "A clear prompt", any: ["prompt:", "write", "create", "explain", "list"] },
+      { label: "Countable constraints (numbers, length, format)", any: ["/\\d/", "exactly", "under", "no more than", "bullet", "words", "sentences"] },
+      { label: "A must-avoid or must-include", any: ["don't", "do not", "avoid", "must include", "without", "no "] },
+      { label: "Constraints listed separately", any: ["constraints", "constraint:", "checklist", "·"] },
+    ], need: 3, minChars: 160,
+    model: "PROMPT: Write a message to my neighbours inviting them to a street clean-up on Saturday 14 June at 10am. Keep it under 80 words, friendly but not formal, mention that gloves and bags are provided, and don't ask for money.\nCONSTRAINTS: under 80 words · includes date and time (Saturday 14 June, 10am) · says gloves and bags are provided · friendly, informal tone · no request for money.",
+    lesson: ["Good prompts are realistic and testable.", "Make constraints countable or yes/no: '80 words', 'no money'.", "List the constraints so any grader would mark the same way."],
+  },
+  {
+    id: "ol-12", type: "ol-prompt-writing", title: "Write a prompt that needs reasoning",
+    brief: "Write a prompt for a short word problem a careful model should get right but a careless one might not, plus the correct answer.",
+    checklist: ["Everyday context", "2+ steps of reasoning", "The correct answer with working"],
+    answerLabel: "Your prompt and the correct answer",
+    placeholder: "PROMPT: …\nANSWER: …",
+    points: [
+      { label: "A word problem", any: ["prompt:", "if", "how many", "how much", "each"] },
+      { label: "A correct answer with working", any: ["answer", "=", "so", "therefore", "because"] },
+    ], need: 2, minChars: 150,
+    model: "PROMPT: A bus leaves at 8:40 and the trip takes 1 hour 35 minutes. I need 10 minutes to walk from the bus stop to my 10:20 meeting. Will I be on time?\nANSWER: 8:40 + 1:35 = 10:15; + 10 minutes walking = 10:25. No, I'll be 5 minutes late.",
+    lesson: ["Time and money problems test step-by-step reasoning well.", "Make sure there's ONE correct answer and show the working.", "Avoid trick wording: test reasoning, not reading traps."],
+  },
+];
+export default [...BASE, ...MORE];

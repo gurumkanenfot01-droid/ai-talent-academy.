@@ -6,7 +6,7 @@ const interview = (id, question, tip, points, need, model, lesson) =>
 const code = (id, title, prompt, a, b, answer, points, need, notes, model, lesson) =>
   ({ id, type: "m1-code-compare", title, prompt, a, b, code: true, answer, points, need, notes, model, lesson });
 
-export default [
+const BASE = [
   interview("m1-1", "Explain the difference between a list and a tuple in Python, and when you would use each.",
     "Define → example → when to use each. Keep it under a minute.",
     [{ label: "Mutable vs immutable (can or can't change)", any: ["mutable", "immutable", "can't change", "cannot change", "can be changed", "can change", "modif"] },
@@ -87,3 +87,60 @@ export default [
     "A is better because it lower-cases the sentence before counting, so 'The' and 'the' are counted together, as the prompt requires. B skips .lower(), so 'The cat saw the dog' returns separate counts for 'The' and 'the'. Strongly prefer A.",
     ["Underline each requirement: count words, ignore case, return a dict.", "Compare the two line by line: the only difference is .lower().", "Test: 'The cat saw the dog' → A {'the': 2, …} ✓, B {'The': 1, 'the': 1, …} ✗."]),
 ];
+
+const w = (id, type, title, o) => ({ id, type, title, need: 2, minChars: 120, ...o });
+const MORE = [
+  w("m1-9", "m1-debug-fix", "Debug: average of a list", {
+    brief: "Technical roles test whether you can find and fix bugs. Read the code, find the bug, write the fixed code and explain the bug in one or two sentences.",
+    context: [{ label: "Code (Python)", text: "def average(numbers):\n    total = 0\n    for n in numbers:\n        total += n\n    return total / len(numbers) - 1\n\nprint(average([2, 4, 6]))   # expected 4.0, prints 3.0" }],
+    checklist: ["Name the exact bug", "The fixed line", "Handle an empty list (bonus)"],
+    answerLabel: "The bug, your fix and why",
+    points: [
+      { label: "Spots the stray '- 1'", any: ["- 1", "-1", "minus 1", "subtract", "minus one"] },
+      { label: "Correct fix: total / len(numbers)", any: ["total / len(numbers)", "total/len(numbers)", "sum(numbers) / len", "sum(numbers)/len"] },
+      { label: "Mentions the empty-list case", any: ["empty", "zerodivision", "len(numbers) == 0", "not numbers", "division by zero"] },
+    ],
+    model: "The bug is the '- 1' at the end of the return line: it subtracts 1 from the average (12 / 3 − 1 = 3.0). Fix: return total / len(numbers). Better still, guard the empty list to avoid ZeroDivisionError:\n\ndef average(numbers):\n    if not numbers:\n        return 0.0\n    return sum(numbers) / len(numbers)",
+    lesson: ["Reproduce the bug with the example: 12 / 3 − 1 = 3.0.", "Fix the cause, not the symptom.", "Mention edge cases like an empty list: reviewers look for that."],
+  }),
+  w("m1-10", "m1-debug-fix", "Debug: counting words", {
+    brief: "Find the bug, give the fixed code and explain it.",
+    context: [{ label: "Code (Python)", text: "def count_words(text):\n    counts = {}\n    for word in text.lower().split():\n        counts[word] = 1\n    return counts\n\nprint(count_words(\"the cat and the hat\"))\n# expected {'the': 2, 'cat': 1, 'and': 1, 'hat': 1}" }],
+    checklist: ["Name the bug", "The fixed line", "Why it's wrong"],
+    answerLabel: "The bug, your fix and why",
+    points: [
+      { label: "Spots that it overwrites with 1 instead of adding", any: ["overwrit", "always 1", "= 1", "resets", "never increases", "doesn't count", "instead of adding"] },
+      { label: "Correct fix", any: ["counts.get(word, 0) + 1", "get(word, 0)", "+= 1", "counter(", "defaultdict"] },
+    ],
+    model: "The bug is counts[word] = 1: it sets every word to 1 instead of adding to its count, so 'the' ends up as 1, not 2. Fix: counts[word] = counts.get(word, 0) + 1 (or use collections.Counter(text.lower().split())).",
+    lesson: ["Trace the loop with the example input by hand.", "Assignment (=) vs accumulation (+=) is a classic bug.", "Suggest the idiomatic tool (Counter) as a bonus."],
+  }),
+  w("m1-11", "m1-sql-write", "SQL: top customers", {
+    brief: "Write the SQL query, then explain it in one sentence.",
+    context: [{ label: "Table: orders(order_id, customer_id, amount, order_date)", text: "Task: find the 5 customers with the highest total spend in 2025, showing customer_id and total_spend, highest first." }],
+    checklist: ["SUM with GROUP BY customer_id", "Filter to 2025", "ORDER BY total DESC", "LIMIT 5"],
+    answerLabel: "Your SQL query and a one-line explanation",
+    placeholder: "SELECT …",
+    points: [
+      { label: "SUM(amount) with GROUP BY customer_id", any: ["group by customer_id", "sum(amount)"] },
+      { label: "Filters to 2025", any: ["2025", "year(", "between", ">= '2025"] },
+      { label: "Orders highest first and limits to 5", any: ["desc", "limit 5", "top 5", "fetch first 5"] },
+    ], need: 3,
+    model: "SELECT customer_id, SUM(amount) AS total_spend\nFROM orders\nWHERE order_date >= '2025-01-01' AND order_date < '2026-01-01'\nGROUP BY customer_id\nORDER BY total_spend DESC\nLIMIT 5;\n\nIt adds up each customer's 2025 orders and returns the five biggest spenders.",
+    lesson: ["Aggregate (SUM) + GROUP BY the thing you're ranking.", "Filter dates with a half-open range so the whole year is included.", "ORDER BY … DESC then LIMIT for 'top N'."],
+  }),
+  w("m1-12", "m1-sql-write", "SQL: find duplicate emails", {
+    brief: "Write the query and explain it.",
+    context: [{ label: "Table: users(id, email, created_at)", text: "Task: list every email address that appears more than once, with how many times it appears." }],
+    checklist: ["GROUP BY email", "HAVING COUNT(*) > 1", "Show the count"],
+    answerLabel: "Your SQL query and explanation",
+    placeholder: "SELECT …",
+    points: [
+      { label: "GROUP BY email", any: ["group by email", "group by lower(email)"] },
+      { label: "HAVING COUNT(*) > 1", any: ["having count", "having count(*) > 1", "having count(*)>1"] },
+    ],
+    model: "SELECT email, COUNT(*) AS times\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1\nORDER BY times DESC;\n\nIt groups rows by email and keeps only the groups with more than one row. (Using LOWER(email) also catches duplicates that differ only in capitals.)",
+    lesson: ["WHERE filters rows; HAVING filters groups after GROUP BY.", "Think about near-duplicates (capitals, spaces).", "Always show the count so the result is useful."],
+  }),
+];
+export default [...BASE, ...MORE];

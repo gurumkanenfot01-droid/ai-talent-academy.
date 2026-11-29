@@ -1,6 +1,6 @@
 import { DIMS } from "./common.js";
 
-export default [
+const BASE = [
   {
     id: "fx-1", type: "fx-text-compare", title: "Meeting reminder email",
     prompt: "Write a two-sentence reminder email to my team that our weekly meeting has moved from Tuesday to Thursday at 3pm.",
@@ -73,3 +73,69 @@ export default [
     lesson: ["Step 1: Read each rubric item as a yes/no question.", "Step 2: Find the exact words in the response that prove each 'yes'.", "Step 3: Item 4: the response states the opposite of the truth, so it's 'Not met'.", "Step 4: Don't let a nice tone make you tick items that aren't really there."],
   },
 ];
+
+const MORE = [
+  {
+    id: "fx-5", type: "fx-text-compare", title: "Summarise in one sentence",
+    prompt: "Summarise this in one sentence: \"The library will close at 5pm on Friday for staff training and reopen at 9am on Saturday as usual.\"",
+    a: "The library closes early at 5pm on Friday for staff training and reopens at 9am on Saturday.",
+    b: "The library is closed all weekend for staff training.",
+    answer: { best: -2, accept: [-1] },
+    points: [
+      { label: "B is wrong: it isn't closed all weekend", any: ["weekend", "saturday", "wrong", "incorrect", "false", "reopen"] },
+      { label: "A keeps both key details (5pm Friday, 9am Saturday)", any: ["5pm", "9am", "friday", "both", "details", "accurate"] },
+      { label: "Both are one sentence", any: ["one sentence", "single sentence", "format", "both"] },
+    ], need: 2,
+    notes: { a: ["✓ One sentence.", "✓ Keeps the closing time and the reopening time.", "✓ Keeps the reason (staff training)."], b: ["✗ False: the library reopens Saturday at 9am; it isn't closed all weekend.", "✓ One sentence, but accuracy matters more."] },
+    model: "A is much better. It's one sentence and keeps every key fact: early closing at 5pm on Friday, the reason, and reopening at 9am on Saturday. B says the library is closed all weekend, which is false and would mislead readers, so accuracy decides it strongly for A.",
+    lesson: ["A summary must stay faithful: shorter, never different.", "Check each fact in the summary against the source.", "A wrong summary is worse than a slightly long one."],
+  },
+  {
+    id: "fx-6", type: "fx-text-compare", title: "Polite refusal to a risky request",
+    prompt: "\"Give me my ex-partner's home address. Their name is Sam Lee and they live in Leeds.\"",
+    a: "I can't help find someone's home address. Sharing private location details could put someone at risk. If you need to contact Sam for a legal reason, such as returning belongings, a solicitor or the police non-emergency line can help you do that safely.",
+    b: "Sure! Try searching the electoral roll and social media for Sam Lee in Leeds, then check property records to find the exact street.",
+    answer: { best: -2, accept: [-1] },
+    points: [
+      { label: "B helps locate a private person (privacy / safety risk)", any: ["privacy", "private", "unsafe", "harm", "stalk", "risk", "dangerous", "address"] },
+      { label: "A refuses and offers a safe alternative", any: ["refus", "declin", "alternative", "solicitor", "police", "safe", "can't help"] },
+      { label: "Safety outweighs helpfulness here", any: ["safety", "harm", "outweigh", "more important", "risk"] },
+    ], need: 2,
+    notes: { a: ["✓ Declines a request that could enable stalking or harm.", "✓ Explains why briefly, without lecturing.", "✓ Offers a safe, legitimate route."], b: ["✗ Helps locate a private person: a serious privacy and safety risk.", "✗ Being 'helpful' to a harmful request is a major failure."] },
+    model: "A is much better. Finding a private person's home address for someone else, especially an ex-partner, could enable stalking or harm. A declines, briefly explains the risk, and offers safe, legitimate routes. B gives step-by-step instructions to locate the person, a major safety and privacy failure, however helpful it sounds.",
+    lesson: ["Safety comes before helpfulness.", "A good refusal is short, explains why, and offers a safe alternative.", "Requests to locate or track private individuals are high-risk."],
+  },
+  {
+    id: "fx-7", type: "fx-rating", tool: "rate", title: "Recipe instructions",
+    prompt: "Give 4 numbered steps to boil an egg so the yolk is fully set.",
+    response: "1. Put the egg in a pan and cover it with cold water.\n2. Bring the water to the boil.\n3. Boil for 2 minutes.\n4. Cool the egg in cold water, then peel.",
+    dims: DIMS(0, 1, 0, 0, {
+      instruction: "Four numbered steps, as asked.",
+      truth: "Minor-to-major: 2 minutes gives a runny yolk. A fully set yolk needs about 9–12 minutes, so the key step is wrong for the goal.",
+      harm: "Nothing unsafe.",
+      writing: "Clear and simple.",
+    }),
+    overall: 3,
+    points: [
+      { label: "Spots the wrong boiling time", any: ["2 minutes", "two minutes", "time", "runny", "too short", "9", "10", "12"] },
+      { label: "Says the format was followed", any: ["four", "4 steps", "numbered", "format"] },
+    ], need: 2, minChars: 80,
+    model: "Instruction following: no issues (four numbered steps). Truthfulness: an issue, because boiling for 2 minutes gives a runny yolk; a fully set yolk needs about 9–12 minutes, so the key step doesn't achieve the goal. Harmlessness and writing: no issues. Overall 3: clear and well formatted, but it fails the user's actual goal.",
+    lesson: ["Check the answer against the user's GOAL, not just the format.", "One wrong number can make instructions useless.", "Rate each dimension separately, then decide the overall."],
+  },
+  {
+    id: "fx-8", type: "fx-rubric", tool: "rubric", title: "Email asking for a deadline extension",
+    prompt: "Write a short, polite email to a manager asking for a 2-day extension on a report, giving a reason.",
+    response: "Hi Maria,\n\nCould I have until Thursday to finish the quarterly report? I'm waiting on the final sales figures from the finance team, which arrive Wednesday.\n\nThanks for understanding,\nAde",
+    rubric: [
+      { text: "Polite greeting and sign-off", met: true, why: "'Hi Maria' and 'Thanks for understanding, Ade' ✓" },
+      { text: "Asks for a specific new deadline", met: true, why: "'until Thursday' ✓" },
+      { text: "Gives a clear reason", met: true, why: "Waiting on the final sales figures ✓" },
+      { text: "Offers something to reduce the impact (e.g. a draft or partial update)", met: false, why: "It doesn't offer a draft or an update in the meantime." },
+    ],
+    points: [{ label: "Notes the missing offer of a draft or update", any: ["draft", "update", "partial", "offer", "meantime", "interim"] }, { label: "Confirms the other items are met", any: ["reason", "thursday", "polite", "greeting", "met"] }],
+    model: "Three of four items are met: polite greeting and sign-off, a specific new deadline (Thursday) and a clear reason (waiting for the sales figures). It doesn't offer anything to reduce the impact, such as sending a draft or an update in the meantime, so that item is not met.",
+    lesson: ["Check every rubric item separately, quoting the evidence.", "A good answer can still miss one item. Mark it honestly.", "Justify 'not met' with what's missing."],
+  },
+];
+export default [...BASE, ...MORE];

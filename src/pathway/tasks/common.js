@@ -11,12 +11,20 @@ export const TYPES = {
   "mc-expert-compare": { name: "Expert response compare", tool: "compare", limitMin: 7 },
   "m1-ai-interview": { name: "Technical AI interview", tool: "interview", limitMin: 4 },
   "m1-code-compare": { name: "Code response compare", tool: "compare", limitMin: 7 },
+  "m1-debug-fix": { name: "Debug and fix code", tool: "write", limitMin: 10 },
+  "m1-sql-write": { name: "Write a SQL query", tool: "write", limitMin: 8 },
   "hs-text-to-image-compare": { name: "Text-to-image compare", tool: "compare", limitMin: 6 },
   "hs-image-to-text-h2h": { name: "Image-to-text head-to-head", tool: "compare", limitMin: 5 },
   "hs-conversation-response-h2h": { name: "Conversation response head-to-head", tool: "compare", limitMin: 6 },
   "ol-dimension-rating": { name: "Dimension rating", tool: "rate", limitMin: 8 },
   "ol-side-by-side": { name: "Side-by-side preference", tool: "compare", limitMin: 6 },
   "ol-ideal-response": { name: "Ideal response rewrite", tool: "rewrite", limitMin: 10 },
+  "ol-prompt-writing": { name: "Prompt writing", tool: "write", limitMin: 10 },
+  "mp-search-relevance": { name: "Search relevance compare", tool: "compare", limitMin: 5 },
+  "mp-translation-compare": { name: "Translation compare", tool: "compare", limitMin: 6 },
+  "mp-transcription": { name: "Audio transcription", tool: "write", limitMin: 8 },
+  "mp-safety-rating": { name: "Safety (red-team) rating", tool: "rate", limitMin: 8 },
+  "mp-microtask-labels": { name: "Microtask: quick labelling", tool: "write", limitMin: 5 },
 };
 
 // Interview answer checks used by many questions.

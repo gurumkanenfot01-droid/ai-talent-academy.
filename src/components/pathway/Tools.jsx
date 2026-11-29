@@ -258,6 +258,8 @@ export function WriteTool({ task, r, set }) {
     <>
       <div className="sim-instr"><Info size={15} /> {task.brief}</div>
       {task.prompt && <Inputs task={task} />}
+      {task.audio && <div className="sim-pane" style={{ marginTop: 10 }}><div className="sim-label">Audio clip</div>
+        <div className="row wrap" style={{ gap: 8 }}><button className="btn primary sm" onClick={() => speak(task.audio)}><Volume2 size={15} /> Play the audio</button><span className="small muted">Play it as many times as you need. On real projects you'd use headphones and slow playback.</span></div></div>}
       {(task.context || []).map((c) => <div key={c.label} className="sim-pane" style={{ marginTop: 10 }}><div className="sim-label">{c.label}</div><div className="sim-text" style={{ whiteSpace: "pre-wrap" }}>{c.text}</div></div>)}
       {task.checklist && <div className="callout tip" style={{ marginTop: 12 }}><Lightbulb size={16} /><span><b>A strong answer includes:</b> {task.checklist.join(" · ")}</span></div>}
       {task.example && <div style={{ marginTop: 10 }}><button className="btn sm ghost" onClick={() => setEx(!ex)}><Lightbulb size={14} /> {ex ? "Hide" : "Show"} a worked example (different topic)</button>

@@ -75,12 +75,13 @@ export const STEPS = [
   },
   {
     id: "more", number: 5, name: "More platforms", platform: null, color: "blue",
+    project: { name: "Track Sampler: Search, Speech, Translation, Safety & Microtasks", desc: "One practice task for each kind of work on the other platforms." },
     tagline: "87 platforms grouped by the kind of work, with the practice track for each.",
     learn: [
       ["How to use this list", "You've now practised the four main kinds of AI-training work: expert rubric grading (Mercor), technical evaluation (micro1), multimodal comparisons (Handshake AI) and guideline-based ratings and rewrites (Outlier). Almost every other platform uses one of these, so each platform below is tagged with its track and the steps that prepare you for it."],
       ["The six tracks", "• AI trainer & evaluator: rate, compare and rewrite AI answers.\n• Expert / professional: domain experts with rubrics.\n• Coding & software: evaluate and write code.\n• Multimodal & annotation: images, captions, video and labelling tools.\n• Language, search & speech: translation, search relevance, transcription.\n• Microtasks: short, simple tasks; a good first income while you build skills."],
       ["Check before you apply", "Platforms open, close, merge and rename often. For every platform: find its official website yourself, read recent reviews, and never pay a fee to join or buy an 'account'. Platforms marked 'Verify' are ones we couldn't confirm details for. Research them carefully."],
-      ["Your task in this step", "Star at least 3 platforms that fit your background to build your shortlist. Each one shows whether you're ready for its track."],
+      ["Your task in this step", "Star at least 3 platforms that fit your background to build your shortlist. Each one shows whether you're ready for its track. Then try the Live tasks: one practice task for each kind of work on these platforms: search relevance, translation, audio transcription, safety (red-team) rating and quick microtask labelling."],
     ],
     practise: [],
     checklist: [["shortlist", "Star at least 3 platforms for my shortlist", null]],

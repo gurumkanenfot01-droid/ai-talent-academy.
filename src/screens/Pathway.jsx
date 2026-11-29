@@ -62,7 +62,7 @@ const TAB_NEEDS = { practise: "Finish reading Learn first, then press \"I've fin
 
 function StepTabs({ step, tab, gates }) {
   const tabs = step.id === "more"
-    ? [["learn", "1 Learn", BookOpen], ["platforms", "2 Platforms", Search], ["ready", "3 Readiness", Flag]]
+    ? [["learn", "1 Learn", BookOpen], ["platforms", "2 Platforms", Search], ["live", "3 Live tasks", Timer], ["ready", "4 Readiness", Flag]]
     : step.id === "apply"
       ? [["learn", "1 Learn", BookOpen], ["ready", "2 Checklist", Flag]]
       : [["learn", "1 Learn", BookOpen], ["practise", "2 Practise skills", Dumbbell], ["live", "3 Live tasks", PlayCircle], ["ready", "4 Readiness", Flag]];
@@ -302,7 +302,7 @@ export default function Pathway({ route }) {
     return <div className="page"><Simulator step={step} task={task} next={list[i + 1] ? `#/pathway/${step.id}/task/${list[i + 1].id}` : `#/pathway/${step.id}/ready`} backHref={`#/pathway/${step.id}/live`} /></div>;
   }
   const tab = route[2] || "learn";
-  const order = step.id === "more" ? ["learn", "platforms", "ready"] : step.id === "apply" ? ["learn", "ready"] : ["learn", "practise", "live", "ready"];
+  const order = step.id === "more" ? ["learn", "platforms", "live", "ready"] : step.id === "apply" ? ["learn", "ready"] : ["learn", "practise", "live", "ready"];
   const nextTab = `#/pathway/${step.id}/${order[order.indexOf("learn") + 1]}`;
   const prevStep = STEPS[STEPS.indexOf(step) - 1];
   return (
