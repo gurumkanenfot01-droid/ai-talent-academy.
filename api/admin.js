@@ -9,7 +9,9 @@ const ON = !!(SUPA_URL && ANON && SERVICE);
 
 const admin = (path, init = {}) => fetch(`${SUPA_URL}${path}`, {
   ...init,
-  headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json", ...(init.headers || {}) },
+  // Old-style service_role keys are JWTs (start with "eyJ") and also go in Authorization;
+  // new-style secret keys (sb_secret_…) go only in the apikey header.
+  headers: { apikey: SERVICE, ...(SERVICE.startsWith("eyJ") ? { Authorization: `Bearer ${SERVICE}` } : {}), "Content-Type": "application/json", ...(init.headers || {}) },
 });
 
 async function callerIsTeacher(req) {
