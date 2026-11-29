@@ -93,3 +93,47 @@ export function reportText(r, roleName, meta) {
   });
   return out.join("\n");
 }
+
+// ---------- report for the CV-based interview: graded point by point ----------
+import { gradeAnswer } from "./cvQuestions.js";
+export function cvReport(turns, meta) {
+  const items = turns.map((t) => {
+    const answer = t.answers.filter(Boolean).join(" ");
+    const g = gradeAnswer(answer, t.q);
+    return { q: t.q.text, cat: t.q.cat, why: t.q.why, answer, follow: t.follow, model: t.q.model, ...g };
+  });
+  const avg = (list) => (list.length ? Math.round(list.reduce((a, x) => a + x.score, 0) / list.length) : null);
+  const by = (cats) => items.filter((x) => cats.includes(x.cat));
+  const comp = (name, list, note) => { const v = avg(list); return v == null ? null : { name, score: Math.max(1, Math.min(5, Math.round(1 + v / 25))), pct: v, note: note(v) }; };
+  const consItems = items.filter((x) => x.consistency.length);
+  const competencies = [
+    comp("Experience depth", by(["Background", "Experience", "Education"]), (v) => v >= 75 ? "Explained real work in depth: own actions, method and results." : v >= 50 ? "Described the work, but method or results were thin in places." : "Answers about your own CV were vague. Prepare each claim with how and results."),
+    comp("Technical knowledge", by(["Technical"]), (v) => v >= 75 ? "Correct, practical answers on the tools you list." : v >= 50 ? "Partly correct; key technical points were missing." : "Key technical points were wrong or missing for tools on your CV. Interviewers will test anything you list."),
+    comp("Judgement in role scenarios", by(["Role scenario"]), (v) => v >= 75 ? "Sound judgement with clear priorities." : v >= 50 ? "Reasonable, but priorities or checks were incomplete." : "The scenario answer missed the main risks or steps."),
+    comp("Communication", items, () => { const d = items.flatMap((x) => x.delivery); const bad = d.filter((x) => !x.ok).length; return bad === 0 ? "Clear answers of a good length." : `${bad} delivery issue(s): length or filler words. See each answer.`; }),
+    consItems.length ? { name: "Consistency with your CV", score: Math.max(1, Math.round(1 + 4 * consItems.filter((x) => x.consistency[0].ok).length / consItems.length)), pct: Math.round(100 * consItems.filter((x) => x.consistency[0].ok).length / consItems.length), note: consItems.every((x) => x.consistency[0].ok) ? "Your answers backed up the claims on your CV." : "Some answers didn't back up (or contradicted) the numbers on your CV." } : null,
+  ].filter(Boolean);
+  const overall = avg(items) || 0;
+  const answered = items.filter((x) => x.answer).length;
+  const integ = meta.integrity || { switches: 0, awayMs: 0 };
+  const recommendation = answered < items.length * 0.6 || integ.switches >= 4 ? "Not yet" : overall >= 75 ? "Advance" : overall >= 55 ? "Borderline" : "Not yet";
+  const sorted = [...competencies].sort((a, b) => b.pct - a.pct);
+  const summary = !answered ? `The candidate did not answer the questions, so none of the claims on the CV could be verified.`
+    : `The candidate answered ${answered} of ${items.length} CV-based questions. Strongest area: ${sorted[0].name.toLowerCase()} (${sorted[0].score}/5). Weakest: ${sorted[sorted.length - 1].name.toLowerCase()} (${sorted[sorted.length - 1].score}/5): ${lower(sorted[sorted.length - 1].note)}${integ.switches ? ` The candidate left the interview tab ${integ.switches} time(s), which real AI interviews flag.` : ""} ${recommendation === "Advance" ? "Recommended to advance." : recommendation === "Borderline" ? "Borderline: strengthen the weak answers below before a real interview." : "Not ready yet: practise the answers marked ✗ below."}`;
+  return { overall, recommendation, competencies, summary, items, integrity: integ, engine: "offline", stats: { questions: items.length, responses: answered, minutes: Math.max(1, Math.round((meta.ms || 0) / 60000)) } };
+}
+const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+
+export function cvReportText(r, title, meta) {
+  const out = [`Interview report: ${title}`, `${new Date(meta.at).toLocaleDateString()} · ${r.stats.questions} questions · ${r.stats.responses} answered · ${r.stats.minutes} min · ${r.overall}/100 · ${r.recommendation}`, "", "SUMMARY", r.summary, "", "COMPETENCIES"];
+  for (const c of r.competencies) out.push(`• ${c.name}: ${c.score}/5. ${c.note}`);
+  out.push("", "QUESTION BY QUESTION");
+  r.items.forEach((x, k) => {
+    out.push("", `Q${k + 1} (${x.cat}). ${x.q}`, `Score ${x.score}/100 · ${x.verdict}`);
+    out.push(`• Your answer: ${x.answer || "(no answer)"}`);
+    for (const p of x.points) out.push(`• ${p.ok ? "Right" : "Missing"} (${p.label}): ${p.why}`);
+    for (const c of x.consistency) out.push(`• CV check: ${c.why}`);
+    if (x.model) out.push(`• Strong answer: ${x.model}`);
+  });
+  return out.join("\n");
+}

@@ -1666,3 +1666,19 @@ body.li-lock { overflow: hidden; }
 .li-score.ok { background: var(--ok-soft); color: var(--ok); } .li-score.mid { background: #FEF3C7; color: #B45309; } .li-score.bad { background: var(--coral-soft); color: var(--coral); }
 .li-model { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); font-size: 14px; }
 @media (max-width: 560px) { .li-tiles { grid-template-columns: repeat(2, 1fr); } }
+.li-steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.li-steps li { font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: var(--surface-2); color: var(--faint); }
+.li-steps li.on { background: var(--brand-soft); color: var(--brand); }
+.li-found { display: flex; flex-wrap: wrap; gap: 6px; }
+.li-found .chip { display: inline-flex; align-items: center; gap: 5px; }
+.li-outline { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.li-outline div { background: var(--surface-2); border-radius: 12px; padding: 10px; text-align: center; }
+.li-outline b { display: block; font-size: 1.4rem; font-weight: 800; }
+.li-outline span { font-size: 12px; color: var(--muted); }
+.li-cat { display: block; font-size: 11.5px; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+.li-answer { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; }
+.li-point { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; padding: 8px 10px; border-radius: 10px; }
+.li-point svg { flex: none; margin-top: 2px; }
+.li-point.ok { background: var(--ok-soft); } .li-point.ok svg { color: var(--ok); }
+.li-point.bad { background: var(--coral-soft); } .li-point.bad svg { color: var(--coral); }
+.li-warn { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); z-index: 4; display: inline-flex; gap: 8px; align-items: center; background: #7F1D1D; color: #FEE2E2; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }

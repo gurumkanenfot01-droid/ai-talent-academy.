@@ -2,15 +2,17 @@
 // device check → video call with an AI interviewer who speaks each question → live captions of your
 // spoken answer → spoken follow-ups → report (competencies, summary, per-question feedback, recording).
 // Camera, microphone and the optional recording stay on this device.
-import { useEffect, useReducer, useRef, useState } from "react";
-import { Mic, MicOff, Video, VideoOff, PhoneOff, Check, RotateCcw, SkipForward, MessageSquareText, Captions, Loader2, CheckCircle2, XCircle, AlertTriangle, Download, FileText, Play, Keyboard, Clock, Sparkles, ShieldCheck, Volume2, ChevronDown, Star, Building2 } from "lucide-react";
-import { ROLES, DOMAINS, PLATFORM_ROLES, roleById } from "../../interview/roles.js";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { Mic, MicOff, Video, VideoOff, PhoneOff, Check, RotateCcw, SkipForward, MessageSquareText, Captions, Loader2, CheckCircle2, XCircle, AlertTriangle, Download, FileText, Play, Keyboard, Clock, Sparkles, ShieldCheck, Volume2, ChevronDown, Star, Building2, FileUp, Briefcase } from "lucide-react";
+import { ROLES } from "../../interview/roles.js";
 import { useInterview, addAttempt, setInterview } from "../../interview/storage.js";
-import { planQuestions, greeting, ack, liveFollowUp, liveReport, transcriptText, reportText, INTERVIEWER } from "../../interview/live.js";
+import { greeting, ack, liveFollowUp, transcriptText, cvReport, cvReportText, INTERVIEWER } from "../../interview/live.js";
+import { buildFromCv } from "../../interview/cvQuestions.js";
+import { extractText } from "../../cvlab/extract.js";
+import { useCvLab } from "../../cvlab/storage.js";
 import { aiStatus, liveInterviewAi } from "../../ai/client.js";
 import { useAuth } from "../../lib/auth.js";
 import { toPdf, saveBlob } from "../../cvlab/export.js";
-import { analyseCv } from "../../cvlab/analyse.js";
 
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 const fmt = (ms) => `${String(Math.floor(ms / 60000)).padStart(2, "0")}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
@@ -26,47 +28,71 @@ function Interviewer({ state }) {
   );
 }
 
-// ---------- setup ----------
-function Setup({ start, initialRole }) {
+// ---------- setup: the CV comes first; every question is built from it ----------
+const TARGETS = ["AI Response Evaluator (LLM Rater)", "Preference Ranking Specialist (RLHF)", "Data Annotator", "Data Quality Analyst", "AI Coding Evaluator", "Subject-Matter Expert", "Prompt Writer / Engineer", "Audio Annotator / Transcriber", "Translator / Multilingual AI Trainer", "Content Moderator (Trust & Safety)", "Research Analyst"];
+function Setup({ start }) {
   const iv = useInterview();
-  const auth = useAuth();
-  const [roleId, setRoleId] = useState(initialRole && roleById[initialRole] ? initialRole : iv.liveRole || "mercor");
-  const [n, setN] = useState(iv.liveN || 6);
+  const lab = useCvLab();
+  const labCv = lab.versions.find((v) => v.primary)?.text || "";
+  const [text, setText] = useState(iv.cv || "");
+  const [fileName, setFileName] = useState(iv.cvName || "");
+  const [paste, setPaste] = useState(false);
+  const [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  const [n, setN] = useState(iv.liveN || 8);
   const [limit, setLimit] = useState(iv.liveLimit || 180);
-  const [name, setName] = useState((auth.profile?.full_name || "").split(/\s+/)[0] || "");
-  const [cv, setCv] = useState(iv.cv || "");
-  const [showCv, setShowCv] = useState(false);
-  const role = roleById[roleId];
-  const Group = ({ title, list }) => (
-    <div className="li-group"><div className="li-group-t">{title}</div>
-      {list.map((r) => <button key={r.id} className={`li-role ${roleId === r.id ? "on" : ""}`} onClick={() => setRoleId(r.id)}>{r.domain ? <Star size={15} /> : <Building2 size={15} />}<span className="grow"><b>{r.name}</b><span>{r.pool.length} questions</span></span>{roleId === r.id && <Check size={16} />}</button>)}
-    </div>
-  );
+  const fileRef = useRef(null);
+  const plan = useMemo(() => { if (!text || text.trim().split(/\s+/).length < 60) return null; try { return buildFromCv(text, null, 10); } catch { return null; } }, [text]);
+  const [target, setTarget] = useState(iv.liveTarget || "");
+  const tgt = target || plan?.report.alignment?.[0]?.name || TARGETS[0];
+  const [name, setName] = useState("");
+  const shownName = name || plan?.name || "";
+  const onFile = async (f) => { if (!f) return; setBusy(true); setErr(""); try { const t = await extractText(f); setText(t); setFileName(f.name); } catch (e) { setErr(e.message); } setBusy(false); };
+  const go = () => {
+    const built = buildFromCv(text, tgt, n);
+    setInterview({ cv: text, cvName: fileName, liveN: n, liveLimit: limit, liveTarget: target });
+    start({ role: { id: "cv", name: tgt }, target: tgt, n, limit, name: shownName.trim(), cv: text, questions: built.questions });
+  };
+  const roles = [...new Set([...(plan?.report.alignment || []).map((a) => a.name), ...TARGETS])];
   return (
-    <div className="li-setup">
-      <aside className="li-roles card"><Group title="Platform interviews" list={PLATFORM_ROLES} /><Group title="Expert (domain) interviews" list={DOMAINS} /></aside>
+    <div className="stack" style={{ marginTop: 14 }}>
+      <ol className="li-steps"><li className="on">1. Upload your CV</li><li className={plan ? "on" : ""}>2. Review your interview</li><li>3. Camera & mic</li><li>4. Interview</li><li>5. Graded report</li></ol>
       <section className="card stack">
-        <div className="eyebrow">Live AI video interview</div>
-        <h2>{role.name}</h2>
-        <p className="muted" style={{ margin: 0 }}>{role.blurb}</p>
-        <div className="li-what">
-          <div><Video size={18} /><span>Camera and microphone on, like the real thing</span></div>
-          <div><Volume2 size={18} /><span>{INTERVIEWER}, the AI interviewer, speaks each question</span></div>
-          <div><Captions size={18} /><span>Your answer is transcribed live as you speak</span></div>
-          <div><MessageSquareText size={18} /><span>Follow-up questions on what you actually said</span></div>
-        </div>
-        <div className="grid g2">
-          <label className="stack" style={{ gap: 4 }}><span className="small faint">Your first name</span><input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="So the interviewer can greet you" /></label>
-          <label className="stack" style={{ gap: 4 }}><span className="small faint">Questions</span><select className="input" value={n} onChange={(e) => setN(+e.target.value)}>{[4, 6, 8].map((x) => <option key={x} value={x}>{x} questions (about {x * 3} min)</option>)}</select></label>
-          <label className="stack" style={{ gap: 4 }}><span className="small faint">Time per answer</span><select className="input" value={limit} onChange={(e) => setLimit(+e.target.value)}>{[[120, "2 minutes"], [180, "3 minutes (like most AI interviews)"], [240, "4 minutes"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-        </div>
-        <button className="btn ghost sm" style={{ width: "fit-content" }} onClick={() => setShowCv(!showCv)}><ChevronDown size={14} className={showCv ? "rot" : ""} /> {cv ? "Your CV is added" : "Add your CV (optional): the interviewer asks about it"}</button>
-        {showCv && <textarea className="input" rows={6} value={cv} onChange={(e) => setCv(e.target.value)} placeholder="Paste your CV text. It stays on this device." />}
+        <div className="row"><FileUp size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Upload your CV</h2>{plan && <span className="chip ok-chip"><CheckCircle2 size={12} /> CV read</span>}</div>
+        <p className="muted small" style={{ margin: 0 }}>Like a real AI recruiter interview, every question is built from your CV: your roles, the claims and numbers you wrote, the tools you list and your field. Be ready to explain everything on it.</p>
         <div className="row wrap" style={{ gap: 8 }}>
-          <button className="btn primary" onClick={() => { setInterview({ liveRole: roleId, liveN: n, liveLimit: limit, cv: cv || iv.cv }); start({ role, n, limit, name: name.trim(), cv }); }}><Video size={16} /> Check camera & microphone</button>
-          <span className="small faint">Real AI interviews: quiet room, good light, camera at eye level.</span>
+          <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.md" hidden onChange={(e) => onFile(e.target.files[0])} />
+          <button className="btn primary" onClick={() => fileRef.current.click()} disabled={busy}>{busy ? <Loader2 size={16} className="spin" /> : <FileUp size={16} />} {text ? "Upload a different CV" : "Upload CV (PDF or Word)"}</button>
+          {labCv && labCv !== text && <button className="btn" onClick={() => { setText(labCv); setFileName("CV from CV Lab"); }}><FileText size={16} /> Use my CV from CV Lab</button>}
+          <button className="btn ghost" onClick={() => setPaste(!paste)}>Paste text</button>
         </div>
+        {paste && <textarea className="input" rows={8} value={text} onChange={(e) => { setText(e.target.value); setFileName("Pasted CV"); }} placeholder="Paste your full CV text…" />}
+        {err && <div className="notice bad">{err}</div>}
+        {text && !plan && <div className="notice">That CV is too short to build an interview from. Upload the full CV.</div>}
+        <div className="row small muted" style={{ alignItems: "flex-start" }}><ShieldCheck size={16} style={{ flex: "none", marginTop: 2 }} /> Your CV is read on this device and never uploaded{fileName ? ` (${fileName})` : ""}.</div>
       </section>
+      {plan && <section className="card stack">
+        <div className="row"><Sparkles size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Your interview, built from your CV</h2></div>
+        <div className="li-found">
+          {plan.jobs.slice(0, 4).map((j, k) => <span key={k} className="chip"><Briefcase size={12} /> {j.title || "Role"}{j.company ? ` · ${j.company}` : ""}</span>)}
+          {plan.report.technical.slice(0, 6).map((t) => <span key={t.name} className="chip brand-chip">{t.name}</span>)}
+          {plan.report.domains.slice(0, 2).map((d) => <span key={d.name} className="chip">{d.name}</span>)}
+        </div>
+        <div className="li-outline">{Object.entries(buildFromCv(text, tgt, n).outline).map(([k, v]) => <div key={k}><b>{v}</b><span>{k}</span></div>)}</div>
+        <p className="small faint" style={{ margin: 0 }}>The exact questions stay hidden until the interview, like the real thing. Expect to be asked how you achieved each result on your CV, and technical questions on every tool you list.</p>
+        <div className="grid g2">
+          <label className="stack" style={{ gap: 4 }}><span className="small faint">Role you're interviewing for</span><select className="input" value={tgt} onChange={(e) => setTarget(e.target.value)}>{roles.map((r) => <option key={r}>{r}</option>)}</select></label>
+          <label className="stack" style={{ gap: 4 }}><span className="small faint">Your first name</span><input className="input" value={shownName} onChange={(e) => setName(e.target.value)} /></label>
+          <label className="stack" style={{ gap: 4 }}><span className="small faint">Length</span><select className="input" value={n} onChange={(e) => setN(+e.target.value)}>{[6, 8, 10].map((x) => <option key={x} value={x}>{x} questions (about {Math.round(x * 2.5)} min)</option>)}</select></label>
+          <label className="stack" style={{ gap: 4 }}><span className="small faint">Time per answer</span><select className="input" value={limit} onChange={(e) => setLimit(+e.target.value)}>{[[120, "2 minutes"], [180, "3 minutes"], [240, "4 minutes"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        </div>
+        <div className="li-what">
+          <div><Video size={18} /><span>Camera and mic on; stay on this tab (leaving it is flagged)</span></div>
+          <div><Volume2 size={18} /><span>{INTERVIEWER} asks each question out loud, with follow-ups</span></div>
+          <div><Captions size={18} /><span>Your spoken answer is transcribed live</span></div>
+          <div><CheckCircle2 size={18} /><span>Every answer graded: what was right, what was wrong, and why</span></div>
+        </div>
+        <button className="btn primary" style={{ width: "fit-content" }} onClick={go}><Video size={16} /> Continue to camera & microphone</button>
+      </section>}
     </div>
   );
 }
@@ -129,11 +155,11 @@ function DeviceCheck({ cfg, onJoin, onBack }) {
 function Room({ cfg, stream, record, onEnd }) {
   const auth = useAuth();
   const [, render] = useReducer((x) => x + 1, 0);
-  const S = useRef({ phase: "intro", idx: 0, followed: false, caption: "", interim: "", final: "", log: [], turns: [], started: Date.now(), answerStart: 0, token: 0, ai: false, mic: true, cam: true, typing: !SR }).current;
+  const S = useRef({ phase: "intro", idx: 0, followed: false, caption: "", interim: "", final: "", log: [], turns: [], started: Date.now(), answerStart: 0, token: 0, ai: false, mic: true, cam: true, typing: !SR, integrity: { switches: 0, awayMs: 0 }, awayAt: 0, warn: 0 }).current;
   const selfVid = useRef(null), meter = useRef(null), recRef = useRef(null), srRef = useRef(null), chunks = useRef([]);
   const [showLog, setShowLog] = useState(typeof window !== "undefined" && window.innerWidth > 1000);
   const [typed, setTyped] = useState("");
-  const qs = useRef(planQuestions(cfg.role, cfg.n, cfg.cvTitle)).current;
+  const qs = useRef(cfg.questions).current;
   const set = (p) => { Object.assign(S, p); render(); };
   const say = (text) => new Promise((resolve) => {
     S.log.push({ who: "ai", text, t: Date.now() }); set({ phase: "speaking", caption: text });
@@ -185,7 +211,7 @@ function Room({ cfg, stream, record, onEnd }) {
     if (follow) { S.followed = true; turn.follow = follow; await say(follow); if (tok === S.token) listen(); return; }
     S.idx += 1;
     if (S.idx >= qs.length) return end(false);
-    ask(`${ackText} ${S.idx === qs.length - 1 ? "Last question. " : "Next question. "}`);
+    ask(`${ackText} ${/^last question/i.test(qs[S.idx].text) ? "" : S.idx === qs.length - 1 ? "Last question. " : "Next question. "}`);
   };
   const end = async (early) => {
     const tok = ++S.token; stopListen();
@@ -198,7 +224,7 @@ function Room({ cfg, stream, record, onEnd }) {
     const blob = await new Promise((res) => { const r = recRef.current; if (!r || r.state === "inactive") return res(null); r.onstop = () => res(new Blob(chunks.current, { type: r.mimeType || "video/webm" })); r.stop(); });
     stream?.getTracks().forEach((t) => t.stop());
     const all = early ? S.turns.filter(Boolean) : S.turns;
-    onEnd({ turns: all.length ? all : [{ q: qs[0], answers: [""] }], log: S.log, ms: Date.now() - S.started, at: S.started, recording: blob, ai: S.ai, planned: qs.length });
+    onEnd({ turns: all.length ? all : [{ q: qs[0], answers: [""] }], log: S.log, ms: Date.now() - S.started, at: S.started, recording: blob, ai: S.ai, planned: qs.length, integrity: S.integrity });
   };
 
   // start: camera, mic meter, recorder, then the greeting
@@ -213,6 +239,8 @@ function Room({ cfg, stream, record, onEnd }) {
       tick();
     }
     if (record && stream && window.MediaRecorder) { try { const r = new MediaRecorder(stream); r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data); r.start(1000); recRef.current = r; } catch { /* recording unsupported */ } }
+    const vis = () => { if (document.hidden) { S.integrity.switches += 1; S.awayAt = Date.now(); } else if (S.awayAt) { S.integrity.awayMs += Date.now() - S.awayAt; S.awayAt = 0; set({ warn: Date.now() }); } };
+    document.addEventListener("visibilitychange", vis);
     timer = setInterval(() => { render(); if (S.phase === "listening" && Date.now() - S.answerStart > cfg.limit * 1000) finishAnswer(false); }, 500);
     (async () => {
       const st = await aiStatus(); S.ai = !!st.enabled && (!st.signin || !!auth.session);
@@ -221,7 +249,7 @@ function Room({ cfg, stream, record, onEnd }) {
       await say(greeting(cfg.name, cfg.role.name, qs.length, qs.length * 3));
       if (tok === S.token) ask("");
     })();
-    return () => { cancelAnimationFrame(raf); ctx?.close(); clearInterval(timer); S.token++; stopListen(); speechSynthesis?.cancel(); try { recRef.current?.state !== "inactive" && recRef.current?.stop(); } catch { /* ignore */ } };
+    return () => { document.removeEventListener("visibilitychange", vis); cancelAnimationFrame(raf); ctx?.close(); clearInterval(timer); S.token++; stopListen(); speechSynthesis?.cancel(); try { recRef.current?.state !== "inactive" && recRef.current?.stop(); } catch { /* ignore */ } };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleMic = () => { const on = !S.mic; stream?.getAudioTracks().forEach((t) => (t.enabled = on)); set({ mic: on }); if (!on) stopListen(); else if (S.phase === "listening") { const keep = S.final; listen(); S.final = keep; } };
@@ -252,6 +280,7 @@ function Room({ cfg, stream, record, onEnd }) {
             <div className="li-name">{cfg.name || "You"} {!S.mic && <MicOff size={12} />}</div>
             <div className="li-level"><i ref={meter} /></div>
           </div>
+          {S.warn && Date.now() - S.warn < 6000 && <div className="li-warn"><AlertTriangle size={15} /> You left the interview tab. Real AI interviews record this.</div>}
           <div className="li-captions" aria-live="polite">
             {S.phase === "speaking" && <p className="li-cap-ai"><b>{INTERVIEWER}:</b> {S.caption}</p>}
             {S.phase === "thinking" && <p className="li-cap-ai faint"><Loader2 size={14} className="spin" /> …</p>}
@@ -263,7 +292,7 @@ function Room({ cfg, stream, record, onEnd }) {
         </div>
         {showLog && <aside className="li-log">
           <div className="li-log-h"><MessageSquareText size={15} /> Live transcript</div>
-          {qs.map((q, k) => <div key={k} className={`li-qitem ${k === S.idx ? "on" : k < S.idx ? "done" : ""}`}>{k < S.idx ? <CheckCircle2 size={13} /> : <span>{k + 1}</span>}<span className="grow">{q.text}</span></div>)}
+          {qs.map((q, k) => <div key={k} className={`li-qitem ${k === S.idx ? "on" : k < S.idx ? "done" : ""}`}>{k < S.idx ? <CheckCircle2 size={13} /> : <span>{k + 1}</span>}<span className="grow">{k <= S.idx ? q.text : `${q.cat}: asked later`}</span></div>)}
           <div className="li-log-lines">{S.log.map((l, k) => <p key={k} className={l.who}><b>{l.who === "ai" ? INTERVIEWER : "You"}</b> {l.text}</p>)}{S.phase === "listening" && live && <p className="you interim"><b>You</b> {live}</p>}</div>
         </aside>}
       </div>
@@ -281,69 +310,73 @@ function Room({ cfg, stream, record, onEnd }) {
   );
 }
 
-// ---------- report ----------
+// ---------- report: graded point by point, with the reason for each ----------
 function Report({ cfg, result, onNew }) {
-  const [rep, setRep] = useState(() => liveReport(result.turns, cfg.role, result));
+  const [rep, setRep] = useState(() => cvReport(result.turns, result));
   const [aiBusy, setAiBusy] = useState(false);
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(0);
   const url = useRef(result.recording ? URL.createObjectURL(result.recording) : null).current;
   useEffect(() => {
-    addAttempt({ role: cfg.role.id, score: rep.overall, at: result.at, mode: "live" });
+    addAttempt({ role: "cv-live", score: rep.overall, at: result.at, mode: "live" });
     if (result.ai) {
       setAiBusy(true);
-      liveInterviewAi({ stage: "report", role: cfg.role.name, turns: result.turns.map((t) => ({ q: t.q.text, a: t.answers.filter(Boolean).join(" ") })) }, 45000)
+      liveInterviewAi({ stage: "report", role: cfg.target, cv: cfg.cv, turns: result.turns.map((t) => ({ q: t.q.text, claim: t.q.claim || "", criteria: t.q.points.map((p) => p.label), a: t.answers.filter(Boolean).join(" ") })) }, 60000)
         .then((r) => setRep((o) => {
-          const comps = (r.competencies || []).map((c) => ({ ...c, score: Math.max(1, Math.min(5, c.score)) }));
-          const items = o.items.map((x, k) => (r.items?.[k] ? { ...x, score: r.items[k].score, good: r.items[k].good, improve: r.items[k].improve, better: r.items[k].better_answer || x.better } : x));
-          return { ...o, competencies: comps.length ? comps : o.competencies, summary: r.summary || o.summary, recommendation: r.recommendation || o.recommendation, items, overall: Math.round(items.reduce((a, x) => a + x.score, 0) / Math.max(1, items.length)), engine: "ai" };
+          const items = o.items.map((x, k) => { const a = r.items?.[k]; return a ? { ...x, score: a.score, verdict: a.verdict, points: a.points?.length ? a.points : x.points, consistency: a.consistency ? [{ ok: !/(contradict|doesn'?t match|inconsistent|not mention|couldn'?t)/i.test(a.consistency), why: a.consistency }] : x.consistency, model: a.better_answer || x.model } : x; });
+          return { ...o, items, summary: r.summary || o.summary, recommendation: r.recommendation || o.recommendation, overall: Math.round(items.reduce((s, x) => s + x.score, 0) / Math.max(1, items.length)), engine: "ai" };
         }))
         .catch(() => {}).finally(() => setAiBusy(false));
     }
     return () => url && URL.revokeObjectURL(url);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const recCol = rep.recommendation === "Advance" ? "ok" : rep.recommendation === "Borderline" ? "mid" : "bad";
-  const base = `interview-${cfg.role.id}-${new Date(result.at).toISOString().slice(0, 10)}`;
+  const base = `interview-${new Date(result.at).toISOString().slice(0, 10)}`;
+  const vcol = (v) => (v === "Strong" ? "ok" : v === "Acceptable" ? "mid" : "bad");
   return (
     <div className="stack li-report">
       <section className="card stack">
-        <div className="row wrap" style={{ gap: 10 }}><CheckCircle2 size={22} color="var(--ok)" /><h2 className="grow" style={{ fontSize: "1.35rem" }}>Interview complete</h2>{aiBusy && <span className="chip"><Loader2 size={12} className="spin" /> AI is reviewing…</span>}</div>
-        <div className="small faint">Role interviewed for</div><b style={{ marginTop: -8 }}>{cfg.role.name}</b>
+        <div className="row wrap" style={{ gap: 10 }}><CheckCircle2 size={22} color="var(--ok)" /><h2 className="grow" style={{ fontSize: "1.35rem" }}>Interview complete</h2>{aiBusy && <span className="chip"><Loader2 size={12} className="spin" /> AI is grading…</span>}{rep.engine === "ai" && <span className="chip brand-chip"><Sparkles size={12} /> Graded by AI</span>}</div>
+        <div className="small faint">Role interviewed for</div><b style={{ marginTop: -8 }}>{cfg.target}</b>
         <div className="li-tiles">
           <div><b>{rep.overall}</b><span>score /100</span></div>
           <div><b>{rep.stats.questions}</b><span>questions</span></div>
-          <div><b>{rep.stats.responses}</b><span>responses</span></div>
+          <div><b>{rep.stats.responses}</b><span>answered</span></div>
           <div><b>{rep.stats.minutes}m</b><span>duration</span></div>
         </div>
-        <div className={`fb-note ${recCol}`}><Star size={16} /><span><b>Recommendation: {rep.recommendation}.</b> {rep.recommendation === "Advance" ? "Answers like these would likely move you to the next stage." : rep.recommendation === "Borderline" ? "Close. Strengthen the weakest answers below." : "Not yet. Practise the questions below and try again."}</span></div>
+        <div className={`fb-note ${recCol}`}><Star size={16} /><span><b>Recommendation: {rep.recommendation}.</b> {rep.recommendation === "Advance" ? "Answers like these would likely move you to the next stage." : rep.recommendation === "Borderline" ? "Close. Fix the points marked ✗ below." : "Not yet. Work through the ✗ points below and try again."}</span></div>
+        {rep.integrity.switches > 0 && <div className="fb-note bad"><AlertTriangle size={16} /><span><b>Focus check:</b> you left the interview tab {rep.integrity.switches} time(s) ({Math.round(rep.integrity.awayMs / 1000)}s away). Real AI interviews record this and it can disqualify you.</span></div>}
       </section>
       <section className="card stack">
-        <div className="eyebrow">Rated competencies</div>
-        {rep.competencies.map((c) => (
-          <div key={c.name} className="li-comp"><div className="row"><b className="grow">{c.name}</b><span className="li-dots">{[1, 2, 3, 4, 5].map((k) => <i key={k} className={k <= c.score ? "on" : ""} />)}</span><span className="small faint">{c.score}/5</span></div><div className="small muted">{c.note}</div></div>
-        ))}
+        <div className="eyebrow">Skills assessed</div>
+        {rep.competencies.map((c) => <div key={c.name} className="li-comp"><div className="row"><b className="grow">{c.name}</b><span className="li-dots">{[1, 2, 3, 4, 5].map((k) => <i key={k} className={k <= c.score ? "on" : ""} />)}</span><span className="small faint">{c.score}/5</span></div><div className="small muted">{c.note}</div></div>)}
       </section>
-      <section className="card stack"><div className="eyebrow">Summary</div><p style={{ margin: 0 }}>{rep.summary}</p></section>
-      {url && <section className="card stack"><div className="eyebrow">Your recording</div><video src={url} controls playsInline className="li-playback" /><div className="small muted">Watch your eye contact, pace and filler words. Saved only on this device until you leave the page.</div><button className="btn sm" style={{ width: "fit-content" }} onClick={() => saveBlob(result.recording, `${base}.webm`)}><Download size={14} /> Download recording</button></section>}
+      <section className="card stack"><div className="eyebrow">Recruiter summary</div><p style={{ margin: 0 }}>{rep.summary}</p></section>
       <section className="card stack">
-        <div className="eyebrow">Question by question</div>
+        <div className="eyebrow">Every answer, graded</div>
         {rep.items.map((x, k) => (
           <div key={k} className="li-item">
-            <button className="li-item-h" onClick={() => setOpen(open === k ? null : k)} aria-expanded={open === k}><span className={`li-score ${x.score >= 75 ? "ok" : x.score >= 55 ? "mid" : "bad"}`}>{x.score}</span><span className="grow">{x.q}</span><ChevronDown size={16} className={open === k ? "rot" : ""} /></button>
-            {open === k && <div className="stack" style={{ gap: 8, padding: "4px 0 8px 46px" }}>
-              <div><div className="small faint">Your answer</div><p style={{ margin: 0 }}>{x.answer || <i className="faint">No answer.</i>}</p></div>
+            <button className="li-item-h" onClick={() => setOpen(open === k ? null : k)} aria-expanded={open === k}><span className={`li-score ${vcol(x.verdict)}`}>{x.score}</span><span className="grow"><span className="li-cat">{x.cat} · {x.verdict}</span>{x.q}</span><ChevronDown size={16} className={open === k ? "rot" : ""} /></button>
+            {open === k && <div className="stack" style={{ gap: 10, padding: "4px 0 12px 46px" }}>
+              <div className="small faint"><b>Why you were asked this:</b> {x.why}</div>
+              <div><div className="small faint">Your answer</div><p className="li-answer">{x.answer || <i className="faint">No answer.</i>}</p></div>
               {x.follow && <div className="small"><b>Follow-up asked:</b> {x.follow}</div>}
-              {x.good && <div className="fb-note ok"><CheckCircle2 size={15} /><span>{x.good}</span></div>}
-              {x.improve && <div className="fb-note mid"><AlertTriangle size={15} /><span>{x.improve}</span></div>}
-              {x.better && <div><div className="small faint">{x.better.includes("[") ? "Your answer, made stronger (fill in the [brackets])" : "Example of a strong answer (adapt it to your own experience)"}</div><p className="li-model">{x.better}</p></div>}
+              <div className="stack" style={{ gap: 6 }}>
+                <div className="small" style={{ fontWeight: 700 }}>What was right and wrong</div>
+                {x.points.map((p, j) => <div key={j} className={`li-point ${p.ok ? "ok" : "bad"}`}>{p.ok ? <CheckCircle2 size={16} /> : <XCircle size={16} />}<span><b>{p.label}.</b> {p.why}</span></div>)}
+                {x.consistency.map((c, j) => <div key={`c${j}`} className={`li-point ${c.ok ? "ok" : "bad"}`}>{c.ok ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}<span><b>Matches your CV?</b> {c.why}</span></div>)}
+                {(x.delivery || []).filter((d) => !d.ok).map((d, j) => <div key={`d${j}`} className="li-point bad"><AlertTriangle size={16} /><span><b>Delivery.</b> {d.why}</span></div>)}
+              </div>
+              {x.model && <div><div className="small faint">{x.model.includes("[") ? "A strong answer (fill the [brackets] with your real details)" : "A strong answer"}</div><p className="li-model">{x.model}</p></div>}
             </div>}
           </div>
         ))}
       </section>
+      {url && <section className="card stack"><div className="eyebrow">Your recording</div><video src={url} controls playsInline className="li-playback" /><div className="small muted">Watch your eye contact, pace and filler words. Saved only on this device until you leave the page.</div><button className="btn sm" style={{ width: "fit-content" }} onClick={() => saveBlob(result.recording, `${base}.webm`)}><Download size={14} /> Download recording</button></section>}
       <div className="row wrap" style={{ gap: 8 }}>
-        <button className="btn" onClick={() => saveBlob(new Blob([transcriptText(result.log, cfg.role.name, result)], { type: "text/plain" }), `${base}-transcript.txt`)}><FileText size={16} /> Download transcript</button>
-        <button className="btn" onClick={async () => saveBlob(await toPdf(reportText(rep, cfg.role.name, result)), `${base}-report.pdf`)}><Download size={16} /> Download PDF report</button>
+        <button className="btn" onClick={() => saveBlob(new Blob([transcriptText(result.log, cfg.target, result)], { type: "text/plain" }), `${base}-transcript.txt`)}><FileText size={16} /> Download transcript</button>
+        <button className="btn" onClick={async () => saveBlob(await toPdf(cvReportText(rep, cfg.target, result)), `${base}-report.pdf`)}><Download size={16} /> Download PDF report</button>
         <button className="btn primary" onClick={onNew}><Play size={16} /> New interview</button>
-        <a className="btn ghost" href={`#/interviews/${cfg.role.id}`}>Study these questions</a>
+        <a className="btn ghost" href="#/cvlab">Improve my CV</a>
       </div>
     </div>
   );
@@ -355,15 +388,11 @@ export default function LiveInterview({ roleId }) {
   const [media, setMedia] = useState(null);
   const [result, setResult] = useState(null);
   useEffect(() => { document.body.classList.toggle("li-lock", phase === "room"); return () => document.body.classList.remove("li-lock"); }, [phase]);
-  const start = (c) => {
-    let cvTitle = null;
-    if (c.cv && c.cv.trim().length > 200) { try { cvTitle = analyseCv(c.cv).suggestions.find((s) => s.kind === "experience")?.title?.split(/[·—|]/)[0].trim() || null; } catch { /* ignore */ } }
-    setCfg({ ...c, cvTitle }); setPhase("check");
-  };
+  const start = (c) => { setCfg(c); setPhase("check"); window.scrollTo(0, 0); };
   return (
     <div className="page li-page">
-      {phase !== "room" && <div className="li-head"><div className="eyebrow">Interviews</div><h1>Live AI video interview</h1><p className="muted">Practise the AI video interviews hiring platforms use: an AI interviewer asks questions out loud, you answer on camera, and you get an honest report.</p></div>}
-      {phase === "setup" && <Setup start={start} initialRole={roleId} />}
+      {phase !== "room" && <div className="li-head"><div className="eyebrow">Interviews</div><h1>AI recruiter video interview</h1><p className="muted">Practise the AI recruiter interviews platforms like micro1 and Mercor use: upload your CV, an AI interviewer asks questions built from it out loud, you answer on camera, and every answer is graded with what was right, what was wrong, and why.</p></div>}
+      {phase === "setup" && <Setup start={start} />}
       {phase === "check" && <DeviceCheck cfg={cfg} onBack={() => setPhase("setup")} onJoin={(s, rec) => { setMedia({ stream: s, record: rec }); setPhase("room"); }} />}
       {phase === "room" && <Room cfg={cfg} stream={media?.stream} record={media?.record} onEnd={(r) => { setResult(r); setPhase("report"); window.scrollTo(0, 0); }} />}
       {phase === "report" && <Report cfg={cfg} result={result} onNew={() => { setResult(null); setPhase("setup"); }} />}

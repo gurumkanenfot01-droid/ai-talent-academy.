@@ -67,7 +67,7 @@ function Hub() {
 
       <a className="card li-promo" href="#/interviews/live">
         <span className="li-promo-orb" aria-hidden="true"><i /></span>
-        <span className="grow"><span className="eyebrow">New · most realistic</span><b>Live AI video interview</b><span className="small muted">Camera on, an AI interviewer asks questions out loud, follow-ups on your answers, live captions, then a hiring-style report with your recording.</span></span>
+        <span className="grow"><span className="eyebrow">New · most realistic</span><b>AI recruiter video interview, built from your CV</b><span className="small muted">Upload your CV, then an AI interviewer asks questions about your roles, claims and tools out loud, on camera, with follow-ups. Every answer is graded: what was right, what was wrong, and why.</span></span>
         <span className="btn primary"><Video size={16} /> Start</span>
       </a>
       <InterviewOrder />
