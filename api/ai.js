@@ -13,6 +13,8 @@
 // Settings (Vercel -> Project -> Settings -> Environment Variables):
 //   ANTHROPIC_API_KEY       required to switch the AI on
 //   AI_MODEL                optional, defaults to claude-opus-5-5
+//   GEMINI_API_KEY          backup: Google Gemini is used when ANTHROPIC_API_KEY isn't set (free key: aistudio.google.com/apikey)
+//   GEMINI_MODEL            optional, defaults to gemini-flash-latest
 //   AI_ALLOW_ANONYMOUS      "true" lets visitors use the AI without signing in (when Supabase is on)
 import Anthropic from "@anthropic-ai/sdk";
 import { recruiterPrompt } from "../src/interview/recruiter.js";
@@ -24,8 +26,48 @@ const SUPA_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON
 const NEED_SIGNIN = !!(SUPA_URL && SUPA_KEY) && process.env.AI_ALLOW_ANONYMOUS !== "true";
 const FALLBACK = { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" };
 
+// Providers: Claude (ANTHROPIC_API_KEY) is used when set; otherwise Google Gemini (GEMINI_API_KEY) as a backup.
+const ANTHROPIC_ON = !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+const GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+const PROVIDER = ANTHROPIC_ON ? "claude" : GEMINI_KEY ? "gemini" : null;
+
+// A small adapter that answers the same calls as the Anthropic SDK (messages.create / messages.stream) using Gemini.
+async function geminiCreate(params) {
+  const schema = params.output_config?.format?.schema;
+  const system = `${params.system || ""}${schema ? `\n\nReply with ONLY a JSON object (no markdown) that matches this JSON Schema exactly:\n${JSON.stringify(schema)}` : ""}`;
+  const contents = (params.messages || []).map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: typeof m.content === "string" ? m.content : (m.content || []).map((c) => c.text || "").join("\n") }] }));
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] }, contents,
+      generationConfig: { maxOutputTokens: Math.max(8192, params.max_tokens || 0), temperature: 0.4, ...(schema ? { responseMimeType: "application/json" } : {}) },
+    }),
+  });
+  if (!r.ok) { const e = new Error(`Gemini ${r.status}: ${(await r.text()).slice(0, 300)}`); e.status = r.status; throw e; }
+  const data = await r.json();
+  const cand = data.candidates?.[0];
+  let text = (cand?.content?.parts || []).map((p) => p.text || "").join("");
+  if (schema) text = text.replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "");
+  const fr = cand?.finishReason || (data.promptFeedback?.blockReason ? "SAFETY" : "STOP");
+  return { stop_reason: /SAFETY|PROHIBITED|BLOCK|RECITATION/.test(fr) ? "refusal" : fr === "MAX_TOKENS" ? "max_tokens" : "end_turn", content: [{ type: "text", text }] };
+}
+const geminiClient = {
+  beta: { messages: {
+    create: geminiCreate,
+    stream(params) {
+      const done = geminiCreate(params);
+      return {
+        async *[Symbol.asyncIterator]() { const m = await done; yield { type: "content_block_delta", delta: { type: "text_delta", text: m.content[0].text } }; },
+        finalMessage: () => done,
+      };
+    },
+  } },
+};
+
 let client = null;
-const getClient = () => (client ||= new Anthropic());
+const getClient = () => (PROVIDER === "claude" ? (client ||= new Anthropic()) : geminiClient);
 
 // ---- limits (best effort: each server instance keeps its own counts)
 const LIMIT = 40, WINDOW = 10 * 60 * 1000;
@@ -333,8 +375,8 @@ async function liveiv(body, res) {
 }
 
 export default async function handler(req, res) {
-  const enabled = !!process.env.ANTHROPIC_API_KEY || !!process.env.ANTHROPIC_AUTH_TOKEN;
-  if (req.method === "GET") return res.status(200).json({ enabled, signin: NEED_SIGNIN });
+  const enabled = !!PROVIDER;
+  if (req.method === "GET") return res.status(200).json({ enabled, signin: NEED_SIGNIN, provider: PROVIDER });
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
   if (!enabled) return res.status(503).json({ error: "The AI isn't switched on for this site yet." });
   let key = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "anon").split(",")[0].trim();
@@ -355,7 +397,7 @@ export default async function handler(req, res) {
     if (body.mode === "liveiv") return await liveiv(body, res);
     return res.status(400).json({ error: "Unknown mode." });
   } catch (e) {
-    const status = e instanceof Anthropic.RateLimitError ? 429 : e instanceof Anthropic.APIError ? 502 : 500;
+    const status = e instanceof Anthropic.RateLimitError || e?.status === 429 ? 429 : e instanceof Anthropic.APIError || e?.status ? 502 : 500;
     const msg = status === 429 ? "The AI is busy right now. Please try again in a minute." : "The AI had a problem. Please try again.";
     console.error("ai error", e?.status, e?.message);
     if (res.headersSent) { res.write(`\n\n${msg}`); return res.end(); }

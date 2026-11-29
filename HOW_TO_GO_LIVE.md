@@ -43,6 +43,7 @@ Create a new Gmail (https://accounts.google.com/signup) or another email. Use it
 The site already explains every line in simple words using its built-in glossary, and the **Ask AI** button answers from the site's own guides. To get full AI explanations and a real AI assistant (powered by Claude):
 1. Create an account at https://platform.claude.com, add billing, and create an **API key**. Keep it secret.
 2. In Vercel: **Project → Settings → Environment Variables** → add `ANTHROPIC_API_KEY` = your key. It has **no** `VITE_` prefix on purpose: it stays on the server and is never sent to learners' browsers.
+   - **No Anthropic key yet?** Use Google Gemini as a backup: create a free key at https://aistudio.google.com/apikey and add `GEMINI_API_KEY` = that key instead (optional `GEMINI_MODEL`, default `gemini-flash-latest`). When both keys are set, Claude is used. Redeploy after adding either.
 3. Redeploy (Deployments → ⋯ → Redeploy).
 4. Check: open `https://your-site/api/ai`. It should say `"enabled":true`.
 

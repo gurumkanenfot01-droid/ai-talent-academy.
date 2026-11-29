@@ -271,7 +271,7 @@ function Room({ cfg, stream, record, onEnd }) {
         <div className="li-main">
           <div className="li-tile ai">
             <Interviewer state={aiState} />
-            <div className="li-name"><Sparkles size={13} /> {INTERVIEWER} · AI interviewer {S.ai && <span className="li-badge">Claude</span>}</div>
+            <div className="li-name"><Sparkles size={13} /> {INTERVIEWER} · AI interviewer {S.ai && <span className="li-badge">AI</span>}</div>
             <div className="li-status">{aiState === "speaking" ? "Speaking…" : aiState === "thinking" ? "Thinking…" : aiState === "listening" ? "Listening to you" : "Connecting…"}</div>
           </div>
           <div className={`li-tile self ${S.cam ? "" : "off"}`}>
