@@ -27,8 +27,9 @@ export default defineConfig(({ mode }) => {
   // Only the public URL and public (anon/publishable) key are ever put into the website.
   const e = process.env
   const supaUrl = e.VITE_SUPABASE_URL || e.NEXT_PUBLIC_SUPABASE_URL || e.SUPABASE_URL || ''
-  const supaKey = e.VITE_SUPABASE_ANON_KEY || e.NEXT_PUBLIC_SUPABASE_ANON_KEY || e.SUPABASE_ANON_KEY
-    || e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || e.SUPABASE_PUBLISHABLE_KEY || ''
+  // New-style publishable keys first, so the old (legacy) keys can be switched off in Supabase.
+  const supaKey = e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || e.SUPABASE_PUBLISHABLE_KEY
+    || e.VITE_SUPABASE_ANON_KEY || e.NEXT_PUBLIC_SUPABASE_ANON_KEY || e.SUPABASE_ANON_KEY || ''
   return {
     define: {
       'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(supaUrl),

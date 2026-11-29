@@ -3,8 +3,10 @@
 // Set SUPABASE_SERVICE_ROLE_KEY in Vercel (Settings -> Environment Variables). Without it the admin page
 // still works: students are paused/removed instead of deleted, and you share the sign-up link yourself.
 const SUPA_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-const ANON = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const ANON = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// New-style secret key (sb_secret_…, added by Vercel's Supabase integration) first; legacy service_role as a fallback.
+const SERVICE = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ON = !!(SUPA_URL && ANON && SERVICE);
 
 const admin = (path, init = {}) => fetch(`${SUPA_URL}${path}`, {
