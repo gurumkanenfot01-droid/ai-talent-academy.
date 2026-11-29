@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered, Users, UserCircle } from "lucide-react";
+import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered, Users, UserCircle, Info } from "lucide-react";
 import Search, { openSearch } from "./components/Search.jsx";
 import Home from "./screens/Dashboard.jsx";
 import Modules from "./screens/Modules.jsx";
@@ -10,6 +10,7 @@ import Account from "./screens/Account.jsx";
 import Teacher from "./screens/Teacher.jsx";
 import Pictures from "./screens/Pictures.jsx";
 import Credits from "./screens/Credits.jsx";
+import About from "./screens/About.jsx";
 import Practice from "./screens/Practice.jsx";
 import Career from "./screens/Career.jsx";
 import CvLab from "./screens/CvLab.jsx";
@@ -87,6 +88,7 @@ export default function App() {
     case "teacher": page = <Teacher />; break;
     case "pictures": page = <Pictures />; break;
     case "credits": page = <Credits />; break;
+    case "about": page = <About />; break;
     case "practice": page = <Practice route={route} />; break;
     case "career": page = <Career />; break;
     case "cvlab": page = <CvLab />; break;
@@ -118,7 +120,8 @@ export default function App() {
           </div>
         ))}
         <div className="side-group">
-          <div className="side-label">Account</div>
+          <div className="side-label">Help & account</div>
+          <a href="#/about" className={route[0] === "about" ? "on" : ""}><Info size={18} />About</a>
           <a href="#/account" className={route[0] === "account" ? "on" : ""}><UserCircle size={18} />Account</a>
         </div>
         <div className="side-card">
@@ -149,7 +152,7 @@ export default function App() {
       </header>
       <ExplainBar />
       <main className="shell">{route[0] && <PageNav route={route} />}{page}
-        <footer className="site-foot">AI Talent Academy · Founded by <b>Jabari Nenfot G</b> · <a href="#/credits">Photo credits</a></footer>
+        <footer className="site-foot">AI Talent Academy · Founded by <b>Jabari Nenfot G</b> · <a href="#/about">About</a> · <a href="#/credits">Photo credits</a></footer>
       </main>
       <ExplainMode />
       <ExplainPanel />
@@ -162,6 +165,7 @@ export default function App() {
       {more && <div className="more-sheet" onClick={() => setMore(false)}>
         <div className="more-panel" onClick={(e) => e.stopPropagation()}>
           <div className="more-grid">
+            <a href="#/about" onClick={() => setMore(false)}><span className="more-ico"><Info size={22} /></span>About</a>
             {nav.filter(([p]) => !phoneMain.includes(p)).map(([p, label, , I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} onClick={() => setMore(false)}><span className="more-ico"><I size={22} /></span>{label}</a>)}
             <a href="#/cvlab" onClick={() => setMore(false)}><span className="more-ico"><FileText size={22} /></span>CV Lab</a>
             <a href="#/core" onClick={() => setMore(false)}><span className="more-ico"><Award size={22} /></span>Core skills</a>

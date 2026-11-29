@@ -102,6 +102,7 @@ export default function Dashboard() {
         <a className="btn primary" href={program.current?.href || "#/program"}><Play size={15} /> {program.done ? "Continue learning" : "Start learning"}</a>
       </section>
 
+      {!passed && !Object.keys(st.practice?.answers || {}).length && <a className="card dash-new" href="#/about"><span className="dash-stat-ico blue">?</span><span className="grow"><b>New here? Read About first</b><span className="small muted">What AI-training work is, what to expect, every section explained, and where to start. A 5-minute read.</span></span><ArrowRight size={16} /></a>}
       <section className="dash-stats">
         <Stat icon={BookOpen} tone="blue" label="Lessons passed" value={`${passed}`} trend={weekLessons ? `↑ ${weekLessons} tasks this week` : `of ${lessons.length} lessons`} />
         <Stat icon={Target} tone="green" label="Practice accuracy" value={prac.accuracy === null ? "–" : `${Math.round(prac.accuracy * 100)}%`} trend={`${prac.completed} tasks completed`} />
