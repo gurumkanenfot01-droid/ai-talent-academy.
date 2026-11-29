@@ -31,7 +31,21 @@ async function callerIsTeacher(req) {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default async function handler(req, res) {
-  if (req.method === "GET") return res.status(200).json({ enabled: ON });
+  if (req.method === "GET") {
+    if (!String(req.url || "").includes("check=1")) return res.status(200).json({ enabled: ON });
+    // System check for the Teacher admin page. Returns only yes/no answers, never a key.
+    const out = { enabled: ON, keyType: !SERVICE ? null : SERVICE.startsWith("sb_secret_") ? "secret" : "legacy", keyWorks: null, legacyKeyWorks: null };
+    try {
+      if (ON) { const r = await admin("/auth/v1/admin/users?page=1&per_page=1"); out.keyWorks = r.ok; }
+      // Is the old (legacy) service_role key still accepted by Supabase? It should be switched off.
+      const legacy = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (SUPA_URL && legacy && legacy.startsWith("eyJ")) {
+        const r = await fetch(`${SUPA_URL}/auth/v1/admin/users?page=1&per_page=1`, { headers: { apikey: legacy, Authorization: `Bearer ${legacy}` } });
+        out.legacyKeyWorks = r.ok;
+      }
+    } catch { /* network problem: leave as unknown */ }
+    return res.status(200).json(out);
+  }
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   if (!ON) return res.status(503).json({ error: "Add SUPABASE_SERVICE_ROLE_KEY in Vercel to send invites and delete accounts." });
   const teacher = await callerIsTeacher(req).catch(() => null);

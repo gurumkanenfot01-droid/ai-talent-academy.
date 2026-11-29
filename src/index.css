@@ -1901,3 +1901,8 @@ details.card > summary::-webkit-details-marker { display: none; }
 :root:not([data-theme="dark"]) .chip.coral { color: #B23A1E; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip.coral { color: var(--coral); } }
 :root[data-theme="dark"] .chip.coral { color: var(--coral); }
+.sys-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.sys-list li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.sys-list li > svg { flex: none; margin-top: 2px; }
+.sys-ok > svg { color: var(--ok); } .sys-bad > svg { color: var(--bad); } .sys-warn > svg { color: var(--warn); }
+.sys-bad b:first-child { color: var(--bad); }

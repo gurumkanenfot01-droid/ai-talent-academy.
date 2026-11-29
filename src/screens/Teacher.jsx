@@ -1,8 +1,9 @@
 // Teacher / Admin page: see every student and their progress, add or remove students, pause accounts,
 // reset progress, keep private notes, add videos to any lecture, and control site settings.
 // Routes: #/teacher, #/teacher/students[/<id>], #/teacher/add, #/teacher/videos[/<lectureKey>], #/teacher/settings
-import { useMemo, useState } from "react";
-import { Download, Loader2, ArrowLeft, Search, Users, UserPlus, Video, Settings as Cog, LayoutDashboard, Pause, Play, RotateCcw, Trash2, Mail, Copy, Check, ArrowUp, ArrowDown, Pencil, Upload, ExternalLink, ShieldCheck, Megaphone, Lock, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { supa } from "../lib/supa.js";
+import { Download, Loader2, ArrowLeft, Search, Users, UserPlus, Video, Settings as Cog, LayoutDashboard, Pause, Play, RotateCcw, Trash2, Mail, Copy, Check, ArrowUp, ArrowDown, Pencil, Upload, ExternalLink, ShieldCheck, Megaphone, Lock, X, CheckCircle2, XCircle, AlertCircle, Stethoscope } from "lucide-react";
 import { useAuth } from "../lib/auth.js";
 import { PARTS, SKILLS, PY_MODULES, PY_PARTS } from "../data/catalog.js";
 import { skillResult, overall, partResult } from "../lib/store.js";
@@ -82,6 +83,7 @@ function Overview({ rows, data }) {
         <Stat n={live.reduce((a, r) => a + r.pr.correct, 0)} l="Practice tasks mastered (all)" />
         <Stat n={ALL_LECTURES.length} l="Lectures you can add videos to" href="#/teacher/videos" />
       </div>
+      <a className="btn sm" href="#/teacher/settings" style={{ marginTop: 14, width: "fit-content" }}><Stethoscope size={15} /> Run the system check (is everything set up?)</a>
       <BootcampOverview rows={live} />
       <div className="grid g2" style={{ marginTop: 20 }}>
         <div className="card">
@@ -487,6 +489,65 @@ function LectureEditor({ lec }) {
 }
 
 // ---------------------------------------------------------------- settings
+// ---------------------------------------------------------------- system check: everything at once
+async function runChecks(auth) {
+  const out = [];
+  const add = (name, state, detail, fix) => out.push({ name, state, detail, fix });
+  if (DEMO) { add("Database", "warn", "This preview has no database (demo mode). Run the check on your live site.", null); return out; }
+  add("Signed in", auth.session ? "ok" : "bad", auth.session ? auth.session.user.email : "Not signed in.", "Open Account and sign in.");
+  add("Teacher account", auth.profile?.role === "teacher" ? "ok" : "bad", auth.profile?.role === "teacher" ? "You are a teacher." : "This account is a student.", "In Supabase SQL Editor run: update public.profiles set role = 'teacher' where email = 'your email';");
+  const tables = await Promise.all([
+    supa.from("profiles").select("status, cohort").limit(1),
+    supa.from("roster").select("email").limit(1),
+    supa.from("site_settings").select("key").limit(1),
+    supa.from("lecture_videos").select("id", { count: "exact", head: true }),
+    supa.from("student_notes").select("student_id").limit(1),
+  ]);
+  const bad = tables.find((t) => t.error);
+  add("Database update (admin.sql)", bad ? "bad" : "ok", bad ? `Missing: ${bad.error.message}` : "All admin tables are there.", "Run supabase/admin.sql once in Supabase → SQL Editor → Run.");
+  const bucket = await supa.storage.from("lectures").list("", { limit: 1 });
+  add("Video upload storage", bucket.error ? "bad" : "ok", bucket.error ? bucket.error.message : "The 'lectures' storage is ready.", "Run supabase/admin.sql (it creates the storage).");
+  const pub = String(import.meta.env.VITE_SUPABASE_ANON_KEY || "");
+  add("Website uses the new public key", pub.startsWith("sb_publishable_") ? "ok" : "warn", pub.startsWith("sb_publishable_") ? "Using the publishable key." : "Still using the old anon key.", "Redeploy the site in Vercel → Deployments → ⋯ → Redeploy.");
+  let srv = null;
+  try { const r = await fetch("/api/admin?check=1"); srv = r.ok ? await r.json() : null; } catch { /* offline */ }
+  if (!srv) add("Admin server", "bad", "Could not reach /api/admin.", "Redeploy the site in Vercel.");
+  else {
+    add("Admin server key (invites, delete accounts)", srv.enabled && srv.keyWorks ? "ok" : srv.enabled ? "bad" : "warn",
+      !srv.enabled ? "No secret key set: invite emails and permanent deletes are off (everything else works)." : srv.keyWorks ? `Connected with the ${srv.keyType === "secret" ? "new secret" : "old service_role"} key.` : "A key is set but Supabase rejected it.",
+      "Vercel needs SUPABASE_SECRET_KEY (added by the Supabase connection). Then redeploy.");
+    if (srv.legacyKeyWorks !== null) add("Old leaked key switched off", srv.legacyKeyWorks ? "bad" : "ok", srv.legacyKeyWorks ? "The old service_role key still works." : "The old key no longer works. Good.", "Supabase → Settings → API Keys → View legacy API keys → Disable JWT-based API keys.");
+  }
+  try {
+    const r = await fetch("/api/ai"); const j = r.ok ? await r.json() : {};
+    add("AI features", j.enabled ? "ok" : "warn", j.enabled ? `On (${j.provider === "gemini" ? "Google Gemini" : "Claude"}).` : "AI is off.", "Add GEMINI_API_KEY or ANTHROPIC_API_KEY in Vercel, then redeploy.");
+  } catch { add("AI features", "warn", "Could not reach /api/ai.", null); }
+  const vids = tables[3].count ?? 0;
+  add("Lecture videos", vids ? "ok" : "warn", vids ? `${vids} video${vids === 1 ? "" : "s"} added.` : "No videos yet.", "Teacher admin → Lecture videos → pick a lecture → paste a YouTube link → Save.");
+  return out;
+}
+
+function SystemCheck() {
+  const auth = useAuth();
+  const [res, setRes] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const go = async () => { setBusy(true); try { setRes(await runChecks(auth)); } catch (e) { setRes([{ name: "Check", state: "bad", detail: e.message }]); } setBusy(false); };
+  useEffect(() => { go(); }, [auth.session, auth.profile]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bad = (res || []).filter((r) => r.state === "bad").length;
+  const Icon = { ok: CheckCircle2, bad: XCircle, warn: AlertCircle };
+  return (
+    <div className="card stack" id="system-check">
+      <div className="row wrap"><Stethoscope size={20} color="var(--brand)" /><h2 className="h3like grow">System check</h2>
+        <button className="btn sm" onClick={go} disabled={busy}>{busy ? <Loader2 size={15} className="spin" /> : <RotateCcw size={15} />} Check again</button></div>
+      {res && <p className={`small ${bad ? "" : "ok-text"}`} style={{ margin: 0 }}><b>{bad ? `${bad} thing${bad === 1 ? " needs" : "s need"} fixing.` : "Everything important is set. ✓"}</b> Green = working, amber = optional or not used yet, red = needs fixing.</p>}
+      {busy && !res && <p className="muted small"><Loader2 size={15} className="spin" /> Checking…</p>}
+      <ul className="sys-list">{(res || []).map((r) => { const I = Icon[r.state]; return (
+        <li key={r.name} className={`sys-${r.state}`}><I size={18} aria-label={r.state === "ok" ? "Working" : r.state === "bad" ? "Needs fixing" : "Optional"} />
+          <div><b>{r.name}</b><div className="small muted">{r.detail}</div>{r.state !== "ok" && r.fix && <div className="small"><b>Fix:</b> {r.fix}</div>}</div></li>); })}</ul>
+    </div>
+  );
+}
+
 function SettingsTab({ settings }) {
   const ann = settings.announcement || { text: "", on: false };
   const [text, setText] = useState(ann.text || "");
@@ -494,6 +555,7 @@ function SettingsTab({ settings }) {
   const { data: srv } = useAdminData(serverStatus, []);
   return (
     <div className="stack" style={{ marginTop: 4 }}>
+      <SystemCheck />
       <div className="card stack">
         <div className="row"><Lock size={20} color="var(--brand)" /><h2 className="h3like grow">Who can sign up</h2></div>
         <label className="check"><input type="checkbox" checked={settings.invite_only === true} disabled={busy} onChange={(e) => run(() => setSetting("invite_only", e.target.checked), e.target.checked ? "Invite-only is on: only emails on your class list can create an account." : "Anyone with the link can sign up again.")} />
