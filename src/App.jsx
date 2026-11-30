@@ -13,6 +13,7 @@ import Teacher, { SystemCheck } from "./screens/Teacher.jsx";
 import Hired from "./screens/Hired.jsx";
 import Welcome from "./screens/Welcome.jsx";
 import Verify from "./screens/Verify.jsx";
+import LiveTest from "./components/LiveTest.jsx";
 import Groups from "./screens/hub/Groups.jsx";
 import Ask from "./screens/hub/Ask.jsx";
 import { ProfileEditor, PublicProfile } from "./screens/Profile.jsx";
@@ -104,7 +105,7 @@ export default function App() {
     case "certificates": page = <Certificates />; break;
     case "account": page = <Account />; break;
     case "teacher": page = <Teacher route={route} />; break;
-    case "check": page = <div className="page narrow"><h1 style={{ fontSize: "1.8rem", marginBottom: 14 }}>Is everything set up?</h1><SystemCheck /></div>; break;
+    case "check": page = <div className="page narrow"><h1 style={{ fontSize: "1.8rem", marginBottom: 14 }}>Is everything set up?</h1><SystemCheck /><LiveTest /></div>; break;
     case "pictures": page = <Pictures />; break;
     case "credits": page = <Credits />; break;
     case "about": page = <About />; break;

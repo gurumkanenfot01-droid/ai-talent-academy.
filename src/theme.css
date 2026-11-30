@@ -490,3 +490,10 @@ body[data-route="welcome"] .ai-fab { display: none; }
   .dg-stack li { width: 100%; }
   .dg-pt { min-width: 44%; }
 }
+.lt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: lt; }
+.lt-item { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+.lt-item .grow { display: grid; gap: 4px; min-width: 220px; flex: 1 1 260px; }
+.lt-item.ok { border-color: var(--hired); background: var(--hired-soft); }
+.lt-item.bad { border-color: var(--tests); background: var(--tests-soft); }
+.lt-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.lt-bad { background: var(--tests-grad) !important; color: #fff !important; border: 0 !important; }
