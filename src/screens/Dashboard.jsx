@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { BookOpen, Target, Flame, Star, ArrowRight, Play, ArrowUpRight, Lock, CheckCircle2, Mic, Terminal, FileSearch, ClipboardCheck, Route as RouteIcon, GraduationCap, Briefcase, Rocket } from "lucide-react";
 import { pathwayProgress } from "../pathway/progress.js";
 import { missionsProgress } from "../bootcamp/missions.js";
+import { totalXp, levelFor } from "../lib/xp.js";
+import { ChallengeCard } from "./Leaderboard.jsx";
 import { GOALS, LEVELS, planSteps } from "./Welcome.jsx";
 import { useEffect } from "react";
 import { savePath } from "../lib/store.js";
@@ -138,7 +140,8 @@ export default function Dashboard() {
   const lessons = [...SKILLS, ...PY_MODULES];
   const passed = lessons.filter((m) => skillResult(m, st).passed).length;
   const prac = overallPractice(st.practice);
-  const points = (Object.values(st.tasks || {}).filter((t) => (t.score ?? 0) >= 0.7).length + prac.correct) * 10 + missionsProgress(st).xp;
+  const points = totalXp(st);
+  const lvl = levelFor(points);
   const weekLessons = Object.values(st.tasks || {}).filter((t) => t.at > Date.now() - 7 * DAY).length;
 
   // Continue learning: next lesson, next practice drill, next test
@@ -191,7 +194,7 @@ export default function Dashboard() {
           </div>
           <div className="home-badges">
             <span><Flame size={14} /> {streak(st.days)}-day streak</span>
-            <span><Star size={14} /> {points.toLocaleString()} XP</span>
+            <a href="#/leaderboard" className="hb-link"><Star size={14} /> {points.toLocaleString()} XP · Level {lvl.n} {lvl.name}</a>
             <span><Rocket size={14} /> {bc.done}/7 missions</span>
           </div>
         </div>
@@ -201,6 +204,7 @@ export default function Dashboard() {
       </section>
 
       <PlanCard plan={st.kit?.plan} />
+      <div style={{ marginTop: 14 }}><ChallengeCard compact /></div>
 
       <section className="section" aria-label="Your journey">
         <div className="dash-head"><h2>Your journey in 5 steps</h2><a href="#/about">How it works <ArrowRight size={14} /></a></div>

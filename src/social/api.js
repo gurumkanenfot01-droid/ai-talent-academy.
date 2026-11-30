@@ -202,3 +202,17 @@ export async function deleteQuestion(qid) {
   if (DEMO) { const d = db(); d.questions = d.questions.filter((q) => q.id !== qid); d.answers = d.answers.filter((a) => a.question_id !== qid); return save(); }
   check(await supa.from("qa_questions").delete().eq("id", qid)); changed();
 }
+
+// ====================================================================== leaderboard
+// Weekly and all-time XP for the class (supabase/leaderboard.sql). Falls back to member points if the view is missing.
+export async function listLeaderboard(myXp) {
+  if (DEMO) {
+    const people = [["m-amara", "Amara O.", 820, 3400], ["m-kofi", "Kofi M.", 640, 2650], ["m-priya", "Priya S.", 410, 1980], ["m-mateo", "Mateo R.", 260, 900], ["m-lin", "Lin W.", 120, 420], ["m-david", "David A.", 40, 60]];
+    return [...people.map(([id, full_name, week_xp, total_xp]) => ({ id, full_name, week_xp, total_xp })), { id: "me", full_name: myName(), week_xp: myXp.week, total_xp: myXp.total }];
+  }
+  if (!getAuth().session) return [];
+  const { data, error } = await supa.from("leaderboard").select("*");
+  if (!error) return data;
+  const m = await supa.from("members").select("id, full_name, points, role");
+  return (m.data || []).filter((x) => x.role !== "teacher").map((x) => ({ id: x.id, full_name: x.full_name, week_xp: null, total_xp: (x.points || 0) * 10 }));
+}

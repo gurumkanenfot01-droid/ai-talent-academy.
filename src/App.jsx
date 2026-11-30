@@ -16,6 +16,9 @@ import Verify from "./screens/Verify.jsx";
 import LiveTest from "./components/LiveTest.jsx";
 import Groups from "./screens/hub/Groups.jsx";
 import Ask from "./screens/hub/Ask.jsx";
+import Leaderboard from "./screens/Leaderboard.jsx";
+import { totalXp, weekXp, weekStart } from "./lib/xp.js";
+import { useStore, setKit } from "./lib/store.js";
 import { ProfileEditor, PublicProfile } from "./screens/Profile.jsx";
 import Pictures from "./screens/Pictures.jsx";
 import Credits from "./screens/Credits.jsx";
@@ -75,7 +78,7 @@ const STEP_OF = { classroom: "learn", modules: "learn", python: "learn", skill: 
   certificates: "hired", career: "hired", profile: "hired", bootcamp: "mission", program: "mission" };
 const INTERVIEWS = ["interviews", "interview"];
 const CLASSROOM = ["classroom", "modules", "python", "skill", "core"];
-const COMMUNITY = ["community", "calendar", "members", "groups", "ask"];
+const COMMUNITY = ["community", "calendar", "members", "groups", "ask", "leaderboard"];
 
 export default function App() {
   const route = useRoute();
@@ -87,6 +90,13 @@ export default function App() {
   const [more, setMore] = useState(false);
   useBackClose(more, () => setMore(false));
   useEffect(() => { document.body.dataset.route = route[0] || "home"; }, [route]);
+  // Save this learner's XP (total and this week) with their progress so the class leaderboard can show it
+  const st = useStore();
+  useEffect(() => {
+    const total = totalXp(st), week = weekXp(st), since = weekStart();
+    const cur = st.kit?.xp;
+    if (!cur || cur.total !== total || cur.week !== week || cur.since !== since) setKit("xp", { total, week, since });
+  }, [st]); // eslint-disable-line react-hooks/exhaustive-deps
   const top = CLASSROOM.includes(route[0]) ? "classroom" : COMMUNITY.includes(route[0]) ? "community" : CAREER.includes(route[0]) ? "hired" : INTERVIEWS.includes(route[0]) ? "interviews" : route[0] || "";
 
   // The journey: 1 Learn → 2 Practice → 3 Test yourself → 4 Interview → 5 Get hired.
@@ -117,6 +127,7 @@ export default function App() {
     case "profile": page = <ProfileEditor />; break;
     case "groups": page = <Groups route={route} />; break;
     case "ask": page = <Ask />; break;
+    case "leaderboard": page = <Leaderboard />; break;
     case "p": page = <PublicProfile key={route[1]} slug={route[1] || ""} />; break;
     case "cvlab": page = route[1] === "samples" ? <SampleCvs /> : <CvLab />; break;
     case "bootcamp": page = <Bootcamp route={route} />; break;
@@ -156,7 +167,7 @@ export default function App() {
         </div>
         <div className="side-group">
           <div className="side-label">Community</div>
-          {[["community", "Community", MessagesSquare], ["groups", "Study groups", Users], ["ask", "Ask a teacher", HelpCircle], ["calendar", "Calendar", CalendarDays], ["members", "Members", Users]].map(([p, label, I]) => <a key={p} href={`#/${p}`} className={route[0] === p ? "on" : ""} aria-current={route[0] === p ? "page" : undefined}><I size={18} />{label}</a>)}
+          {[["community", "Community", MessagesSquare], ["groups", "Study groups", Users], ["ask", "Ask a teacher", HelpCircle], ["leaderboard", "Leaderboard", Award], ["calendar", "Calendar", CalendarDays], ["members", "Members", Users]].map(([p, label, I]) => <a key={p} href={`#/${p}`} className={route[0] === p ? "on" : ""} aria-current={route[0] === p ? "page" : undefined}><I size={18} />{label}</a>)}
         </div>
         <div className="side-group">
           <div className="side-label">Help & account</div>
@@ -220,6 +231,7 @@ export default function App() {
             <a href="#/community" onClick={() => setMore(false)}><span className="more-ico"><MessagesSquare size={22} /></span>Community</a>
             <a href="#/groups" onClick={() => setMore(false)}><span className="more-ico"><Users size={22} /></span>Study groups</a>
             <a href="#/ask" onClick={() => setMore(false)}><span className="more-ico"><HelpCircle size={22} /></span>Ask a teacher</a>
+            <a href="#/leaderboard" onClick={() => setMore(false)}><span className="more-ico"><Award size={22} /></span>Leaderboard</a>
             <a href="#/calendar" onClick={() => setMore(false)}><span className="more-ico"><CalendarDays size={22} /></span>Calendar</a>
             <a href="#/about" onClick={() => setMore(false)}><span className="more-ico"><Info size={22} /></span>About</a>
             {(isTeacher || !cloudEnabled) && <a href="#/teacher" onClick={() => setMore(false)}><span className="more-ico"><ShieldCheck size={22} /></span>Teacher admin</a>}

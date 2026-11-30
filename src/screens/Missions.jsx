@@ -36,7 +36,7 @@ export function MissionsOverview() {
         </div>
         <div className="m-hero-stats">
           <div><b>{p.done}/7</b><span>this week</span></div>
-          <div><b>{all.xp}</b><span>XP</span></div>
+          <div><b>{all.xp}</b><span>mission XP</span></div>
           <div><b>{all.done}</b><span>badges</span></div>
         </div>
       </section>
