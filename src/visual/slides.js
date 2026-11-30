@@ -56,3 +56,23 @@ export function lessonSlides({ title, summary, blocks = [], sections = null, exa
   if (heads.length > 1) slides.push({ kind: "recap", title: "Let's recap", points: heads.map((h) => `✓ ${h}`), theme: main, pip: "happy" });
   return slides.slice(0, 30);
 }
+
+// Narrated video slides built from a full lesson (src/data/deep): meaning, why, method, worked example,
+// mistakes, a pro tip and the cheat sheet, so the video teaches the same thing as the notes.
+export function deepSlides(title, summary, L) {
+  const cut = (s, n = 160) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s);
+  const sections = [
+    { title: "In plain English", blocks: [{ t: "p", x: L.what }] },
+    L.why?.length && { title: "Why platforms pay for this", blocks: [{ t: "list", x: L.why.map((w) => cut(w)) }] },
+    L.steps?.length && { title: "The method", blocks: [{ t: "list", x: L.steps.slice(0, 4).map(([t, d]) => `${t}: ${cut(d, 110)}`) }] },
+    L.steps?.length > 4 && { title: "The method", blocks: [{ t: "list", x: L.steps.slice(4).map(([t, d], i) => `${i + 5}. ${t}: ${cut(d, 110)}`) }] },
+    L.example && { title: `Worked example: ${L.example.title}`, blocks: [
+      { t: "list", x: L.example.parts.slice(0, 2).map(([l, x]) => `${l}: ${cut(x.replace(/\n/g, " "), 150)}`) },
+      ...(L.example.scores?.length ? [{ t: "list", x: L.example.scores.slice(0, 4).map(([d, s, w]) => `${d} ${s}/5: ${cut(w, 90)}`) }] : []),
+      ...(L.example.verdict ? [{ t: "tip", x: L.example.verdict }] : []),
+    ] },
+    L.mistakes?.length && { title: "Common mistakes", blocks: [{ t: "list", x: L.mistakes.slice(0, 4).map(([m, f]) => `${cut(m, 70)} → ${cut(f, 80)}`) }, ...(L.tips?.[0] ? [{ t: "tip", x: L.tips[0][1] }] : [])] },
+    L.cheat?.length && { title: "Cheat sheet", blocks: [{ t: "list", x: L.cheat.slice(0, 6) }] },
+  ].filter(Boolean);
+  return lessonSlides({ title, summary, sections });
+}
