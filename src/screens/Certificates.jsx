@@ -1,15 +1,28 @@
-import { useEffect, useRef } from "react";
-import { Download, Lock, Share2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
+import { Download, Lock, Share2, ShieldCheck, BadgePlus, Link2, Check } from "lucide-react";
+import { registerCertificates, verifyUrl, linkedInAddUrl, DEMO as SOCIAL_DEMO } from "../social/api.js";
 import { useStore, updateCv } from "../lib/store.js";
 import { useAuth } from "../lib/auth.js";
 import { certificateList, drawCertificate } from "../lib/certs.js";
 
-function Cert({ cert, name }) {
+function Cert({ cert, name, online }) {
   const ref = useRef(null);
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!cert.unlocked) return;
-    document.fonts.ready.then(() => ref.current && drawCertificate(ref.current, cert, name));
-  }, [cert, name]);
+    let live = true;
+    (async () => {
+      await document.fonts.ready;
+      let qr = null;
+      if (online) {
+        const url = await QRCode.toDataURL(verifyUrl(cert.id), { margin: 1, width: 300, color: { dark: "#0B2545", light: "#FFFDF8" } }).catch(() => null);
+        if (url) qr = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+      }
+      if (live && ref.current) drawCertificate(ref.current, cert, name, qr);
+    })();
+    return () => { live = false; };
+  }, [cert, name, online]);
   const file = `${cert.title.replace(/\W+/g, "-")}-certificate.png`;
   const download = () => {
     const a = document.createElement("a");
@@ -34,6 +47,11 @@ function Cert({ cert, name }) {
           <div className="row wrap">
             <button className="btn primary sm" onClick={download}><Download size={15} /> Download</button>
             <button className="btn sm" onClick={share}><Share2 size={15} /> Share</button>
+            {online && <>
+              <a className="btn sm" href={linkedInAddUrl({ code: cert.id, title: cert.title, issued_at: cert.date })} target="_blank" rel="noreferrer"><BadgePlus size={15} /> Add to LinkedIn</a>
+              <a className="btn sm ghost" href={`#/verify/${cert.id}`}><ShieldCheck size={15} /> Verify page</a>
+              <button className="btn sm ghost" onClick={() => { navigator.clipboard?.writeText(verifyUrl(cert.id)); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check size={15} /> : <Link2 size={15} />} Copy verify link</button>
+            </>}
           </div>
         </>
       ) : (
@@ -50,7 +68,17 @@ export default function Certificates() {
   const st = useStore();
   const auth = useAuth();
   const name = st.cv.name || auth.profile?.full_name || "";
-  const certs = certificateList(st, name);
+  const userId = auth.session?.user?.id || "";
+  const certs = certificateList(st, name, userId);
+  const online = SOCIAL_DEMO || !!auth.session;
+  const [registered, setRegistered] = useState(false);
+  // Record earned certificates online so anyone can verify them with the code / QR
+  const earnedKey = certs.filter((c) => c.unlocked).map((c) => c.id).join();
+  useEffect(() => {
+    if (!online || !earnedKey || !name.trim()) return;
+    registerCertificates(certs.filter((c) => c.unlocked).map((c) => ({ code: c.id, holder_name: name.trim(), title: c.title, subtitle: c.subtitle, score: c.score, issued_at: new Date(c.date).toISOString() })))
+      .then(() => setRegistered(true)).catch(() => setRegistered(false));
+  }, [earnedKey, name, online]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="page">
       <div className="eyebrow">Certificates</div>
@@ -60,17 +88,20 @@ export default function Certificates() {
         <label htmlFor="cert-name">Name on certificates</label>
         <input id="cert-name" className="input" value={st.cv.name || ""} placeholder={auth.profile?.full_name || "Your full name"} onChange={(e) => updateCv({ name: e.target.value })} />
       </div>
-      <h2 style={{ marginTop: 32 }}>7-Day Bootcamp</h2>
+      {online
+        ? <div className="notice" style={{ marginTop: 12 }}><ShieldCheck size={15} /> Your certificates are <b>verified</b>: each has a QR code and a link anyone (a recruiter, a platform) can open to check it's real. Add them to LinkedIn with one tap.</div>
+        : <div className="notice" style={{ marginTop: 12 }}><ShieldCheck size={15} /> <a href="#/account">Sign in</a> to make your certificates verifiable (QR code, verify link and Add to LinkedIn).</div>}
+      <h2 style={{ marginTop: 32 }}>Daily missions</h2>
       <div className="grid g2" style={{ marginTop: 16 }}>
-        {certs.filter((c) => c.key === "bootcamp").map((c) => <Cert key={c.key} cert={c} name={name} />)}
+        {certs.filter((c) => c.key === "bootcamp").map((c) => <Cert key={c.key} cert={c} name={name} online={online && registered} />)}
       </div>
       <h2 style={{ marginTop: 40 }}>AI Platform Skills</h2>
       <div className="grid g2" style={{ marginTop: 16 }}>
-        {certs.filter((c) => c.course !== "python" && c.key !== "bootcamp").reverse().map((c) => <Cert key={c.key} cert={c} name={name} />)}
+        {certs.filter((c) => c.course !== "python" && c.key !== "bootcamp").reverse().map((c) => <Cert key={c.key} cert={c} name={name} online={online && registered} />)}
       </div>
       <h2 style={{ marginTop: 40 }}>Python Programming</h2>
       <div className="grid g2" style={{ marginTop: 16 }}>
-        {certs.filter((c) => c.course === "python").reverse().map((c) => <Cert key={c.key} cert={c} name={name} />)}
+        {certs.filter((c) => c.course === "python").reverse().map((c) => <Cert key={c.key} cert={c} name={name} online={online && registered} />)}
       </div>
     </div>
   );

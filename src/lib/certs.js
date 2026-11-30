@@ -2,18 +2,22 @@
 import { PARTS, SKILLS, PY_PARTS, PY_MODULES } from "../data/catalog.js";
 import { partResult, overall } from "./store.js";
 import { QA } from "../bootcamp/qa.js";
+import { missionStats } from "../bootcamp/missions.js";
 
 // 7-Day Bootcamp: a day is complete when read and 70% of its task bank is right.
 function bootcampCert(st) {
-  const days = [1, 2, 3, 4, 5, 6, 7].map((n) => { const qa = QA[n] || []; const right = qa.filter((_, i) => st.path?.[`boot:${n}:q${i}`] === 1).length; const read = st.path?.[`boot:${n}:read`]; return { right, total: qa.length, read, done: !!read && qa.length > 0 && right / qa.length >= 0.7 }; });
+  const days = [1, 2, 3, 4, 5, 6, 7].map((n) => { const qa = QA[n] || []; const right = qa.filter((_, i) => st.path?.[`boot:${n}:q${i}`] === 1).length; const read = st.path?.[`boot:${n}:read`]; return { right, total: qa.length, read, done: missionStats(st, n).done || (!!read && qa.length > 0 && right / qa.length >= 0.7) }; });
   const right = days.reduce((a, d) => a + d.right, 0), total = days.reduce((a, d) => a + d.total, 0);
   const t = Math.max(0, ...days.map((d) => (typeof d.read === "number" ? d.read : 0)));
-  return { key: "bootcamp", title: "AI Training Roles: 7-Day Bootcamp", subtitle: "Introduction to AI training, skills, CV, LinkedIn, setup, accounts and interviews", unlocked: days.every((d) => d.done), progress: days.filter((d) => d.done).length / 7, score: total ? right / total : 0, date: t ? new Date(t) : new Date(), color: "#2563EB", major: true };
+  const quiz = [1, 2, 3, 4, 5, 6, 7].map((n) => missionStats(st, n).quizBest).filter((x) => x != null);
+  const score = Math.max(total ? right / total : 0, quiz.length ? quiz.reduce((a, x) => a + x, 0) / quiz.length : 0);
+  return { key: "bootcamp", title: "AI Training Roles: 7-Day Bootcamp", subtitle: "7 daily missions: AI training, skills, CV, LinkedIn, setup, accounts and interviews", unlocked: days.every((d) => d.done), progress: days.filter((d) => d.done).length / 7, score, date: t ? new Date(t) : new Date(), color: "#2563EB", major: true };
 }
 
-function certId(name, key) {
+// The certificate code. With an account it includes the account id, so two people with the same name never share a code.
+function certId(name, key, userId = "") {
   let h = 2166136261;
-  for (const ch of `${name}|${key}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  for (const ch of `${userId ? `${userId}|` : ""}${name}|${key}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   return "ATA-" + (h >>> 0).toString(36).toUpperCase().padStart(7, "0");
 }
 
@@ -24,7 +28,7 @@ function completedAt(skills, st) {
   return t ? new Date(t) : new Date();
 }
 
-export function certificateList(st, name) {
+export function certificateList(st, name, userId = "") {
   const color = (p) => getComputedStyle(document.documentElement).getPropertyValue(`--c-${p.color}`).trim() || "#0E8C83";
   const pyList = PY_PARTS.map((p) => {
     const r = partResult(p, st);
@@ -38,10 +42,10 @@ export function certificateList(st, name) {
   });
   const o = overall(st);
   list.push({ key: "all", title: "AI Talent Professional", subtitle: `All ${SKILLS.length} modules`, unlocked: o.passed === o.total, progress: o.passed / o.total, score: o.score, date: completedAt(SKILLS, st), color: "#F2603F", major: true });
-  return [bootcampCert(st), ...list, ...pyList].map((c) => ({ ...c, id: certId(name || "", c.key) }));
+  return [bootcampCert(st), ...list, ...pyList].map((c) => ({ ...c, id: certId(name || "", c.key, userId) }));
 }
 
-export function drawCertificate(canvas, cert, name) {
+export function drawCertificate(canvas, cert, name, qr = null) {
   const W = 1600, H = 1130;
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext("2d");
@@ -69,4 +73,10 @@ export function drawCertificate(canvas, cert, name) {
   g.font = "24px Inter, sans-serif"; g.textAlign = "left";
   g.fillText(`Date: ${cert.date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`, 140, 990);
   g.textAlign = "right"; g.fillText(`Certificate ID: ${cert.id}`, W - 140, 990);
+  // verification QR code + link (only when the certificate is registered online)
+  if (qr) {
+    g.drawImage(qr, W / 2 - 75, 820, 150, 150);
+    g.textAlign = "center"; g.fillStyle = "#56657A"; g.font = "20px Inter, sans-serif";
+    g.fillText("Scan to verify", W / 2, 1000);
+  }
 }

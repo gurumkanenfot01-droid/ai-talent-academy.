@@ -12,6 +12,7 @@ import Account from "./screens/Account.jsx";
 import Teacher, { SystemCheck } from "./screens/Teacher.jsx";
 import Hired from "./screens/Hired.jsx";
 import Welcome from "./screens/Welcome.jsx";
+import Verify from "./screens/Verify.jsx";
 import Pictures from "./screens/Pictures.jsx";
 import Credits from "./screens/Credits.jsx";
 import About from "./screens/About.jsx";
@@ -108,6 +109,7 @@ export default function App() {
     case "career": page = <Career />; break;
     case "hired": page = <Hired />; break;
     case "welcome": page = <Welcome />; break;
+    case "verify": page = <Verify code={route[1] || ""} />; break;
     case "cvlab": page = route[1] === "samples" ? <SampleCvs /> : <CvLab />; break;
     case "bootcamp": page = <Bootcamp route={route} />; break;
     case "linkedin": page = <LinkedInPage />; break;

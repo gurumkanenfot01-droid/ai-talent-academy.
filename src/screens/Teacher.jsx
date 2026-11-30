@@ -16,6 +16,7 @@ import { pathwayProgress } from "../pathway/progress.js";
 import { LECTURE_GROUPS, ALL_LECTURES, lectureByKey } from "../admin/lectures.js";
 import { DEMO, useAdminData, loadClass, updateStudents, resetProgress, removeStudents, saveNote, addToRoster, removeFromRoster, sendInvites, parsePeople, isEmail, serverStatus, setSetting, listVideos, saveVideo, deleteVideo, moveVideo, uploadVideo, resetAdminDemo, MAX_UPLOAD_MB } from "../admin/api.js";
 import { VideoPlayer } from "../components/LectureVideos.jsx";
+import { certificatesOf, setRevoked } from "../social/api.js";
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 const blank = { tasks: {}, cv: {}, days: [], path: {}, kit: {}, practice: { answers: {}, sessions: [] } };
@@ -282,6 +283,8 @@ function StudentDetail({ r }) {
           {note !== null && note !== (r.note || "") && <button className="btn sm primary" style={{ width: "fit-content", marginTop: 6 }} disabled={busy} onClick={() => run(() => saveNote(r.id, note), "Note saved.")}>Save note</button>}
         </div>
       </div>
+
+      <StudentCerts id={r.id} />
 
       <div className="grid g4">
         <Stat n={`${r.bc.done}/7`} l="Bootcamp days" /><Stat n={`${r.core}/${CORE.length}`} l="Core skills passed" />
@@ -581,6 +584,28 @@ function SettingsTab({ settings }) {
         </ol>}
       </div>
       {DEMO && <button className="btn sm" style={{ width: "fit-content" }} onClick={() => confirm("Reset the demo students, class list and videos?") && resetAdminDemo()}>Reset demo data</button>}
+    </div>
+  );
+}
+
+// Certificates this student earned, with a revoke switch (the public Verify page then shows "revoked").
+function StudentCerts({ id }) {
+  const [tick, setTick] = useState(0);
+  const { data } = useAdminData(() => certificatesOf(id), [id, tick]);
+  const { busy, run, Msg } = useRun();
+  if (!data?.length) return null;
+  return (
+    <div className="card stack">
+      <h2 className="h3like">Certificates ({data.length})</h2>
+      {data.map((c) => (
+        <div key={c.code} className="row wrap" style={{ gap: 8, padding: "6px 0", borderBottom: "1px solid var(--line)" }}>
+          <span className="grow"><b>{c.title}</b><span className="small faint"> · {c.code} · {new Date(c.issued_at).toLocaleDateString()}</span></span>
+          {c.revoked ? <span className="chip coral">Revoked</span> : <span className="chip ok">Valid</span>}
+          <a className="btn sm ghost" href={`#/verify/${c.code}`}>View</a>
+          <button className="btn sm" disabled={busy} onClick={() => (c.revoked || confirm(`Revoke "${c.title}"? Its Verify page will say it was withdrawn.`)) && run(async () => { await setRevoked(c.code, !c.revoked); setTick((t) => t + 1); }, c.revoked ? "Certificate restored." : "Certificate revoked.")}>{c.revoked ? "Restore" : "Revoke"}</button>
+        </div>
+      ))}
+      <Msg />
     </div>
   );
 }
