@@ -4,12 +4,21 @@
 // Progress keys (store.path): m:N:seen (cards seen), m:N:practice, m:N:quiz {best}, boot:N:hw0 (the action),
 // and the quiz answers reuse boot:N:qI so teacher stats and certificates keep working.
 import { parseMarkup } from "../components/Markup.jsx";
-import { DAYS, dayByN } from "./days.js";
+import { DAYS } from "./days.js";
 import { QA } from "./qa.js";
+import { WEEK2, QA2 } from "./week2.js";
+
+// Both weeks: day lookup and questions for days 1–14
+export const WEEKS = [{ n: 1, title: "Week 1: Get started", days: DAYS }, { n: 2, title: "Week 2: Level up", days: WEEK2 }];
+export const MDAY = Object.fromEntries([...DAYS, ...WEEK2].map((d) => [d.n, d]));
+export const MQA = { ...QA, ...QA2 };
+export const weekOf = (n) => (n > 7 ? 2 : 1);
 
 export const BADGES = {
   1: ["AI Explorer", "Rocket"], 2: ["Skill Builder", "Brain"], 3: ["CV Pro", "FileText"], 4: ["Profile Star", "Star"],
   5: ["Ready & Set", "ShieldCheck"], 6: ["Account Ace", "KeyRound"], 7: ["Interview Hero", "Mic"],
+  8: ["Sharp Rater", "Scale"], 9: ["Rubric Writer", "ClipboardList"], 10: ["Fact Hunter", "Search"], 11: ["Logic Checker", "Code2"],
+  12: ["Safety Guardian", "ShieldAlert"], 13: ["Quality Pro", "Gauge"], 14: ["Rising Star", "TrendingUp"],
 };
 export const QUIZ_SIZE = 5;
 export const QUIZ_PASS = 4; // out of 5
@@ -25,7 +34,7 @@ const clip = (s, n) => {
 const cache = {};
 export function missionCards(n) {
   if (cache[n]) return cache[n];
-  const day = dayByN[n];
+  const day = MDAY[n];
   const secs = [];
   for (const b of parseMarkup(day.body)) {
     if (b.t === "h") { secs.push({ title: b.text.replace(/^Part \d+\.\s*/, ""), blocks: [] }); continue; }
@@ -67,14 +76,14 @@ export function missionStats(st, n) {
   const xp = seen * 5 + (practice ? 20 : 0) + Math.round((quizBest || 0) * QUIZ_SIZE) * 10 + (action ? 20 : 0) + (done ? 50 : 0);
   return { cards, seen, practice, quizBest, quizOk, action, steps, stepsDone: steps.filter(Boolean).length, done, xp };
 }
-export const missionsProgress = (st) => {
-  const days = DAYS.map((d) => missionStats(st, d.n));
+export const missionsProgress = (st, week = 1) => {
+  const days = (week === 2 ? WEEK2 : week === "all" ? [...DAYS, ...WEEK2] : DAYS).map((d) => missionStats(st, d.n));
   return { days, done: days.filter((d) => d.done).length, xp: days.reduce((a, d) => a + d.xp, 0) };
 };
 
 // 5 questions for the quiz: ones not yet answered right first, in the task bank's order.
 export function pickQuiz(st, n) {
-  const qa = QA[n] || [];
+  const qa = MQA[n] || [];
   const idx = qa.map((_, i) => i);
   const notRight = idx.filter((i) => st.path?.[`boot:${n}:q${i}`] !== 1);
   const rest = idx.filter((i) => st.path?.[`boot:${n}:q${i}`] === 1);

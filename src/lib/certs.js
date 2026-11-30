@@ -15,6 +15,14 @@ function bootcampCert(st) {
 }
 
 // The certificate code. With an account it includes the account id, so two people with the same name never share a code.
+// Week 2 missions (days 8–14)
+function week2Cert(st) {
+  const days = [8, 9, 10, 11, 12, 13, 14].map((n) => missionStats(st, n));
+  const quiz = days.map((d) => d.quizBest).filter((x) => x != null);
+  const t = Math.max(0, ...[8, 9, 10, 11, 12, 13, 14].map((n) => Number(st.path?.[`boot:${n}:hw0`]) || 0));
+  return { key: "week2", title: "AI Trainer: Advanced Missions (Week 2)", subtitle: "Advanced rating, rubrics, fact-checking, code & STEM checks, safety and quality", unlocked: days.every((d) => d.done), progress: days.filter((d) => d.done).length / 7, score: quiz.length ? quiz.reduce((a, x) => a + x, 0) / quiz.length : 0, date: t ? new Date(t) : new Date(), color: "#7C3AED", major: true };
+}
+
 function certId(name, key, userId = "") {
   let h = 2166136261;
   for (const ch of `${userId ? `${userId}|` : ""}${name}|${key}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
@@ -42,7 +50,7 @@ export function certificateList(st, name, userId = "") {
   });
   const o = overall(st);
   list.push({ key: "all", title: "AI Talent Professional", subtitle: `All ${SKILLS.length} modules`, unlocked: o.passed === o.total, progress: o.passed / o.total, score: o.score, date: completedAt(SKILLS, st), color: "#F2603F", major: true });
-  return [bootcampCert(st), ...list, ...pyList].map((c) => ({ ...c, id: certId(name || "", c.key, userId) }));
+  return [bootcampCert(st), week2Cert(st), ...list, ...pyList].map((c) => ({ ...c, id: certId(name || "", c.key, userId) }));
 }
 
 export function drawCertificate(canvas, cert, name, qr = null) {

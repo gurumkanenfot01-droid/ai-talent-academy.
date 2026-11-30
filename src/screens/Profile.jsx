@@ -11,11 +11,11 @@ import { BADGES, missionStats } from "../bootcamp/missions.js";
 import { GOALS } from "./Welcome.jsx";
 import { DEMO, getMyProfile, saveMyProfile, getProfileBySlug, profileUrl, slugify, verifyUrl } from "../social/api.js";
 
-const BADGE_ICONS = { Rocket, Brain, FileText, Star, ShieldCheck, KeyRound, Mic };
+import { BADGE_ICONS } from "../bootcamp/badgeIcons.js";
 
 // What the learner has earned, from their progress
 function snapshot(st, name, userId) {
-  const badges = [1, 2, 3, 4, 5, 6, 7].filter((n) => missionStats(st, n).done);
+  const badges = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].filter((n) => missionStats(st, n).done);
   const certs = certificateList(st, name, userId).filter((c) => c.unlocked).map((c) => ({ code: c.id, title: c.title, date: new Date(c.date).toISOString() }));
   const core = CORE.filter((s) => (st.path?.[s.id]?.best ?? 0) >= 1).map((s) => s.title);
   const tests = TESTS.filter((t) => (st.path?.[`assess:${t.id}`]?.best ?? 0) >= PASS).map((t) => ({ title: t.title, score: st.path[`assess:${t.id}`].best }));
@@ -131,7 +131,7 @@ export function PublicProfile({ slug }) {
       </section>
       {d.about && <section className="card"><h2 className="h3like">About</h2><p style={{ whiteSpace: "pre-wrap", margin: "6px 0 0" }}>{d.about}</p></section>}
       {show.badges && d.badges?.length > 0 && (
-        <section className="card"><h2 className="h3like">Mission badges ({d.badges.length}/7)</h2>
+        <section className="card"><h2 className="h3like">Mission badges ({d.badges.length}/14)</h2>
           <div className="pf-badges">{d.badges.map((n) => { const [label, ic] = BADGES[n]; const I = BADGE_ICONS[ic]; return <span key={n} className="pf-badge"><span className="m-badge on"><I size={20} /></span>{label}</span>; })}</div>
         </section>
       )}

@@ -93,11 +93,11 @@ export default function Certificates() {
         : <div className="notice" style={{ marginTop: 12 }}><ShieldCheck size={15} /> <a href="#/account">Sign in</a> to make your certificates verifiable (QR code, verify link and Add to LinkedIn).</div>}
       <h2 style={{ marginTop: 32 }}>Daily missions</h2>
       <div className="grid g2" style={{ marginTop: 16 }}>
-        {certs.filter((c) => c.key === "bootcamp").map((c) => <Cert key={c.key} cert={c} name={name} online={online && registered} />)}
+        {certs.filter((c) => c.key === "bootcamp" || c.key === "week2").map((c) => <Cert key={c.key} cert={c} name={name} online={online && registered} />)}
       </div>
       <h2 style={{ marginTop: 40 }}>AI Platform Skills</h2>
       <div className="grid g2" style={{ marginTop: 16 }}>
-        {certs.filter((c) => c.course !== "python" && c.key !== "bootcamp").reverse().map((c) => <Cert key={c.key} cert={c} name={name} online={online && registered} />)}
+        {certs.filter((c) => c.course !== "python" && c.key !== "bootcamp" && c.key !== "week2").reverse().map((c) => <Cert key={c.key} cert={c} name={name} online={online && registered} />)}
       </div>
       <h2 style={{ marginTop: 40 }}>Python Programming</h2>
       <div className="grid g2" style={{ marginTop: 16 }}>

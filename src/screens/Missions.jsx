@@ -1,45 +1,53 @@
 // Daily missions (replaces the long 7-Day Bootcamp pages): 7 days, each ~20 minutes in 4 steps.
 import { useEffect, useState } from "react";
 import { Rocket, Brain, FileText, Star, ShieldCheck, KeyRound, Mic, CheckCircle2, ArrowRight, ArrowLeft, BookOpen, Target, ListChecks, Flag, Sparkles, Loader2, Eye, Check, X, Award, Clock, Lock, Play } from "lucide-react";
-import { DAYS, dayByN } from "../bootcamp/days.js";
-import { QA } from "../bootcamp/qa.js";
+import { MDAY as dayByN, MQA as QA, WEEKS, weekOf } from "../bootcamp/missions.js";
+import { BADGE_ICONS } from "../bootcamp/badgeIcons.js";
 import { BADGES, QUIZ_SIZE, QUIZ_PASS, missionCards, missionStats, missionsProgress, pickQuiz } from "../bootcamp/missions.js";
 import { useStore, savePath, getState } from "../lib/store.js";
 import { aiStatus, checkAnswerAi } from "../ai/client.js";
 import { useAuth } from "../lib/auth.js";
 import LectureVideos from "../components/LectureVideos.jsx";
 
-const ICONS = { Rocket, Brain, FileText, Star, ShieldCheck, KeyRound, Mic };
-const Badge = ({ n, on, size = 22 }) => { const I = ICONS[BADGES[n][1]]; return <span className={`m-badge${on ? " on" : ""}`} title={BADGES[n][0]}><I size={size} /></span>; };
+const Badge = ({ n, on, size = 22 }) => { const I = BADGE_ICONS[BADGES[n][1]]; return <span className={`m-badge${on ? " on" : ""}`} title={BADGES[n][0]}><I size={size} /></span>; };
 const STEP_NAMES = [["Learn", BookOpen], ["Practise", Target], ["Quiz", ListChecks], ["Do it", Flag]];
 
 // ------------------------------------------------------------------ overview: the 7-day path
 export function MissionsOverview() {
   const st = useStore();
-  const p = missionsProgress(st);
+  const w1 = missionsProgress(st, 1);
+  const [week, setWeek] = useState(() => (w1.done === 7 ? 2 : 1));
+  const W = WEEKS[week - 1];
+  const p = missionsProgress(st, week);
+  const all = missionsProgress(st, "all");
   const nextI = Math.max(0, p.days.findIndex((d) => !d.done));
-  const next = DAYS[nextI];
+  const next = W.days[nextI];
+  const allDone = p.done === 7;
   return (
     <div className="page">
       <section className="m-hero">
         <div>
-          <div className="m-eyebrow">Daily missions · 7 days</div>
-          <h1>From zero to your first AI-training interview</h1>
-          <p>One mission a day, about 20 minutes: quick cards, one real task, a 5-question quiz and one action. Earn XP and a badge every day.</p>
+          <div className="m-eyebrow">Daily missions · {W.title}</div>
+          <h1>{week === 1 ? "From zero to your first AI-training interview" : "From beginner to trusted AI trainer"}</h1>
+          <p>{week === 1 ? "One mission a day, about 20 minutes: quick cards, one real task, a 5-question quiz and one action. Earn XP and a badge every day." : "Seven advanced missions: senior-level rating, rubrics and ideal answers, fast fact-checking, code and maths checks, safety, reviewer-level quality and earning more."}</p>
           <div className="row wrap" style={{ gap: 8 }}>
-            <a className="btn primary" href={`#/bootcamp/${next.n}`}><Play size={15} /> {p.done === 7 ? "Review missions" : `Start Day ${next.n}`}</a>
+            <a className="btn primary" href={`#/bootcamp/${next.n}`}><Play size={15} /> {allDone ? "Review missions" : `Start Day ${next.n}`}</a>
           </div>
         </div>
         <div className="m-hero-stats">
-          <div><b>{p.done}/7</b><span>missions</span></div>
-          <div><b>{p.xp}</b><span>XP</span></div>
-          <div><b>{p.done}</b><span>badges</span></div>
+          <div><b>{p.done}/7</b><span>this week</span></div>
+          <div><b>{all.xp}</b><span>XP</span></div>
+          <div><b>{all.done}</b><span>badges</span></div>
         </div>
       </section>
-      {p.done === 7 && <a className="fb-note ok" href="#/certificates" style={{ marginTop: 14, textDecoration: "none" }}><Award size={16} /><span><b>All 7 missions complete!</b> Your certificate is ready in Certificates →</span></a>}
+      <nav className="seg-tabs" aria-label="Weeks">
+        {WEEKS.map((x) => { const d = missionsProgress(st, x.n).done; return <button key={x.n} aria-pressed={week === x.n} className={week === x.n ? "on" : ""} onClick={() => setWeek(x.n)}>{x.title} · {d}/7</button>; })}
+      </nav>
+      {week === 2 && w1.done < 7 && <div className="notice small">Week 2 builds on Week 1. You can start it any time, but finishing Week 1 first makes it easier.</div>}
+      {allDone && <a className="fb-note ok" href="#/certificates" style={{ marginTop: 14, textDecoration: "none" }}><Award size={16} /><span><b>{week === 1 ? "Week 1" : "Week 2"} complete!</b> Your certificate is ready in Certificates →</span></a>}
 
       <ol className="m-path">
-        {DAYS.map((d, i) => {
+        {W.days.map((d, i) => {
           const s = p.days[i];
           const now = i === nextI && !s.done;
           return (
@@ -47,10 +55,10 @@ export function MissionsOverview() {
               <a href={`#/bootcamp/${d.n}`} className="m-node-card">
                 <span className="m-node-dot">{s.done ? <CheckCircle2 size={22} /> : <b>{d.n}</b>}</span>
                 <span className="grow">
-                  <span className="m-node-day">Day {d.n}{now ? " · today" : ""}</span>
+                  <span className="m-node-day">Day {d.n}{now ? " · next" : ""}</span>
                   <b className="m-node-title">{d.title}</b>
                   <span className="m-steps" aria-label={`${s.stepsDone} of 4 steps done`}>{STEP_NAMES.map(([name], k) => <i key={name} className={s.steps[k] ? "on" : ""} title={name} />)}</span>
-                  <span className="small muted">{s.done ? `+${s.xp} XP · ${BADGES[d.n][0]} badge` : `~20 min · ${s.stepsDone}/4 steps`}</span>
+                  <span className="small muted">{s.done ? `+${s.xp} XP · ${BADGES[d.n][0]} badge` : `~${d.minutes > 30 ? 20 : d.minutes} min · ${s.stepsDone}/4 steps`}</span>
                 </span>
                 <Badge n={d.n} on={s.done} />
               </a>
@@ -58,7 +66,7 @@ export function MissionsOverview() {
           );
         })}
       </ol>
-      <p className="small muted" style={{ marginTop: 14 }}>All days are open; do them in any order. Want everything in depth? Each mission has a link to the full notes and the 20–40 question task bank.</p>
+      <p className="small muted" style={{ marginTop: 14 }}>All days are open; do them in any order. Each mission links to its full notes and task bank.</p>
     </div>
   );
 }
@@ -79,7 +87,7 @@ export function MissionPage({ n }) {
       <a className="btn sm ghost" style={{ paddingLeft: 0 }} href="#/bootcamp"><ArrowLeft size={16} /> All missions</a>
       <section className="m-hero m-hero-day">
         <div>
-          <div className="m-eyebrow">Day {n} mission · ~20 min</div>
+          <div className="m-eyebrow">Week {weekOf(n)} · Day {n} mission · ~20 min</div>
           <h1>{d.title}</h1>
           <p>{d.goal}</p>
         </div>
@@ -110,7 +118,7 @@ export function MissionPage({ n }) {
       <LectureVideos lectureKey={`boot:${n}`} />
       <div className="card m-more">
         <b>Want more depth?</b>
-        <span className="small muted">The full notes for Day {n} (with pictures, a narrated video and all {(QA[n] || []).length} task-bank questions) are still here.</span>
+        <span className="small muted">The full notes for Day {n}, with a narrated video and all {(QA[n] || []).length} task-bank questions.</span>
         <a className="btn sm" href={`#/bootcamp/${n}/notes`}><BookOpen size={15} /> Read the full notes</a>
       </div>
     </div>

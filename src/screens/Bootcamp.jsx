@@ -14,15 +14,15 @@ import { aiStatus, checkAnswerAi } from "../ai/client.js";
 import { useAuth } from "../lib/auth.js";
 import { Sparkles, Loader2, GraduationCap, PlayCircle, Plus } from "lucide-react";
 import { useData, listBootcampCourses, isTeacher } from "../community/api.js";
-import { missionStats } from "../bootcamp/missions.js";
+import { missionStats, MDAY, MQA } from "../bootcamp/missions.js";
 import { MissionsOverview, MissionPage } from "./Missions.jsx";
 import LectureVideos from "../components/LectureVideos.jsx";
 
 export function dayStats(st, n) {
-  const qa = QA[n] || [];
+  const qa = MQA[n] || [];
   const right = qa.filter((_, i) => st.path?.[`boot:${n}:q${i}`] === 1).length;
   const tried = qa.filter((_, i) => st.path?.[`boot:${n}:q${i}`] != null).length;
-  const hw = (dayByN[n].homework || []).filter((_, i) => st.path?.[`boot:${n}:hw${i}`]).length;
+  const hw = (MDAY[n].homework || []).filter((_, i) => st.path?.[`boot:${n}:hw${i}`]).length;
   const read = !!st.path?.[`boot:${n}:read`];
   // complete = the day's mission finished, or (the old way) notes read + 70% of the task bank right
   const done = missionStats(st, n).done || (read && qa.length > 0 && right / qa.length >= 0.7);
@@ -65,7 +65,7 @@ function Overview() {
 
 function TaskBank({ n }) {
   const st = useStore();
-  const qa = QA[n] || [];
+  const qa = MQA[n] || [];
   const [open, setOpen] = useState({});
   const [draft, setDraft] = useState({});
   const [ai, setAi] = useState(false);
@@ -140,13 +140,13 @@ function daySlides(d) {
 
 function DayPage({ n }) {
   const st = useStore();
-  const d = dayByN[n];
+  const d = MDAY[n];
   const parts = useMemo(() => (d ? headings(d.body) : []), [d]);
   const [reading, setReading] = useState(false);
   useEffect(() => () => stopSpeaking(), []);
   if (!d) return <div className="page card">That day doesn't exist. <a href="#/bootcamp">All days</a></div>;
   const s = dayStats(st, n);
-  const prev = dayByN[n - 1], next = dayByN[n + 1];
+  const prev = MDAY[n - 1], next = MDAY[n + 1];
   const plain = d.body.replace(/^> pic:.*$/gm, "").replace(/^##\s+/gm, "").replace(/^>\s*\w+:\s*/gm, "").replace(/^\|.*$/gm, "").replace(/^[-\d.]+\s+/gm, "");
   return (
     <div className="page boot-page">
