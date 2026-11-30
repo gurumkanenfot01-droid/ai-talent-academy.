@@ -1940,3 +1940,55 @@ details.card > summary::-webkit-details-marker { display: none; }
   .dash-next-t { font-size: .9rem; }
   .ai-fab { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 88px); }
 }
+/* ---- Tidy layout: segmented tabs, compact drills, compact lists ---- */
+.seg-tabs { display: flex; gap: 4px; margin: 16px 0 14px; padding: 4px; background: var(--surface-2); border-radius: 14px; overflow-x: auto; scrollbar-width: none; }
+.seg-tabs::-webkit-scrollbar { display: none; }
+.seg-tabs > button, .seg-tabs > a { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; padding: 9px 12px; border-radius: 10px; border: 0; background: none; color: var(--muted); font-weight: 600; font-size: .9rem; text-decoration: none; }
+.seg-tabs > button.on { background: var(--surface); color: var(--brand); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.seg-tabs > button:hover, .seg-tabs > a:hover { color: var(--text); }
+.drill-card { display: grid; gap: 10px; }
+.drill-blurb { margin: 0; }
+.swatch.sm { width: 38px; height: 38px; border-radius: 12px; }
+.tier-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tier-btn { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); text-decoration: none; }
+.tier-btn:hover { border-color: var(--brand); }
+.tier-btn-top { display: flex; justify-content: space-between; align-items: center; }
+.tier-btn-top svg { color: var(--brand); }
+.tier-btn .bar { height: 5px; }
+@media (max-width: 700px) {
+  .tier-btn { padding: 9px 10px; }
+  .drill-blurb { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* How-to guides as a compact list */
+  .guide-card { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; row-gap: 2px; padding: 12px 14px; align-items: start; }
+  .guide-card .guide-ico { grid-row: span 3; width: 40px; height: 40px; }
+  .guide-card > .small.muted { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .grid.g3 > .guide-card { margin: 0; }
+}
+@media (max-width: 700px) {
+  /* Learn: courses as compact rows with a small picture */
+  .course-card { flex-direction: row; align-items: center; gap: 12px; padding: 10px; }
+  .course-card .banner { width: 76px; height: 76px !important; flex: none; border-radius: 12px; margin: 0; }
+  .course-card .banner-icon { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 10px; }
+  .course-card .banner-icon svg { width: 20px; height: 20px; }
+  .course-body { padding: 0; min-width: 0; }
+  .course-body h3 { font-size: 1rem; }
+  .course-body p { margin: 2px 0 6px !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .course-card + .course-card, .grid > .course-card { margin: 0; }
+  /* Role tracks: tighter */
+  .track-card { padding: 12px; }
+}
+@media (max-width: 700px) {
+  /* Home: four stats in one slim row */
+  .dash-stats { grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; }
+  .dash-stats > .card, .dash-stats > * { padding: 10px 6px !important; text-align: center; border-radius: 12px; }
+  .dash-stats .dash-stat-ico { display: none; }
+  .dash-stats .dash-stat-val { font-size: 1.25rem !important; margin: 0 !important; order: -1; }
+  .dash-stats .dash-stat-label { font-size: .7rem !important; line-height: 1.2; display: block; }
+  .dash-stats .row { justify-content: center; }
+  .dash-stats .dash-trend { display: none; }
+  .dash-stats > * { display: flex; flex-direction: column; gap: 2px; }
+  .dash-new { padding: 12px 14px; }
+  /* Founder note: shorter on phones */
+  .founder p + p { display: none; }
+  .founder { padding: 16px; }
+}

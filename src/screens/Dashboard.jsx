@@ -138,6 +138,8 @@ export default function Dashboard() {
   const upNext = curIdx >= 0 ? steps.slice(curIdx + 1, curIdx + 4) : [];
   const trendText = act.week ? `↑ ${act.week} this week${act.prevWeek ? ` (${act.prevWeek} last week)` : ""}` : "Start today to see your trend";
 
+  const isNew = !passed && !Object.keys(st.practice?.answers || {}).length;
+  const anyActivity = (act.counts || []).some((n) => n > 0);
   return (
     <div className="dash">
       <section className="dash-welcome">
@@ -145,10 +147,10 @@ export default function Dashboard() {
           <h1>Welcome back{first ? `, ${first}` : ""}</h1>
           <p className="muted">Your current progress and activity. {program.current ? <>Next: <a href={program.current.href}>{program.current.title}</a></> : "You've completed your path!"}</p>
         </div>
-        <a className="btn primary" href={program.current?.href || "#/program"}><Play size={15} /> {program.done ? "Continue learning" : "Start learning"}</a>
+        {!isNew && <a className="btn primary" href={program.current?.href || "#/program"}><Play size={15} /> Continue learning</a>}
       </section>
 
-      {!passed && !Object.keys(st.practice?.answers || {}).length && <a className="card dash-new" href="#/bootcamp"><span className="dash-stat-ico blue">1</span><span className="grow"><b>New here? Start the 7-Day Bootcamp</b><span className="small muted">The full introduction, one day at a time: AI training work, the top 10 skills, CV, LinkedIn, honest setup, accounts and interviews. (Or <u>read About</u> first.)</span></span><ArrowRight size={16} /></a>}
+      {isNew && <a className="card dash-new" href="#/bootcamp"><span className="dash-stat-ico blue">1</span><span className="grow"><b>New here? Start the 7-Day Bootcamp</b><span className="small muted">One day at a time: what AI training work is, the top skills, your CV and LinkedIn, accounts and interviews.</span></span><ArrowRight size={16} /></a>}
       <section className="dash-stats">
         <Stat icon={BookOpen} tone="blue" label="Lessons passed" value={`${passed}`} trend={weekLessons ? `↑ ${weekLessons} tasks this week` : `of ${lessons.length} lessons`} />
         <Stat icon={Target} tone="green" label="Practice accuracy" value={prac.accuracy === null ? "–" : `${Math.round(prac.accuracy * 100)}%`} trend={`${prac.completed} tasks completed`} />
@@ -174,10 +176,10 @@ export default function Dashboard() {
               ))}
             </div>
           </section>
-          <section className="card dash-chart-card">
+          {anyActivity && <section className="card dash-chart-card">
             <div className="dash-head"><h2>Learning activity</h2><span className="chip">Last 7 days</span></div>
             <Chart days={act.days} counts={act.counts} />
-          </section>
+          </section>}
         </div>
 
         <aside className="dash-side">

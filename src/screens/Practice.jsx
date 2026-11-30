@@ -26,103 +26,99 @@ const ICONS = { Scale, Tags, Image: ImageIcon, ScanText };
 const pct = (x) => `${Math.round(x * 100)}%`;
 const tierName = (id) => TIERS.find((t) => t.id === id)?.name;
 
+// Easy / Medium / Hard as three compact buttons with progress
 function TierRows({ type, practice }) {
   return (
-    <div className="stack">
-      {TIERS.map((tier, i) => {
+    <div className="tier-btns">
+      {TIERS.map((tier) => {
         const st = tierStats(practice, type.id, tier.id);
-        const open = tierUnlocked(practice, type.id, tier.id);
-        const below = TIERS[i - 1];
         return (
-          <div key={tier.id} className="tier-row">
-            <strong style={{ minWidth: 70 }}>{tier.name}</strong>
-            <span className={`chip ${open ? "ok" : ""}`}>{open ? <><CheckCircle2 size={12} /> Open</> : <><Lock size={12} /> Locked</>}</span>
-            <div className="bar"><i style={{ width: `${(st.correct / st.total) * 100}%` }} /></div>
-            <span className="faint small">{st.correct}/{st.total} correct · best {pct(st.best)}</span>
-            {open
-              ? <a className="btn sm primary" href={`#/practice/${type.id}/${tier.id}`}><Play size={14} /> Start</a>
-              : <span className="faint small" style={{ width: "100%" }}>Pass {below.name} ({Math.round(PASS_SCORE * SESSION_SIZE)}/{SESSION_SIZE} in a session) or get {UNLOCK_DISTINCT[tier.id]} different {below.name.toLowerCase()} tasks right to unlock.</span>}
-          </div>
+          <a key={tier.id} className="tier-btn" href={`#/practice/${type.id}/${tier.id}`} aria-label={`${type.title}, ${tier.name}: ${st.correct} of ${st.total} correct. Start`}>
+            <span className="tier-btn-top"><b>{tier.name}</b><Play size={13} aria-hidden /></span>
+            <span className="bar"><i style={{ width: `${(st.correct / st.total) * 100}%` }} /></span>
+            <span className="faint small">{st.correct}/{st.total}{st.best ? ` · best ${pct(st.best)}` : ""}</span>
+          </a>
         );
       })}
     </div>
   );
 }
 
+const PR_TABS = [["drills", "Drills", Target], ["howto", "Guides", BookOpen], ["live", "Live tasks", Play]];
+const savedTab = () => { try { return localStorage.getItem("ata-pr-tab") || "drills"; } catch { return "drills"; } };
+
 function Hub() {
   const st = useStore();
   const p = st.practice;
   const o = overallPractice(p);
   const cur = p.current;
+  const [tab, setTabState] = useState(savedTab);
+  const setTab = (t) => { setTabState(t); try { localStorage.setItem("ata-pr-tab", t); } catch { /* ignore */ } };
   return (
     <div className="page">
       <PageHero eyebrow="Practice" title="Practise real AI-training tasks" photo="annotation" accent="teal"
-        text="Learn how each task works, practise it with instant feedback on every option, then do live, timed tasks like the real job."
-        stats={[[o.completed, "tasks completed"], [o.accuracy === null ? "–" : `${Math.round(o.accuracy * 100)}%`, "accuracy"], [o.sessions, "sessions"]]} />
-      <nav className="pr-tabs" aria-label="Practice sections">
-        <a href="#pr-howto" onClick={(e) => { e.preventDefault(); document.getElementById("pr-howto")?.scrollIntoView({ behavior: "smooth" }); }}><BookOpen size={16} /> How-to guides</a>
-        <a href="#pr-live" onClick={(e) => { e.preventDefault(); document.getElementById("pr-live")?.scrollIntoView({ behavior: "smooth" }); }}><Play size={16} /> Live tasks</a>
-        <a href="#pr-drills" onClick={(e) => { e.preventDefault(); document.getElementById("pr-drills")?.scrollIntoView({ behavior: "smooth" }); }}><Target size={16} /> Practice drills</a>
-        <a href="#/assessments"><CheckCircle2 size={16} /> Tests</a>
-      </nav>
-      <section className="section" id="pr-howto" style={{ scrollMarginTop: 90 }}>
-        <div className="section-head"><div><div className="eyebrow">Step 1</div><h2>How to do each task</h2><p className="muted" style={{ margin: "4px 0 0" }}>A clear method for every common task type, with do's, don'ts, a video and where to practise.</p></div></div>
-        <GuideGrid />
-      </section>
-      <section className="live-hub" id="pr-live" style={{ scrollMarginTop: 90 }}>
-        <div className="section-head" style={{ marginBottom: 10 }}>
-          <div><div className="eyebrow">Step 2 · Live tasks</div><h2>Do real platform tasks, live and timed</h2>
-            <p className="muted" style={{ margin: "4px 0 0" }}>The same workflow as real AI-training platforms: instructions, task type, timer, your answer, then full feedback. One free sample per platform:</p></div>
-        </div>
-        <div className="grid g3">
-          {STEPS.filter((s) => LIVE[s.id]?.length).map((s) => {
-            const t = LIVE[s.id][0];
-            const best = st.path?.[t.id]?.best;
-            return (
-              <a key={s.id} className="card live-sample" href={`#/pathway/${s.id}/task/${t.id}`} style={{ "--c": `var(--c-${s.color})` }}>
-                <span className="ls-tag">{s.platform || "Warm-up"}</span>
-                <b>{t.title}</b>
-                <span className="small muted">{t.typeName} · {t.limitMin} min</span>
-                <span className="ls-go">{best !== undefined ? `Best ${Math.round(best * 100)}% · Try again` : "Start sample task"} <ArrowRight size={15} /></span>
-              </a>
-            );
-          })}
-        </div>
-        <div style={{ marginTop: 12 }}><HowLive /></div>
-        <p className="small muted" style={{ margin: "10px 0 0" }}>All {Object.values(LIVE).reduce((a, l) => a + l.length, 0)} live tasks are in the <a href="#/pathway" style={{ color: "var(--brand)", fontWeight: 600 }}>Pathway</a>, step by step: each step's <b>3 Live tasks</b> tab.</p>
-      </section>
-
-      <div className="grid g4" style={{ marginTop: 20 }}>
-        <div className="card stat"><div className="num">{o.completed}</div><div className="lbl">Tasks completed</div></div>
-        <div className="card stat"><div className="num">{o.accuracy === null ? "–" : pct(o.accuracy)}</div><div className="lbl">Overall accuracy</div></div>
-        <div className="card stat"><div className="num">{o.sessions}</div><div className="lbl">Sessions finished</div></div>
-        <div className="card stat"><div className="num">{o.correct}</div><div className="lbl">Tasks mastered</div></div>
-      </div>
+        text="Short drills with instant feedback, step-by-step guides, and live timed tasks like the real job."
+        stats={[[o.completed, "tasks done"], [o.accuracy === null ? "–" : `${Math.round(o.accuracy * 100)}%`, "accuracy"], [o.correct, "mastered"]]} />
       {cur && (
-        <div className="card row wrap" style={{ marginTop: 16, borderColor: "var(--brand)" }}>
+        <div className="card row wrap" style={{ marginTop: 14, borderColor: "var(--brand)" }}>
           <div className="grow"><strong>You have a session in progress</strong><div className="muted small">{typeById[cur.type].title} · {tierName(cur.tier)} · task {cur.i + 1} of {cur.ids.length}</div></div>
-          <a className="btn primary" href={`#/practice/${cur.type}/${cur.tier}`}>Resume session</a>
+          <a className="btn primary" href={`#/practice/${cur.type}/${cur.tier}`}>Resume</a>
         </div>
       )}
-      <div className="section-head" id="pr-drills" style={{ marginTop: 32, scrollMarginTop: 90 }}><div><div className="eyebrow">Step 3</div><h2>Practice drills: Easy, Medium, Hard</h2></div></div>
-      <div className="stack">
-        {TYPES.map((t) => {
-          const I = ICONS[t.icon] || Tags;
-          const mastered = TIERS.reduce((a, tier) => a + tierStats(p, t.id, tier.id).correct, 0);
-          const total = TIERS.reduce((a, tier) => a + tierStats(p, t.id, tier.id).total, 0);
-          return (
-            <section key={t.id} className="card stack">
-              <div className="row">
-                <span className="swatch" style={{ background: "var(--brand-soft)", color: "var(--brand)" }}><I size={22} /></span>
-                <div className="grow"><h2 style={{ fontSize: "1.3rem" }}>{t.title}</h2><div className="faint small">{t.focus} · {mastered}/{total} tasks mastered</div></div>
-              </div>
-              <p className="muted" style={{ margin: 0 }}>{t.blurb}</p>
-              <a className="btn" href={`#/practice/${t.id}`} style={{ justifySelf: "start" }}><BookOpen size={16} /> Learn first: definitions, lesson and video</a>
-              <TierRows type={t} practice={p} />
-            </section>
-          );
-        })}
-      </div>
+      <nav className="seg-tabs" aria-label="Practice sections">
+        {PR_TABS.map(([id, name, I]) => <button key={id} aria-pressed={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}><I size={16} /> {name}</button>)}
+        <a href="#/assessments" className="seg-link"><CheckCircle2 size={16} /> Tests</a>
+      </nav>
+
+      {tab === "drills" && (
+        <section className="stack">
+          <p className="muted small" style={{ margin: 0 }}>Pick a task type and a level. Each session is {SESSION_SIZE} short tasks with feedback on every answer. New to a type? Tap <b>Learn first</b>.</p>
+          {TYPES.map((t) => {
+            const I = ICONS[t.icon] || Tags;
+            const mastered = TIERS.reduce((a, tier) => a + tierStats(p, t.id, tier.id).correct, 0);
+            const total = TIERS.reduce((a, tier) => a + tierStats(p, t.id, tier.id).total, 0);
+            return (
+              <section key={t.id} className="card drill-card">
+                <div className="row" style={{ alignItems: "flex-start" }}>
+                  <span className="swatch sm" style={{ background: "var(--brand-soft)", color: "var(--brand)" }}><I size={20} /></span>
+                  <div className="grow"><h2 className="h3like">{t.title}</h2><div className="faint small">{mastered}/{total} mastered</div></div>
+                  <a className="btn sm ghost" href={`#/practice/${t.id}`}><BookOpen size={15} /> Learn first</a>
+                </div>
+                <p className="muted small drill-blurb">{t.blurb}</p>
+                <TierRows type={t} practice={p} />
+              </section>
+            );
+          })}
+        </section>
+      )}
+
+      {tab === "howto" && (
+        <section>
+          <p className="muted small" style={{ margin: "0 0 12px" }}>A clear method for each common task type: steps, do's and don'ts, and a video.</p>
+          <GuideGrid />
+        </section>
+      )}
+
+      {tab === "live" && (
+        <section>
+          <p className="muted small" style={{ margin: "0 0 12px" }}>The real platform workflow: instructions, task type, a timer, your answer, then full feedback. One sample per platform; all {Object.values(LIVE).reduce((a, l) => a + l.length, 0)} are in the <a href="#/pathway">Platform pathway</a>.</p>
+          <div className="grid g3">
+            {STEPS.filter((s) => LIVE[s.id]?.length).map((s) => {
+              const t = LIVE[s.id][0];
+              const best = st.path?.[t.id]?.best;
+              return (
+                <a key={s.id} className="card live-sample" href={`#/pathway/${s.id}/task/${t.id}`} style={{ "--c": `var(--c-${s.color})` }}>
+                  <span className="ls-tag">{s.platform || "Warm-up"}</span>
+                  <b>{t.title}</b>
+                  <span className="small muted">{t.typeName} · {t.limitMin} min</span>
+                  <span className="ls-go">{best !== undefined ? `Best ${Math.round(best * 100)}% · Try again` : "Start sample task"} <ArrowRight size={15} /></span>
+                </a>
+              );
+            })}
+          </div>
+          <div style={{ marginTop: 12 }}><HowLive /></div>
+        </section>
+      )}
     </div>
   );
 }
