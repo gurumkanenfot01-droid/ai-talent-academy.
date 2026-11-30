@@ -13,6 +13,7 @@ import Teacher, { SystemCheck } from "./screens/Teacher.jsx";
 import Hired from "./screens/Hired.jsx";
 import Welcome from "./screens/Welcome.jsx";
 import Verify from "./screens/Verify.jsx";
+import { ProfileEditor, PublicProfile } from "./screens/Profile.jsx";
 import Pictures from "./screens/Pictures.jsx";
 import Credits from "./screens/Credits.jsx";
 import About from "./screens/About.jsx";
@@ -64,11 +65,11 @@ function useTheme() {
   return [dark, () => setTheme(dark ? "light" : "dark")];
 }
 
-const CAREER = ["career", "cv", "certificates", "pictures", "cvlab", "credits", "hired", "linkedin", "setup", "pathway"];
+const CAREER = ["career", "cv", "certificates", "pictures", "cvlab", "credits", "hired", "linkedin", "setup", "pathway", "profile"];
 // Which step of the journey a page belongs to (sets its colour)
 const STEP_OF = { classroom: "learn", modules: "learn", python: "learn", skill: "learn", core: "learn", practice: "practice", assessments: "tests",
   interviews: "interview", interview: "interview", hired: "hired", cvlab: "hired", cv: "hired", linkedin: "hired", pathway: "hired", setup: "hired",
-  certificates: "hired", career: "hired", bootcamp: "mission", program: "mission" };
+  certificates: "hired", career: "hired", profile: "hired", bootcamp: "mission", program: "mission" };
 const INTERVIEWS = ["interviews", "interview"];
 const CLASSROOM = ["classroom", "modules", "python", "skill", "core"];
 const COMMUNITY = ["community", "calendar", "members"];
@@ -110,6 +111,8 @@ export default function App() {
     case "hired": page = <Hired />; break;
     case "welcome": page = <Welcome />; break;
     case "verify": page = <Verify code={route[1] || ""} />; break;
+    case "profile": page = <ProfileEditor />; break;
+    case "p": page = <PublicProfile key={route[1]} slug={route[1] || ""} />; break;
     case "cvlab": page = route[1] === "samples" ? <SampleCvs /> : <CvLab />; break;
     case "bootcamp": page = <Bootcamp route={route} />; break;
     case "linkedin": page = <LinkedInPage />; break;

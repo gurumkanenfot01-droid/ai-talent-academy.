@@ -1,5 +1,5 @@
 // Step 5 of the journey: Get hired. Everything needed to apply, in order.
-import { FileText, Files, Share2, ShieldCheck, Route, ListChecks, Award, ArrowRight, CheckCircle2 } from "lucide-react";
+import { FileText, Files, Share2, ShieldCheck, Route, ListChecks, Award, ArrowRight, CheckCircle2, Globe } from "lucide-react";
 import PageHero from "../components/PageHero.jsx";
 import { useStore } from "../lib/store.js";
 import { pathwayProgress } from "../pathway/progress.js";
@@ -16,7 +16,8 @@ export default function Hired() {
     [ShieldCheck, "Set up honestly", "Device, ID, payment and a quiet place to work: the checklist platforms expect.", "#/setup", null],
     [Route, "Apply to the platforms", "Mercor → micro1 → Handshake AI → Outlier and 80+ more, each with its own tasks and readiness check.", "#/pathway", `${Math.round(pw.pct * 100)}% ready`],
     [ListChecks, "Track your applications", "Where you applied, status, follow-up dates and ready-made messages.", "#/setup/tracker", tracker ? `${tracker} tracked` : null],
-    [Award, "Share your certificates", "Download certificates for what you've finished and add them to LinkedIn.", "#/certificates", null],
+    [Award, "Share verified certificates", "Each has a QR code and verify link; add them to LinkedIn with one tap.", "#/certificates", null],
+    [Globe, "Publish your portfolio", "A public page with your badges, certificates, scores and work samples to send to recruiters.", "#/profile", null],
   ];
   return (
     <div className="page">

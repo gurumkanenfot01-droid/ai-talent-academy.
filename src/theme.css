@@ -305,3 +305,24 @@ body[data-route="welcome"] .ai-fab { display: none; }
 .verify-dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
 .verify-dl dt { color: var(--muted); font-size: .9rem; } .verify-dl dd { margin: 0; font-weight: 600; }
 @media (max-width: 500px) { .verify-dl { grid-template-columns: 1fr; gap: 2px; } .verify-dl dd { margin-bottom: 8px; } }
+
+/* ---- Public profile ---- */
+.pf { display: grid; gap: 14px; }
+.pf-hero { display: flex; gap: 18px; align-items: center; padding: 24px; border-radius: 24px; background: var(--grad); color: #fff; box-shadow: var(--glow); }
+.pf-hero h1 { color: #fff; font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 0; }
+.pf-headline { margin: 4px 0 0; color: rgba(255,255,255,.95); font-weight: 600; }
+.pf-avatar { width: 84px; height: 84px; border-radius: 26px; display: grid; place-items: center; font-size: 1.8rem; font-weight: 800; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.4); flex: none; }
+.pf-meta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: .9rem; }
+.pf-meta span, .pf-meta a { display: inline-flex; gap: 5px; align-items: center; color: #fff; }
+.pf-badges { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.pf-badge { display: grid; justify-items: center; gap: 6px; width: 92px; text-align: center; font-size: .78rem; font-weight: 700; }
+.pf-cert { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.pf-cert svg { color: var(--hired); flex: none; } .pf-cert b, .pf-cert .muted { display: block; }
+.pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pf-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; } .pf-list li { display: flex; gap: 6px; align-items: center; }
+.pf-sample-view { padding: 12px 0; border-bottom: 1px solid var(--line); } .pf-sample-view p { white-space: pre-wrap; margin: 4px 0 0; }
+.pf-sample { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: var(--surface-2); margin-bottom: 8px; }
+.pf-show { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.pf-url { display: block; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); overflow-wrap: anywhere; font-size: .85rem; }
+.pf-prefix { white-space: nowrap; }
+@media (max-width: 600px) { .pf-hero { flex-direction: column; text-align: center; padding: 20px; } .pf-meta { justify-content: center; } }
