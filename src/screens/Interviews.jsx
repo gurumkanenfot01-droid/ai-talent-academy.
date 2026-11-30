@@ -6,7 +6,7 @@ import { useInterview, setInterview } from "../interview/storage.js";
 import { speak } from "../components/Walkthrough.jsx";
 import { openExplain } from "../components/ai/bus.js";
 import LessonPhoto from "../components/visual/LessonPhoto.jsx";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { savePath, getState } from "../lib/store.js";
 import { useProgram } from "./Program.jsx";
 import { OrderedSteps } from "../components/OrderedSteps.jsx";
@@ -60,28 +60,24 @@ function InterviewOrder() {
 
 function Hub() {
   const iv = useInterview();
+  const [tab, setTab] = useState("start");
   return (
     <div className="page">
       <PageHero eyebrow="Interviews" title="Interview preparation, by domain and platform" photo="language" accent="violet"
-        text="Practise the interviews AI-training platforms actually run: choose your field, study the questions with tips and model answers, then practise out loud with feedback."
+        text="Practise the interviews AI-training platforms run: a live AI video interview from your CV, question banks for your field, and model answers."
         stats={[[DOMAINS.length, "domain interviews"], [PLATFORM_ROLES.length, "platform interviews"], [(iv.attempts || []).length, "mocks done"]]} />
 
       <a className="card li-promo" href="#/interviews/live">
         <span className="li-promo-orb" aria-hidden="true"><i /></span>
-        <span className="grow"><span className="eyebrow">New · most realistic</span><b>AI recruiter video interview, built from your CV</b><span className="small muted">Upload your CV, then an AI interviewer asks questions about your roles, claims and tools out loud, on camera, with follow-ups. Every answer is graded: what was right, what was wrong, and why.</span></span>
+        <span className="grow"><span className="eyebrow">New · most realistic</span><b>AI recruiter video interview, built from your CV</b><span className="small muted">Upload your CV; an AI interviewer asks about your roles and skills out loud, on camera. Every answer is graded with reasons.</span></span>
         <span className="btn primary"><Video size={16} /> Start</span>
       </a>
+      <nav className="seg-tabs" aria-label="Interview sections">
+        {[["start", "Start here"], ["field", `By field (${DOMAINS.length})`], ["platform", `By platform (${PLATFORM_ROLES.length})`]].map(([id, name]) => <button key={id} aria-pressed={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>{name}</button>)}
+      </nav>
+      {tab === "start" && <>
       <a className="card li-promo li-promo-light" href="#/interviews/playbook"><span className="grow"><span className="eyebrow">Before you interview</span><b>Interview playbook</b><span className="small muted">The answer method, bridge phrases, 10 common questions and questions for 12 roles, all with model answers.</span></span><span className="btn"><ArrowRight size={16} /></span></a>
       <InterviewOrder />
-      <section className="section">
-        <div className="section-head"><div><div className="eyebrow">By field</div><h2>Domain (expert) interviews</h2></div><span className="small muted">{DOMAINS.length} domains</span></div>
-        <div className="grid g2">{DOMAINS.map((r) => <RoleCard key={r.id} r={r} iv={iv} />)}</div>
-      </section>
-
-      <section className="section">
-        <div className="section-head"><div><div className="eyebrow">By platform and role</div><h2>Platform interviews</h2></div></div>
-        <div className="grid g2">{PLATFORM_ROLES.map((r) => <RoleCard key={r.id} r={r} iv={iv} />)}</div>
-      </section>
 
       <section className="section card iv-tips">
         <h2>Answer any interview question well</h2>
@@ -100,6 +96,17 @@ function Hub() {
           </ul></div>
         </div>
       </section>
+      </>}
+
+      {tab === "field" && <>
+        <p className="small muted" style={{ margin: "0 0 10px" }}>Expert interviews for your field: questions with tips and model answers, then practise out loud.</p>
+        <div className="grid g2">{DOMAINS.map((r) => <RoleCard key={r.id} r={r} iv={iv} />)}</div>
+      </>}
+
+      {tab === "platform" && <>
+        <p className="small muted" style={{ margin: "0 0 10px" }}>What each platform's interview is like, with its questions and model answers.</p>
+        <div className="grid g2">{PLATFORM_ROLES.map((r) => <RoleCard key={r.id} r={r} iv={iv} />)}</div>
+      </>}
     </div>
   );
 }
