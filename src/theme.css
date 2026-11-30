@@ -497,3 +497,6 @@ body[data-route="welcome"] .ai-fab { display: none; }
 .lt-item.bad { border-color: var(--tests); background: var(--tests-soft); }
 .lt-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 .lt-bad { background: var(--tests-grad) !important; color: #fff !important; border: 0 !important; }
+.context { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dl-extra pre, .lesson-body pre, .dl-extra .code, .lesson-body .code { max-width: 100%; overflow-x: auto; }
+.dl-extra, .lesson-body { min-width: 0; max-width: 100%; }
