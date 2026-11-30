@@ -118,7 +118,7 @@ export function RankTask({ task, onResult }) {
   return (
     <>
       <Context text={task.context} />
-      <div className="faint small">Use the arrows to put the <strong>best</strong> at the top.</div>
+      <div className="faint small">{task.hint ? <Rich text={task.hint} /> : <>Use the arrows to put the <strong>best</strong> at the top.</>}</div>
       <ol className="rank-list">
         {order.map((id, i) => (
           <li key={id} className="rank-item">
@@ -293,7 +293,7 @@ export default function Task({ task, index, saved, onResult }) {
     <section className="card task">
       <div className="task-head">
         <span className="task-num">{index + 1}</span>
-        <span className="chip">{NAMES[task.type]}</span>
+        <span className="chip">{task.label || NAMES[task.type]}</span>
         <span className="grow" />
         {saved && <span className={`chip ${saved.score >= 0.7 ? "ok" : ""}`}>Best: {pct(saved.score)}</span>}
       </div>

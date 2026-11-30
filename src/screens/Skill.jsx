@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, ArrowLeft, ArrowRight, Lightbulb, AlertTriangle, Clock, Briefcase, PartyPopper, CheckCircle2 } from "lucide-react";
 import { moduleById, COURSES, PASS_MARK } from "../data/catalog.js";
-import { useStore, saveTask, skillResult } from "../lib/store.js";
+import { useStore, saveTask, skillResult, savePath } from "../lib/store.js";
 import { warmUp } from "../lib/python.js";
 import Rich from "../components/Rich.jsx";
 import CodeBlock from "../components/CodeBlock.jsx";
@@ -25,6 +25,7 @@ import { openExplain } from "../components/ai/bus.js";
 import LectureVideos from "../components/LectureVideos.jsx";
 import DeepLesson from "../components/DeepLesson.jsx";
 import { DEEP } from "../data/deep/index.js";
+import { extraPractice } from "../data/deep/practice.js";
 
 // Group the lesson into sections (one per heading) so each gets a picture and a simple example.
 function sections(blocks) {
@@ -112,6 +113,22 @@ function LessonStart({ skill, list, i, playing, setPlaying, labelAnswers, onResu
   );
 }
 
+// More practice from the full lesson; saved separately so it never changes the module's pass mark.
+function ExtraPractice({ skill }) {
+  const st = useStore();
+  const tasks = useMemo(() => extraPractice(skill.id, DEEP[skill.id]), [skill.id]);
+  const done = tasks.filter((t) => st.path?.[`xp:${t.id}`]).length;
+  const avg = done ? tasks.reduce((a, t) => a + (st.path?.[`xp:${t.id}`]?.best ?? 0), 0) / done : 0;
+  return (
+    <div className="section" id="more-practice">
+      <div className="eyebrow">More practice</div>
+      <h2>{tasks.length} more tasks from this lesson</h2>
+      <p className="muted small" style={{ margin: "4px 0 12px" }}>Key words, the method, fixing mistakes and scoring the worked example. Extra practice: it doesn't change your pass mark.{done ? ` You've done ${done}/${tasks.length}, average ${Math.round(avg * 100)}%.` : ""}</p>
+      {tasks.map((t, k) => <Task key={t.id} task={t} index={k} saved={st.path?.[`xp:${t.id}`] ? { score: st.path[`xp:${t.id}`].best } : undefined} onResult={(score) => savePath(`xp:${t.id}`, { score, at: Date.now() })} />)}
+    </div>
+  );
+}
+
 export default function Skill({ id }) {
   const skill = moduleById[id];
   const st = useStore();
@@ -191,6 +208,8 @@ export default function Skill({ id }) {
         <h2>{skill.tasks.length} tasks · pass mark {Math.round(PASS_MARK * 100)}%</h2>
         {skill.tasks.map((t, k) => <Task key={t.id} task={t} index={k} saved={st.tasks[t.id]} onResult={(score) => onResult(t.id, score)} />)}
       </div>
+
+      {DEEP[skill.id] && <ExtraPractice skill={skill} />}
 
       <div className="card result-card row wrap" style={{ marginTop: 24 }}>
         <div className="grow">
