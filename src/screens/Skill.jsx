@@ -23,6 +23,8 @@ import { lessonDeck } from "../lesson/decks.js";
 import { Lock } from "lucide-react";
 import { openExplain } from "../components/ai/bus.js";
 import LectureVideos from "../components/LectureVideos.jsx";
+import DeepLesson from "../components/DeepLesson.jsx";
+import { DEEP } from "../data/deep/index.js";
 
 // Group the lesson into sections (one per heading) so each gets a picture and a simple example.
 function sections(blocks) {
@@ -170,9 +172,19 @@ export default function Skill({ id }) {
         <LessonVideo key={skill.id} title={`Video lesson: ${skill.title}`} slides={lessonSlides({ title: skill.title, summary: skill.summary, blocks: skill.blocks })} />
       </div>
 
-      <div className="lesson-body" style={{ marginTop: 24 }}>
-        <Sections skill={skill} />
-      </div>
+      {DEEP[skill.id] ? (
+        <>
+          <DeepLesson lesson={DEEP[skill.id]} />
+          <details className="dl-extra" open={skill.blocks.some((b) => b.t === "code" || b.t === "flow")}>
+            <summary>{skill.blocks.some((b) => b.t === "code") ? "Runnable examples and extra notes" : "Extra notes (the short version)"}</summary>
+            <div className="lesson-body"><Sections skill={skill} /></div>
+          </details>
+        </>
+      ) : (
+        <div className="lesson-body" style={{ marginTop: 24 }}>
+          <Sections skill={skill} />
+        </div>
+      )}
 
       <div className="section" id="lesson-practice">
         <div className="eyebrow">Practice</div>
