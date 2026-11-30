@@ -484,6 +484,7 @@ body[data-route="welcome"] .ai-fab { display: none; }
   .dg-pipe { flex-direction: column; align-items: stretch; }
   .dg-pipe-step { flex-direction: column; align-items: stretch; }
   .dg-node { max-width: none; }
+  .dg-loop { flex-basis: auto; }
   .dg-arrow .h { display: none; } .dg-arrow .v { display: block; }
   .dg-split { grid-template-columns: 1fr; }
   .dg-stack li { width: 100%; }

@@ -10,7 +10,10 @@ import { useStore, savePath } from "../lib/store.js";
 import LessonVideo from "../components/visual/LessonVideo.jsx";
 import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import SimpleExample from "../components/visual/SimpleExample.jsx";
-import { lessonSlides } from "../visual/slides.js";
+import { lessonSlides, deepSlides } from "../visual/slides.js";
+import DeepLesson from "../components/DeepLesson.jsx";
+import { coreLesson } from "../core/deep.js";
+import { moduleById } from "../data/catalog.js";
 import { matchTheme } from "../visual/themes.js";
 import { useLocks } from "../lib/useLocks.js";
 import { ContinueCard } from "./Program.jsx";
@@ -192,6 +195,7 @@ function SkillPage({ s, st, locks }) {
   const prev = CORE[i - 1], next = CORE[i + 1];
   const step = stepById[s.step];
   const r = rating(st, s);
+  const deep = coreLesson(s.n);
   return (
     <div className="page narrow">
       <CoreStart s={s} next={next} />
@@ -200,7 +204,7 @@ function SkillPage({ s, st, locks }) {
       <h1 style={{ fontSize: "2rem", marginTop: 6 }}>{s.title}</h1>
       <div style={{ marginTop: 16 }}>
         <LectureVideos lectureKey={`core:${s.n}`} />
-        <LessonVideo key={s.id} title={`Video lesson: ${s.title}`} slides={lessonSlides({
+        <LessonVideo key={s.id} title={`Video lesson: ${s.title}`} slides={deep ? deepSlides(s.title, s.def, deep.lesson) : lessonSlides({
           title: s.title, summary: s.def,
           sections: [
             { title: "In simple words", blocks: [{ t: "list", x: s.simple }] },
@@ -210,6 +214,35 @@ function SkillPage({ s, st, locks }) {
         })} />
       </div>
 
+      {deep ? (
+        <>
+          {deep.shared && <div className="notice small" style={{ marginTop: 16 }}>This core skill is taught in full in the lesson <a href={`#/skill/${deep.shared}`}>{moduleById[deep.shared]?.title}</a>. Here's that lesson; its tasks are on the lesson page.</div>}
+          <DeepLesson lesson={deep.lesson} diagram={deep.diagram} />
+          <details className="dl-extra"><summary>The short version</summary>
+      <div className="card stack" style={{ marginTop: 16 }}>
+          <div className="lbl">What the skill means</div>
+          <p className="core-def">{s.def}</p>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <button className="btn sm" onClick={() => speak(`${s.title}. ${s.def}`)}><Volume2 size={15} /> Read aloud</button>
+            <button className="btn sm" onClick={() => openExplain(s.def)}><Lightbulb size={15} /> Explain with AI</button>
+          </div>
+        </div>
+  
+        <div style={{ marginTop: 14 }}><LessonPhoto theme={matchTheme(s.title, `${s.def} ${s.example}`)} title={s.title} seed={s.title} height={190} /></div>
+        <div className="card" style={{ marginTop: 14 }}>
+          <div className="row"><h2 className="grow h3like">Line by line, in simple words</h2><button className="btn sm ghost" onClick={() => speak(s.simple.join(" "))}><Volume2 size={15} /> Read all</button></div>
+          <ol className="simple-lines">{s.simple.map((l, k) => <li key={k}>{l}</li>)}</ol>
+        </div>
+  
+        <div className="grid g2" style={{ marginTop: 14 }}>
+          <div className="card"><div className="lbl">What it looks like in a task</div><p style={{ margin: "6px 0 0", whiteSpace: "pre-wrap" }}>{s.example}</p></div>
+          <div className="card"><div className="lbl">Common mistakes</div><ul style={{ margin: "6px 0 0", paddingLeft: 20 }}>{s.mistakes.map((m, k) => <li key={k}>{m}</li>)}</ul></div>
+        </div>
+  
+        <div style={{ marginTop: 14 }}><SimpleExample theme={matchTheme(s.title, `${s.def} ${s.example}`)} title={s.title} text={`${s.def}\n${s.example}`} /></div>
+            </details>
+        </>
+      ) : (<>
       <div className="card stack" style={{ marginTop: 16 }}>
         <div className="lbl">What the skill means</div>
         <p className="core-def">{s.def}</p>
@@ -231,6 +264,7 @@ function SkillPage({ s, st, locks }) {
       </div>
 
       <div style={{ marginTop: 14 }}><SimpleExample theme={matchTheme(s.title, `${s.def} ${s.example}`)} title={s.title} text={`${s.def}\n${s.example}`} /></div>
+      </>)}
       <div className="card" style={{ marginTop: 14 }}>
         <div className="lbl">Practise it here until you're confident</div>
         <div className="chips" style={{ marginTop: 8 }}>{s.practise.map(([label, href]) => <a key={href} href={href} className="pick">{label} →</a>)}</div>
