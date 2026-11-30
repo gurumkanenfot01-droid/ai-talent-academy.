@@ -176,3 +176,90 @@ a { color: var(--brand); }
   .jstep > *:not(.jstep-ico):not(.jstep-now) { grid-column: 2; }
   .jstep .small { font-size: .8rem; }
 }
+
+/* ---- Daily missions ---- */
+.m-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; padding: 24px; border-radius: 24px; background: var(--mission-grad); color: #fff; box-shadow: var(--glow); }
+.m-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(420px 240px at 100% 0%, rgba(255,255,255,.2), transparent 60%), radial-gradient(260px 180px at 0% 110%, rgba(0,0,0,.18), transparent 60%); }
+.m-hero > * { position: relative; }
+.m-hero h1 { color: #fff; font-size: clamp(1.5rem, 3.2vw, 2.2rem); margin: 6px 0; }
+.m-hero p { color: rgba(255,255,255,.93); margin: 0 0 14px; max-width: 640px; }
+.m-hero-day p { margin: 0; }
+.m-eyebrow { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.9); }
+.m-hero .btn.primary { background: #fff; color: #3B1E9E; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+.m-hero-stats { display: grid; gap: 8px; }
+.m-hero-stats > div { display: grid; text-align: center; padding: 10px 16px; border-radius: 14px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); }
+.m-hero-stats b { font-size: 1.4rem; color: #fff; line-height: 1.1; } .m-hero-stats span { font-size: .75rem; color: rgba(255,255,255,.88); }
+.m-badge { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; flex: none; background: var(--surface-2); color: var(--faint); border: 2px dashed var(--line); }
+.m-badge.on { background: linear-gradient(135deg, #F59E0B, #EC4899); color: #fff; border: 0; box-shadow: 0 6px 16px rgba(236, 72, 153, .35); }
+.m-hero .m-badge { width: 64px; height: 64px; background: rgba(255,255,255,.16); color: #fff; border-color: rgba(255,255,255,.4); }
+.m-hero .m-badge.on { background: linear-gradient(135deg, #F59E0B, #EC4899); }
+/* the 7-day path */
+.m-path { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; position: relative; }
+.m-path::before { content: ""; position: absolute; left: 33px; top: 20px; bottom: 20px; width: 4px; border-radius: 4px; background: var(--line); }
+.m-node { position: relative; }
+.m-node-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--text); text-decoration: none; }
+.m-node-card:hover { border-color: var(--mission); }
+.m-node.now .m-node-card { border: 2px solid var(--mission); box-shadow: var(--glow); }
+.m-node-dot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface-2); color: var(--muted); border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--line); position: relative; z-index: 1; }
+.m-node.now .m-node-dot { background: var(--mission-grad); color: #fff; box-shadow: 0 0 0 4px var(--mission-soft); }
+.m-node.done .m-node-dot { background: var(--hired-grad); color: #fff; box-shadow: none; }
+.m-node-day { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mission); }
+.m-node-title { display: block; font-size: 1.02rem; margin: 2px 0 6px; }
+.m-steps { display: flex; gap: 4px; margin-bottom: 4px; }
+.m-steps i { width: 26px; height: 6px; border-radius: 99px; background: var(--surface-2); }
+.m-steps i.on { background: var(--grad); }
+/* stepper */
+.m-stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 16px 0 12px; }
+.m-step { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-weight: 700; font-size: .86rem; }
+.m-step-ico { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: var(--surface-2); flex: none; }
+.m-step.on { border-color: var(--mission); color: var(--mission); box-shadow: 0 0 0 3px var(--mission-soft); }
+.m-step.done .m-step-ico { background: var(--hired-grad); color: #fff; }
+.m-step.on .m-step-ico { background: var(--mission-grad); color: #fff; }
+/* step card */
+.m-card { display: grid; gap: 12px; padding: 20px; border-radius: 22px; }
+.m-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.m-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--mission-soft); color: var(--mission); font-weight: 800; font-size: .78rem; }
+.m-dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.m-dots i { flex: 1; min-width: 10px; max-width: 40px; height: 6px; border-radius: 99px; background: var(--surface-2); }
+.m-dots i.on { background: var(--grad); } .m-dots i.cur { background: var(--mission); opacity: .5; } .m-dots i.bad { background: var(--tests); opacity: .6; }
+.m-card-title { font-size: clamp(1.2rem, 3vw, 1.5rem); margin: 0; line-height: 1.25; }
+.m-key { font-size: 1.05rem; line-height: 1.6; margin: 0; }
+.m-points { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.m-points li { position: relative; padding: 10px 12px 10px 36px; border-radius: 12px; background: var(--surface-2); line-height: 1.5; }
+.m-points li::before { content: "✓"; position: absolute; left: 12px; top: 10px; font-weight: 800; color: var(--learn); }
+.m-call { display: flex; gap: 8px; padding: 10px 12px; border-radius: 12px; line-height: 1.5; font-size: .95rem; }
+.m-call svg { flex: none; margin-top: 3px; }
+.m-call.ex { background: var(--interview-soft); } .m-call.ex svg { color: var(--interview); }
+.m-call.warn { background: var(--practice-soft); } .m-call.warn svg { color: var(--practice); }
+.m-pic { margin: 0; } .m-pic img { width: 100%; max-height: 320px; object-fit: contain; border-radius: 14px; background: var(--surface-2); }
+.m-pic figcaption { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+.m-card-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.m-card-nav .btn { min-height: 44px; padding-inline: 18px; }
+.m-task { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; border: 2px solid var(--practice); background: var(--practice-soft); color: var(--text); text-decoration: none; }
+.m-task-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--practice-grad); color: #fff; flex: none; }
+.m-task b { display: block; }
+.m-extra summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+.m-extra ul { margin: 6px 0 0; } .m-extra .check { margin-top: 6px; }
+.m-answer { padding: 12px 14px; border-radius: 12px; background: var(--hired-soft); line-height: 1.55; }
+.m-score { display: grid; gap: 4px; text-align: center; padding: 20px; border-radius: 16px; background: var(--tests-soft); }
+.m-score.pass { background: var(--hired-soft); }
+.m-score b { font-size: 2.4rem; line-height: 1; }
+.m-action { display: flex; gap: 10px; padding: 14px; border-radius: 16px; background: var(--mission-soft); font-weight: 600; line-height: 1.5; }
+.m-action svg { color: var(--mission); flex: none; margin-top: 3px; }
+.m-done { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; padding: 16px; border-radius: 20px; background: var(--hired-grad); color: #fff; box-shadow: var(--glow); }
+.m-done b { display: block; font-size: 1.1rem; } .m-done .small { color: rgba(255,255,255,.92); }
+.m-done .btn.primary { background: #fff; color: #14532D; box-shadow: none; }
+.m-more { display: grid; gap: 6px; margin-top: 14px; }
+.m-more .btn { width: fit-content; }
+@media (max-width: 700px) {
+  .m-hero { grid-template-columns: 1fr; padding: 18px; border-radius: 20px; }
+  .m-hero-stats { grid-template-columns: repeat(3, 1fr); }
+  .m-hero-day { grid-template-columns: 1fr auto; }
+  .m-step { flex-direction: column; font-size: .74rem; padding: 8px 4px; gap: 4px; }
+  .m-card { padding: 16px; }
+  .m-key { font-size: 1rem; }
+  .m-path::before { left: 31px; }
+  .m-node-card { padding: 12px; gap: 10px; }
+  .m-node-card .m-badge { width: 40px; height: 40px; }
+}
+.small.muted a:not(.btn), .hired-tip a { text-decoration: underline; text-underline-offset: 2px; }

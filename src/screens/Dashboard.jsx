@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { BookOpen, Target, Flame, Star, ArrowRight, Play, ArrowUpRight, Lock, CheckCircle2, Mic, Terminal, FileSearch, ClipboardCheck, Route as RouteIcon, GraduationCap, Briefcase, Rocket } from "lucide-react";
 import { pathwayProgress } from "../pathway/progress.js";
+import { missionsProgress } from "../bootcamp/missions.js";
 import { SKILLS, PY_MODULES } from "../data/catalog.js";
 import { useStore, skillResult, streak } from "../lib/store.js";
 import { useAuth } from "../lib/auth.js";
@@ -116,7 +117,7 @@ export default function Dashboard() {
   const lessons = [...SKILLS, ...PY_MODULES];
   const passed = lessons.filter((m) => skillResult(m, st).passed).length;
   const prac = overallPractice(st.practice);
-  const points = Object.values(st.tasks || {}).filter((t) => (t.score ?? 0) >= 0.7).length + prac.correct;
+  const points = (Object.values(st.tasks || {}).filter((t) => (t.score ?? 0) >= 0.7).length + prac.correct) * 10 + missionsProgress(st).xp;
   const weekLessons = Object.values(st.tasks || {}).filter((t) => t.at > Date.now() - 7 * DAY).length;
 
   // Continue learning: next lesson, next practice drill, next test

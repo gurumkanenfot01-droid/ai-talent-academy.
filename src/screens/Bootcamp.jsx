@@ -14,6 +14,8 @@ import { aiStatus, checkAnswerAi } from "../ai/client.js";
 import { useAuth } from "../lib/auth.js";
 import { Sparkles, Loader2, GraduationCap, PlayCircle, Plus } from "lucide-react";
 import { useData, listBootcampCourses, isTeacher } from "../community/api.js";
+import { missionStats } from "../bootcamp/missions.js";
+import { MissionsOverview, MissionPage } from "./Missions.jsx";
 import LectureVideos from "../components/LectureVideos.jsx";
 
 export function dayStats(st, n) {
@@ -22,7 +24,8 @@ export function dayStats(st, n) {
   const tried = qa.filter((_, i) => st.path?.[`boot:${n}:q${i}`] != null).length;
   const hw = (dayByN[n].homework || []).filter((_, i) => st.path?.[`boot:${n}:hw${i}`]).length;
   const read = !!st.path?.[`boot:${n}:read`];
-  const done = read && qa.length > 0 && right / qa.length >= 0.7;
+  // complete = the day's mission finished, or (the old way) notes read + 70% of the task bank right
+  const done = missionStats(st, n).done || (read && qa.length > 0 && right / qa.length >= 0.7);
   return { qa: qa.length, right, tried, hw, read, done };
 }
 export const bootcampProgress = (st) => { const s = DAYS.map((d) => dayStats(st, d.n)); return { days: s, done: s.filter((x) => x.done).length, pct: s.filter((x) => x.done).length / DAYS.length }; };
@@ -147,9 +150,9 @@ function DayPage({ n }) {
   const plain = d.body.replace(/^> pic:.*$/gm, "").replace(/^##\s+/gm, "").replace(/^>\s*\w+:\s*/gm, "").replace(/^\|.*$/gm, "").replace(/^[-\d.]+\s+/gm, "");
   return (
     <div className="page boot-page">
-      <a href="#/bootcamp" className="btn ghost sm"><ArrowLeft size={16} /> All 7 days</a>
+      <a href={`#/bootcamp/${n}`} className="btn ghost sm"><ArrowLeft size={16} /> Back to the Day {n} mission</a>
       <div style={{ marginTop: 10 }}>
-        <PageHero eyebrow={`7-Day Bootcamp · Day ${d.n} of 7`} title={d.title} photo={d.photo} accent="teal" text={d.goal}
+        <PageHero eyebrow={`Day ${d.n} · full notes`} title={d.title} photo={d.photo} accent="teal" text={d.goal}
           stats={[[`~${d.minutes} min`, "to read"], [`${s.right}/${s.qa}`, "questions right"], [s.done ? "Done" : s.read ? "Read" : "New", "status"]]}>
           <a className="btn primary" href="#bank" onClick={(e) => { e.preventDefault(); document.getElementById("bank")?.scrollIntoView({ behavior: "smooth" }); }}><ListChecks size={16} /> Go to the task bank</a>
           <button className="btn" onClick={() => { if (reading) { stopSpeaking(); setReading(false); } else { setReading(true); speak(plain.slice(0, 6000), () => setReading(false)); } }}><Volume2 size={16} /> {reading ? "Stop" : "Read aloud"}</button>
@@ -214,6 +217,7 @@ function FromTeachers({ n }) {
 }
 
 export default function Bootcamp({ route }) {
-  useEffect(() => { window.scrollTo(0, 0); }, [route[1]]);
-  return route[1] ? <DayPage n={+route[1]} /> : <Overview />;
+  useEffect(() => { window.scrollTo(0, 0); }, [route[1], route[2]]);
+  if (!route[1]) return <MissionsOverview />;
+  return route[2] === "notes" ? <DayPage n={+route[1]} /> : <MissionPage n={+route[1]} />;
 }
