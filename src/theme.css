@@ -528,3 +528,26 @@ body[data-route="welcome"] .ai-fab { display: none; }
 .earn-src a { display: inline-flex; gap: 4px; align-items: center; }
 .earn-src { line-height: 1.8; }
 .section li a:not(.btn), .card li a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Multimodal task media (image, chart, document, audio, video) ---------- */
+.mm { display: grid; gap: 12px; margin-top: 12px; max-width: 560px; }
+.mm .sim-scene { margin-top: 0; }
+.mm-chart { width: 100%; height: auto; display: block; background: var(--card, #fff); border: 1px solid var(--line, #e3e3ef); border-radius: 12px; padding: 6px; color: var(--ink, #1a1a2e); }
+.mm-doc { position: relative; background: #FFFDF6; color: #222; font-family: "Courier New", ui-monospace, monospace; font-size: .86rem; border: 1px dashed #b9b29c; border-radius: 6px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,0,0,.08); transform: rotate(-.4deg); overflow: hidden; }
+.mm-doc b { display: block; text-align: center; margin-bottom: 8px; }
+.mm-doc-row { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; border-bottom: 1px dotted #ddd6c0; }
+.mm-doc-row span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.mm-doc-row span:last-child { white-space: nowrap; }
+.mm-stamp { position: absolute; right: 14px; bottom: 12px; color: #B42318; border: 2px solid #B42318; border-radius: 6px; padding: 2px 8px; font-weight: 800; transform: rotate(-12deg); opacity: .8; }
+.mm-audio { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mm-speed { display: flex; gap: 6px; }
+.mm-video { display: grid; gap: 8px; }
+.mm-screen { position: relative; background: #000; border-radius: 12px; overflow: hidden; }
+.mm-screen svg { display: block; width: 100%; height: auto; }
+.mm-time { position: absolute; left: 8px; top: 8px; background: rgba(0,0,0,.65); color: #fff; font-size: .75rem; padding: 2px 7px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.mm-cap { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: rgba(0,0,0,.72); color: #fff; font-size: .82rem; padding: 3px 10px; border-radius: 6px; max-width: 90%; text-align: center; }
+.mm-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mm-track { display: flex; flex: 1; gap: 4px; min-width: 160px; }
+.mm-tick { flex: 1; min-height: 32px; border: 0; border-radius: 6px; background: var(--line, #e3e3ef); color: var(--ink, #1a1a2e); font-size: .72rem; cursor: pointer; }
+.mm-tick.past { background: color-mix(in srgb, var(--brand, #6C47FF) 30%, transparent); }
+.mm-tick.on { background: var(--brand, #6C47FF); color: #fff; font-weight: 700; }

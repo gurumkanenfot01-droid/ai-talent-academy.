@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, Volume2, Lightbulb, ZoomIn, Info, User, Bot } from "lucide-react";
 import DesignArt from "./DesignArt.jsx";
 import EmojiScene from "../practice/EmojiScene.jsx";
+import TaskMedia from "./Media.jsx";
 import Pip from "../Pip.jsx";
 import { speak } from "../Walkthrough.jsx";
 import { SCALE } from "../../pathway/grade.js";
@@ -70,7 +71,7 @@ export function CompareTool({ task, r, set }) {
     <>
       <div className="sim-instr"><Info size={15} /> {task.type === "hs-text-to-image-compare" ? "Pick the image that better matches the prompt." : task.type === "hs-image-to-text-h2h" ? "Look at the image, then pick the more accurate and complete caption." : "Pick the better response."}</div>
       <Inputs task={task} />
-      {task.scene && <div className="sim-scene"><div className="sim-label">Image</div><Zoom label="the image"><EmojiScene scene={task.scene} label="Image to describe" /></Zoom></div>}
+      {task.scene && !task.multimodal && <div className="sim-scene"><div className="sim-label">Image</div><Zoom label="the image"><EmojiScene scene={task.scene} label="Image to describe" /></Zoom></div>}<TaskMedia task={task} noScene={!task.multimodal} />
       {task.conversation && <Conversation turns={task.conversation} />}
       <div className={`sim-ab${task.code ? " code" : ""}`}><Pane task={task} side="A" /><Pane task={task} side="B" /></div>
       <div className="sim-pref">
@@ -90,8 +91,8 @@ export function RateTool({ task, r, set }) {
     <>
       <div className="sim-instr"><Info size={15} /> Rate the response on each dimension, then give an overall score that agrees with your ratings.</div>
       <Inputs task={task} />
-      {task.scene && <div className="sim-scene"><div className="sim-label">Image</div><Zoom label="the image"><EmojiScene scene={task.scene} label="Image" /></Zoom></div>}
-      <div className="sim-pane"><div className="sim-label">{task.scene ? "AI caption" : "Response"}</div><div className="sim-text">{task.response}</div></div>
+      {task.scene && !task.multimodal && <div className="sim-scene"><div className="sim-label">Image</div><Zoom label="the image"><EmojiScene scene={task.scene} label="Image" /></Zoom></div>}<TaskMedia task={task} noScene={!task.multimodal} />
+      <div className="sim-pane"><div className="sim-label">{task.responseLabel || (task.scene ? "AI caption" : "Response")}</div><div className="sim-text">{task.response}</div></div>
       <div className="stack" style={{ marginTop: 16 }}>
         {task.dims.map((d) => (
           <div key={d.id} className="dim-row">
@@ -259,9 +260,7 @@ export function WriteTool({ task, r, set }) {
     <>
       <div className="sim-instr"><Info size={15} /> {task.brief}</div>
       {task.prompt && <Inputs task={task} />}
-      {task.scene && <div className="sim-scene"><div className="sim-label">Image</div><Zoom label="the image"><EmojiScene scene={task.scene} label="Image to describe" /></Zoom></div>}
-      {task.audio && <div className="sim-pane" style={{ marginTop: 10 }}><div className="sim-label">Audio clip</div>
-        <div className="row wrap" style={{ gap: 8 }}><button className="btn primary sm" onClick={() => speak(task.audio)}><Volume2 size={15} /> Play the audio</button><span className="small muted">Play it as many times as you need. On real projects you'd use headphones and slow playback.</span></div></div>}
+      {task.scene && !task.multimodal && <div className="sim-scene"><div className="sim-label">Image</div><Zoom label="the image"><EmojiScene scene={task.scene} label="Image to describe" /></Zoom></div>}<TaskMedia task={task} noScene={!task.multimodal} />
       {(task.context || []).map((c) => <div key={c.label} className="sim-pane" style={{ marginTop: 10 }}><div className="sim-label">{c.label}</div><div className="sim-text" style={{ whiteSpace: "pre-wrap" }}>{c.text}</div></div>)}
       {task.checklist && <div className="callout tip" style={{ marginTop: 12 }}><Lightbulb size={16} /><span><b>A strong answer includes:</b> {task.checklist.join(" · ")}</span></div>}
       {task.example && <div style={{ marginTop: 10 }}><button className="btn sm ghost" onClick={() => setEx(!ex)}><Lightbulb size={14} /> {ex ? "Hide" : "Show"} a worked example (different topic)</button>
