@@ -7,4 +7,5 @@ import P5 from "./p5.js";
 import P6 from "./p6.js";
 import P7 from "./p7.js";
 import P8 from "./p8.js";
-export const DEEP = { ...P1, ...P2, ...P3, ...P4, ...P5, ...P6, ...P7, ...P8 };
+import P9 from "./p9python.js";
+export const DEEP = { ...P1, ...P2, ...P3, ...P4, ...P5, ...P6, ...P7, ...P8, ...P9 };
