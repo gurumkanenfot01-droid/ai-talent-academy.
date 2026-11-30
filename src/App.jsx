@@ -154,7 +154,7 @@ export default function App() {
       <button type="button" className="skip-link" onClick={() => { const m = document.getElementById("main"); m?.focus(); m?.scrollIntoView(); }}>Skip to main content</button>
       <aside className="sidebar" aria-label="Sidebar menu">
         <a href="#/" className="logo side-logo" aria-label="AI Talent Academy home">
-          <span className="logo-mark"><LogoMark size={22} /></span>
+          <span className="logo-mark"><LogoMark size={40} /></span>
           <span className="logo-text"><b>AI Talent</b><i>Academy</i></span>
         </a>
         <div className="side-group">
@@ -187,7 +187,7 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-in">
           <a href="#/" className="logo" aria-label="AI Talent Academy home">
-            <span className="logo-mark"><LogoMark size={22} /></span>
+            <span className="logo-mark"><LogoMark size={40} /></span>
             <span className="logo-text"><b>AI Talent</b><i>Academy</i></span>
           </a>
           <nav className="nav" aria-label="Main menu">

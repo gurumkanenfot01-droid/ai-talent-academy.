@@ -35,11 +35,45 @@ function Doc({ d }) {
   );
 }
 
+// Two (or more) speakers: each line is spoken in turn with a different voice/pitch.
+function speakLines(lines, rate, onLine, onEnd) {
+  if (!("speechSynthesis" in window)) { onEnd(); return; }
+  const synth = window.speechSynthesis; synth.cancel();
+  const en = synth.getVoices().filter((v) => /^en/i.test(v.lang));
+  const who = [...new Set(lines.map((l) => l.who))];
+  let k = 0;
+  const next = () => {
+    if (k >= lines.length) { onLine(-1); onEnd(); return; }
+    const l = lines[k], w = who.indexOf(l.who);
+    const u = new SpeechSynthesisUtterance(l.text);
+    u.rate = rate; u.pitch = w % 2 ? 0.75 : 1.2;
+    if (en.length) u.voice = en[w % en.length];
+    onLine(k);
+    u.onend = () => { k += 1; next(); }; u.onerror = () => { onLine(-1); onEnd(); };
+    synth.speak(u);
+  };
+  next();
+}
+
 function Audio({ a }) {
+  const lines = typeof a === "object" && a.lines ? a.lines : null;
   const text = typeof a === "string" ? a : a.text;
   const [rate, setRate] = useState(0.95);
   const [on, setOn] = useState(false);
+  const [line, setLine] = useState(-1);
   useEffect(() => () => stopSpeaking(), []);
+  if (lines) return (
+    <div className="mm-audio">
+      <button className="btn primary sm" onClick={() => { if (on) { stopSpeaking(); setOn(false); setLine(-1); } else { setOn(true); speakLines(lines, rate, setLine, () => setOn(false)); } }}>{on ? <><Square size={14} /> Stop</> : <><Volume2 size={15} /> Play the conversation</>}</button>
+      <div className="mm-speed" role="radiogroup" aria-label="Playback speed">
+        {[[0.75, "0.75×"], [0.95, "1×"], [1.2, "1.2×"]].map(([v, l]) => <button key={v} role="radio" aria-checked={rate === v} className={`chip-btn${rate === v ? " on" : ""}`} onClick={() => setRate(v)}>{l}</button>)}
+      </div>
+      <div className="mm-speakers" aria-live="polite">
+        {[...new Set(lines.map((l) => l.who))].map((w, i) => <span key={w} className={`mm-spk s${i % 2}${line >= 0 && lines[line].who === w ? " talking" : ""}`}><span className="mm-wave" aria-hidden="true"><i /><i /><i /></span>{w}</span>)}
+      </div>
+      <span className="small muted">{lines.length} turns, {[...new Set(lines.map((l) => l.who))].length} speakers. Each speaker has a different voice. (Uses your device's voices; real projects use recordings.)</span>
+    </div>
+  );
   return (
     <div className="mm-audio">
       <button className="btn primary sm" onClick={() => { if (on) { stopSpeaking(); setOn(false); } else { setOn(true); speak(text, () => setOn(false), rate); } }}>{on ? <><Square size={14} /> Stop</> : <><Volume2 size={15} /> Play the audio</>}</button>
@@ -95,10 +129,11 @@ function Video({ v }) {
 }
 
 export default function TaskMedia({ task, noScene = false }) {
-  if (!(task.scene && !noScene) && !task.chart && !task.doc && !task.audio && !task.video) return null;
+  if (!(task.scene && !noScene) && !task.images && !task.chart && !task.doc && !task.audio && !task.video) return null;
   return (
     <div className="mm">
       {task.scene && !noScene && <div className="sim-scene"><div className="sim-label">Image</div><EmojiScene scene={task.scene} label="Image" /></div>}
+      {task.images && <div className="mm-images">{task.images.map((im, k) => <div key={k} className="sim-scene"><div className="sim-label">{im.label}</div>{im.scene ? <EmojiScene scene={im.scene} label={im.label} /> : im.chart ? <Chart c={im.chart} /> : <Doc d={im.doc} />}</div>)}</div>}
       {task.chart && <div className="sim-scene"><div className="sim-label">Image: chart</div><Chart c={task.chart} /></div>}
       {task.doc && <div className="sim-scene"><div className="sim-label">Image: scanned document</div><Doc d={task.doc} /></div>}
       {task.audio && <div className="sim-pane"><div className="sim-label">Audio clip</div><Audio a={task.audio} /></div>}

@@ -247,4 +247,6 @@ for (const tier of ["easy", "medium", "hard"]) {
     IMAGE_TO_TEXT.push(captionTask(SEEDS[tier] + i * 104729, tier, i));
   }
 }
-export const itemEmoji = (k) => ITEMS[k].e;
+export const itemEmoji = (k) => (ITEMS[k] ? ITEMS[k].e : EXTRA_EMOJI[k] || "");
+// Decor used only by task videos (not part of the labelling item pool).
+const EXTRA_EMOJI = { raincloud: "🌧️", sun: "☀️", cloud: "☁️" };

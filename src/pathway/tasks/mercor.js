@@ -1,5 +1,6 @@
 import { EX, OWN, RES, NUM } from "./common.js";
 import MM from "./mercor-mm.js";
+import MM2 from "./mercor-mm2.js";
 
 const interview = (id, question, tip, points, model, lesson, need = 3) =>
   ({ id, type: "mc-ai-interview", title: question, question, tip, points, need, minChars: 350, model, lesson });
@@ -267,4 +268,4 @@ const EXTRA = [
   }),
 ];
 
-export default [...BASE, ...MORE, ...EXTRA, ...MM];
+export default [...BASE, ...MORE, ...EXTRA, ...MM, ...MM2];
