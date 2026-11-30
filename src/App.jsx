@@ -11,6 +11,7 @@ import Certificates from "./screens/Certificates.jsx";
 import Account from "./screens/Account.jsx";
 import Teacher, { SystemCheck } from "./screens/Teacher.jsx";
 import Hired from "./screens/Hired.jsx";
+import Welcome from "./screens/Welcome.jsx";
 import Pictures from "./screens/Pictures.jsx";
 import Credits from "./screens/Credits.jsx";
 import About from "./screens/About.jsx";
@@ -80,6 +81,7 @@ export default function App() {
   const blocked = !isTeacher && ["suspended", "removed"].includes(auth.profile?.status) && route[0] !== "account";
   const [more, setMore] = useState(false);
   useBackClose(more, () => setMore(false));
+  useEffect(() => { document.body.dataset.route = route[0] || "home"; }, [route]);
   const top = CLASSROOM.includes(route[0]) ? "classroom" : COMMUNITY.includes(route[0]) ? "community" : CAREER.includes(route[0]) ? "hired" : INTERVIEWS.includes(route[0]) ? "interviews" : route[0] || "";
 
   // The journey: 1 Learn → 2 Practice → 3 Test yourself → 4 Interview → 5 Get hired.
@@ -105,6 +107,7 @@ export default function App() {
     case "practice": page = <Practice route={route} />; break;
     case "career": page = <Career />; break;
     case "hired": page = <Hired />; break;
+    case "welcome": page = <Welcome />; break;
     case "cvlab": page = route[1] === "samples" ? <SampleCvs /> : <CvLab />; break;
     case "bootcamp": page = <Bootcamp route={route} />; break;
     case "linkedin": page = <LinkedInPage />; break;

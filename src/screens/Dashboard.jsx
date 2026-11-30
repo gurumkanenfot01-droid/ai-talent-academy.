@@ -4,6 +4,10 @@ import { useMemo, useState } from "react";
 import { BookOpen, Target, Flame, Star, ArrowRight, Play, ArrowUpRight, Lock, CheckCircle2, Mic, Terminal, FileSearch, ClipboardCheck, Route as RouteIcon, GraduationCap, Briefcase, Rocket } from "lucide-react";
 import { pathwayProgress } from "../pathway/progress.js";
 import { missionsProgress } from "../bootcamp/missions.js";
+import { GOALS, LEVELS, planSteps } from "./Welcome.jsx";
+import { useEffect } from "react";
+import { savePath } from "../lib/store.js";
+import { Sparkles } from "lucide-react";
 import { SKILLS, PY_MODULES } from "../data/catalog.js";
 import { useStore, skillResult, streak } from "../lib/store.js";
 import { useAuth } from "../lib/auth.js";
@@ -106,6 +110,23 @@ function Stat({ icon: I, tone, label, value, trend }) {
   );
 }
 
+function PlanCard({ plan }) {
+  if (!plan) return (
+    <a className="card plan-card plan-empty" href="#/welcome">
+      <span className="plan-ico"><Sparkles size={22} /></span>
+      <span className="grow"><b>Get your personal plan (2 minutes)</b><span className="small muted">Pick your goal, take a 10-question level check, and we'll tell you exactly where to start.</span></span>
+      <ArrowRight size={18} />
+    </a>
+  );
+  const g = GOALS.find((x) => x[0] === plan.goal);
+  return (
+    <section className="card plan-card">
+      <div className="row wrap" style={{ gap: 8 }}><span className="plan-ico"><Sparkles size={20} /></span><span className="grow"><span className="small muted">Your plan</span><b style={{ display: "block" }}>{g?.[1] || "AI trainer"} · {LEVELS[plan.level]?.[0]} · {plan.minutes} min/day</b></span><a className="btn sm ghost" href="#/welcome">Redo check</a></div>
+      <ol className="wel-plan">{planSteps(plan).slice(0, 3).map(([h, t, I], i) => <li key={h + i}><a href={h}><span className="hired-n">{i + 1}</span><I size={18} /><span className="grow">{t}</span><ArrowRight size={16} /></a></li>)}</ol>
+    </section>
+  );
+}
+
 export default function Dashboard() {
   const st = useStore();
   const auth = useAuth();
@@ -149,6 +170,8 @@ export default function Dashboard() {
   const nowStep = Math.max(0, journey.findIndex((j) => j.pct < 0.6));
   const journeyPct = journey.reduce((a, j) => a + j.pct, 0) / journey.length;
   const isNew = !passed && !Object.keys(st.practice?.answers || {}).length;
+  // First visit: open the welcome + placement check once
+  useEffect(() => { if (isNew && !st.kit?.plan && !st.path?.["seen:welcome"] && !Object.keys(st.path || {}).length) { savePath("seen:welcome", Date.now()); location.hash = "#/welcome"; } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const steps = program.stages.flatMap((s) => s.steps.filter((x) => !x.optional).map((x) => ({ ...x, stage: s.title })));
   const curIdx = steps.findIndex((x) => x.id === program.current?.id);
@@ -176,6 +199,8 @@ export default function Dashboard() {
           <div><b>{Math.round(journeyPct * 100)}%</b><span>journey</span></div>
         </div>
       </section>
+
+      <PlanCard plan={st.kit?.plan} />
 
       <section className="section" aria-label="Your journey">
         <div className="dash-head"><h2>Your journey in 5 steps</h2><a href="#/about">How it works <ArrowRight size={14} /></a></div>

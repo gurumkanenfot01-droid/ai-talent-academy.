@@ -263,3 +263,35 @@ a { color: var(--brand); }
   .m-node-card .m-badge { width: 40px; height: 40px; }
 }
 .small.muted a:not(.btn), .hired-tip a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---- Welcome + plan ---- */
+.wel-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.wel-top .m-dots { flex: 1; max-width: 260px; }
+.wel-hello { display: flex; gap: 14px; align-items: flex-start; }
+.wel-hello h1 { font-size: clamp(1.5rem, 3.5vw, 2rem); margin: 0; }
+.wel-hello p { margin: 6px 0 0; }
+.wel-emoji { font-size: 2.2rem; line-height: 1; }
+.wel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.wel-list { display: grid; gap: 8px; }
+.wel-opt { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface); color: var(--text); }
+.wel-opt.row { display: flex; align-items: center; gap: 12px; }
+.wel-opt .small { display: block; }
+.wel-opt:hover { border-color: color-mix(in srgb, var(--brand) 50%, var(--line)); }
+.wel-opt.on { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent); }
+.wel-opt.on svg { color: var(--brand); }
+.wel-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--grad); color: #fff; margin-bottom: 4px; }
+.wel-ans { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; text-align: left; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--text); line-height: 1.45; }
+.wel-ans:not(:disabled):hover { border-color: var(--brand); }
+.wel-ans.right { border-color: var(--hired); background: var(--hired-soft); }
+.wel-ans.wrong { border-color: var(--tests); background: var(--tests-soft); }
+.wel-ans:disabled { cursor: default; opacity: 1; }
+.wel-why { flex-basis: 100%; color: var(--muted); }
+.wel-plan { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.wel-plan a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); color: var(--text); text-decoration: none; font-weight: 600; }
+.wel-plan a:hover { background: var(--brand-soft); }
+.wel-plan a svg { color: var(--brand); flex: none; }
+.plan-card { margin-top: 16px; }
+.plan-empty { display: flex; align-items: center; gap: 14px; color: var(--text); text-decoration: none; border: 2px dashed color-mix(in srgb, var(--brand) 45%, var(--line)); }
+.plan-empty b, .plan-empty .small { display: block; }
+.plan-ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--grad); color: #fff; flex: none; }
+body[data-route="welcome"] .ai-fab { display: none; }
