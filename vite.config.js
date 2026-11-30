@@ -34,6 +34,8 @@ export default defineConfig(({ mode }) => {
     define: {
       'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(supaUrl),
       'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(supaKey),
+      // Shown in the footer so you can tell which version is live (date and time it was built, UTC).
+      __BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ')),
     },
     base: './', // relative paths: works at a domain root (Vercel) and inside a sub-folder
     plugins: [react(), devApi()],

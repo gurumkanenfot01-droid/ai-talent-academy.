@@ -9,7 +9,7 @@ import Skill from "./screens/Skill.jsx";
 import Cv from "./screens/Cv.jsx";
 import Certificates from "./screens/Certificates.jsx";
 import Account from "./screens/Account.jsx";
-import Teacher from "./screens/Teacher.jsx";
+import Teacher, { SystemCheck } from "./screens/Teacher.jsx";
 import Pictures from "./screens/Pictures.jsx";
 import Credits from "./screens/Credits.jsx";
 import About from "./screens/About.jsx";
@@ -92,6 +92,7 @@ export default function App() {
     case "certificates": page = <Certificates />; break;
     case "account": page = <Account />; break;
     case "teacher": page = <Teacher route={route} />; break;
+    case "check": page = <div className="page narrow"><h1 style={{ fontSize: "1.8rem", marginBottom: 14 }}>Is everything set up?</h1><SystemCheck /></div>; break;
     case "pictures": page = <Pictures />; break;
     case "credits": page = <Credits />; break;
     case "about": page = <About />; break;
@@ -166,7 +167,7 @@ export default function App() {
       <ExplainBar />
       <OfflineBar />
       <main className="shell" id="main" tabIndex={-1}><Announcement />{blocked ? <Blocked status={auth.profile.status} /> : <>{route[0] && <PageNav route={route} />}{page}</>}
-        <footer className="site-foot">AI Talent Academy · Founded by <b>Jabari Nenfot G</b> · <a href="#/about">About</a> · <a href="#/credits">Photo credits</a></footer>
+        <footer className="site-foot">AI Talent Academy · Founded by <b>Jabari Nenfot G</b> · <a href="#/about">About</a> · <a href="#/credits">Photo credits</a> · <a href="#/check">System check</a> · <span className="faint">version {__BUILD__}</span></footer>
       </main>
       <ExplainMode />
       <ExplainPanel />

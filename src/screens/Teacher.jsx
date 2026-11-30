@@ -527,7 +527,7 @@ async function runChecks(auth) {
   return out;
 }
 
-function SystemCheck() {
+export function SystemCheck() {
   const auth = useAuth();
   const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
