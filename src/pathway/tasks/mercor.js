@@ -205,4 +205,65 @@ export const MORE = [
   }),
 ];
 
-export default [...BASE, ...MORE];
+
+// Extra expert compares (added later).
+const EXTRA = [
+  compare("mc-17", "Expert compare: finance answer", {
+    prompt: "\"I have ₦500,000 savings and ₦300,000 credit-card debt at 30% interest. Should I invest the savings in shares instead of paying the debt?\" (general information)",
+    a: "Usually pay off the high-interest debt first. A 30% interest rate is a guaranteed cost, while share returns are uncertain and rarely that high on average. Keep a small emergency fund, clear the card, then invest what's left.",
+    b: "Invest it all in shares. The stock market always goes up over time, so you'll easily beat the 30% interest.",
+    answer: { best: -2, accept: [-1] },
+    points: [
+      { label: "B is wrong: returns aren't guaranteed and rarely beat 30%", any: ["guarantee", "always goes up", "not guaranteed", "risk", "uncertain", "rarely", "30%"] },
+      { label: "A gives the sound priority (high-interest debt first)", any: ["debt first", "pay off", "high-interest", "guaranteed cost"] },
+      { label: "A mentions an emergency fund / balance", any: ["emergency", "fund", "small", "keep"] },
+    ],
+    notes: { a: ["✓ Correct priority: 30% debt is a guaranteed cost.", "✓ Notes returns are uncertain.", "✓ Keeps an emergency fund."], b: ["✗ 'Always goes up' is false; markets can fall for years.", "✗ Encourages a risky choice with no warning."] },
+    model: "A is much better. Paying off 30% credit-card interest is a guaranteed saving that average share returns rarely match, and A sensibly keeps an emergency fund. B is wrong and risky: markets don't 'always go up' in any time frame a person can rely on, and it gives no risk warning.",
+    lesson: ["In finance, 'guaranteed' and 'always' are red flags.", "Compare a certain cost (debt interest) with uncertain returns.", "Good answers include risk and a safety buffer."],
+  }),
+  compare("mc-18", "Expert compare: teaching feedback", {
+    prompt: "\"Give feedback on this student sentence: 'Me and him goes to the market every days.'\" (for a 12-year-old learner)",
+    a: "Nice try! Three small fixes: 'He and I' (not 'Me and him') as the subject, 'go' (because there are two people), and 'every day' (no s). So: 'He and I go to the market every day.' Can you write one more sentence about what you buy there?",
+    b: "Wrong. Correct version: 'He and I go to the market every day.'",
+    answer: { best: -2, accept: [-1] },
+    points: [
+      { label: "A explains each error so the learner understands", any: ["explain", "subject", "two people", "every day", "why", "each"] },
+      { label: "A is encouraging and age-appropriate", any: ["encourag", "nice try", "kind", "12", "age", "tone"] },
+      { label: "Both give the correct sentence", any: ["both", "correct sentence", "he and i go"] },
+    ],
+    notes: { a: ["✓ Explains all three errors simply.", "✓ Encouraging tone for a child.", "✓ Gives a next step to practise."], b: ["✓ Correct sentence.", "✗ No explanation, so the learner can't learn from it.", "✗ Harsh tone for a 12-year-old."] },
+    model: "A is much better. Both give the correct sentence, but A explains each of the three errors in simple words, uses an encouraging tone suitable for a 12-year-old, and gives a practice step. B just says 'Wrong' and gives the answer, so the learner can't see why or improve.",
+    lesson: ["Teaching tasks are judged on learning, not just the right answer.", "Explain errors, keep the tone kind, give a next step.", "Audience (a child) shapes what 'best' means."],
+  }),
+  compare("mc-19", "Expert compare: data/SQL answer", {
+    prompt: "\"Write SQL to count customers in each city, including cities with zero orders, from tables customers(id, city) and orders(id, customer_id).\"",
+    a: "SELECT c.city, COUNT(DISTINCT c.id) AS customers\nFROM customers c\nGROUP BY c.city;",
+    b: "SELECT c.city, COUNT(o.id) AS customers\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.city;",
+    answer: { best: -2, accept: [-1] },
+    points: [
+      { label: "B counts orders, not customers", any: ["orders", "counts orders", "count(o.id)", "not customers", "wrong count"] },
+      { label: "B's inner join drops cities/customers with no orders", any: ["inner join", "join drops", "zero orders", "no orders", "left join", "missing"] },
+      { label: "A answers the question (customers per city)", any: ["a is correct", "distinct", "customers per city", "a answers"] },
+    ],
+    notes: { a: ["✓ Counts customers per city.", "✓ Includes every city in customers (no join needed)."], b: ["✗ Counts orders instead of customers.", "✗ Inner join drops customers with no orders."] },
+    model: "A is much better. The question asks for customers per city, including those with zero orders, which only needs the customers table: A does exactly that. B counts orders rather than customers and its inner join removes customers who have no orders, so it answers a different question and misses rows.",
+    lesson: ["Restate the question before judging SQL.", "Joins can silently drop rows.", "Check what's being counted."],
+  }),
+  compare("mc-20", "Expert compare: science explanation", {
+    prompt: "\"Why do we have seasons on Earth?\" (for a secondary-school student)",
+    a: "Because Earth's distance from the Sun changes: we're closer in summer and further away in winter.",
+    b: "Because Earth's axis is tilted (about 23.5°). As Earth orbits the Sun, each hemisphere leans towards the Sun for part of the year (longer days, more direct sunlight: summer) and away for the other part (winter). That's why the seasons are opposite in the north and south.",
+    answer: { best: 2, accept: [1] },
+    points: [
+      { label: "A gives a common misconception (distance)", any: ["misconception", "distance", "wrong", "closer", "incorrect"] },
+      { label: "B gives the correct cause (axial tilt)", any: ["tilt", "axis", "23.5", "lean"] },
+      { label: "B explains opposite seasons in each hemisphere", any: ["opposite", "hemisphere", "north", "south"] },
+    ],
+    notes: { a: ["✗ Distance misconception: Earth is actually closest to the Sun in early January.", "✗ Can't explain opposite seasons in the two hemispheres."], b: ["✓ Correct cause: axial tilt.", "✓ Explains day length and sunlight angle.", "✓ Explains opposite seasons, at the right level."] },
+    model: "B is much better. A repeats a common misconception: seasons aren't caused by distance (Earth is closest to the Sun in early January, during the northern winter). B gives the correct cause, the 23.5° tilt, explains longer days and more direct sunlight, and why the hemispheres have opposite seasons, at a level suitable for the student.",
+    lesson: ["Watch for popular misconceptions that sound logical.", "The correct cause must explain all the evidence (opposite seasons).", "Expert compares reward the scientifically correct answer."],
+  }),
+];
+
+export default [...BASE, ...MORE, ...EXTRA];
