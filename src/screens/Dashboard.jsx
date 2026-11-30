@@ -1,7 +1,8 @@
 // Home dashboard: welcome, stats with weekly trends, continue learning, current step + next up,
 // 7-day activity chart, recommended courses, and the founder section.
 import { useMemo, useState } from "react";
-import { BookOpen, Target, Flame, Star, ArrowRight, Play, ArrowUpRight, Lock, CheckCircle2, Mic, Terminal, FileSearch, ClipboardCheck, Route as RouteIcon } from "lucide-react";
+import { BookOpen, Target, Flame, Star, ArrowRight, Play, ArrowUpRight, Lock, CheckCircle2, Mic, Terminal, FileSearch, ClipboardCheck, Route as RouteIcon, GraduationCap, Briefcase, Rocket } from "lucide-react";
+import { pathwayProgress } from "../pathway/progress.js";
 import { SKILLS, PY_MODULES } from "../data/catalog.js";
 import { useStore, skillResult, streak } from "../lib/store.js";
 import { useAuth } from "../lib/auth.js";
@@ -133,29 +134,63 @@ export default function Dashboard() {
     nextTest && { kind: "Test", title: nextTest.title, sub: nextTest.blurb, href: "#/assessments", pct: st.path?.[`assess:${nextTest.id}`]?.best || 0, theme: matchTheme("test evaluation quality", nextTest.blurb), meta: `${nextTest.count} questions · ${nextTest.minutes} min` },
   ].filter(Boolean);
 
+  // The 5-step journey with progress in each step
+  const testsPassed = TESTS.filter((t) => (st.path?.[`assess:${t.id}`]?.best ?? 0) >= PASS).length;
+  const ivDone = Object.keys(st.path || {}).filter((k) => /^(seen:interview-|mock:|iday:)/.test(k)).length;
+  const pw = pathwayProgress(st);
+  const journey = [
+    { title: "Learn the skills", text: "Lessons by role, core skills, Python", href: "#/classroom", icon: GraduationCap, pct: passed / lessons.length, meta: `${passed}/${lessons.length} lessons` },
+    { title: "Practise the tasks", text: "Drills, guides and live timed tasks", href: "#/practice", icon: Target, pct: Math.min(1, prac.correct / 60), meta: `${prac.correct} tasks mastered` },
+    { title: "Test yourself", text: "Screening tests like the platforms", href: "#/assessments", icon: ClipboardCheck, pct: testsPassed / TESTS.length, meta: `${testsPassed}/${TESTS.length} tests passed` },
+    { title: "Do the interview", text: "AI video interview from your CV", href: "#/interviews", icon: Mic, pct: Math.min(1, ivDone / 4), meta: `${ivDone} practised` },
+    { title: "Get hired", text: "CV, LinkedIn, apply to platforms", href: "#/hired", icon: Briefcase, pct: pw.pct, meta: `${Math.round(pw.pct * 100)}% ready` },
+  ];
+  const nowStep = Math.max(0, journey.findIndex((j) => j.pct < 0.6));
+  const journeyPct = journey.reduce((a, j) => a + j.pct, 0) / journey.length;
+  const isNew = !passed && !Object.keys(st.practice?.answers || {}).length;
+
   const steps = program.stages.flatMap((s) => s.steps.filter((x) => !x.optional).map((x) => ({ ...x, stage: s.title })));
   const curIdx = steps.findIndex((x) => x.id === program.current?.id);
   const upNext = curIdx >= 0 ? steps.slice(curIdx + 1, curIdx + 4) : [];
   const trendText = act.week ? `↑ ${act.week} this week${act.prevWeek ? ` (${act.prevWeek} last week)` : ""}` : "Start today to see your trend";
 
-  const isNew = !passed && !Object.keys(st.practice?.answers || {}).length;
   const anyActivity = (act.counts || []).some((n) => n > 0);
   return (
     <div className="dash">
-      <section className="dash-welcome">
-        <div className="grow">
-          <h1>Welcome back{first ? `, ${first}` : ""}</h1>
-          <p className="muted">Your current progress and activity. {program.current ? <>Next: <a href={program.current.href}>{program.current.title}</a></> : "You've completed your path!"}</p>
+      <section className="home-hero">
+        <div>
+          <h1>{first ? `Hi ${first}, welcome back` : "Welcome to AI Talent Academy"}</h1>
+          <p>{isNew ? "Start with today's 20-minute mission, then follow the 5 steps below." : <>Next: <b>{program.current?.title || "keep practising"}</b></>}</p>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <a className="btn primary" href={isNew || bday ? `#/bootcamp${bday ? `/${bday.n}` : ""}` : program.current?.href || "#/program"}><Play size={15} /> {isNew ? "Start today's mission" : bday ? `Mission day ${bday.n}` : "Continue"}</a>
+            <a className="btn" href="#/program">My path</a>
+          </div>
+          <div className="home-badges">
+            <span><Flame size={14} /> {streak(st.days)}-day streak</span>
+            <span><Star size={14} /> {points.toLocaleString()} XP</span>
+            <span><Rocket size={14} /> {bc.done}/7 missions</span>
+          </div>
         </div>
-        {!isNew && <a className="btn primary" href={program.current?.href || "#/program"}><Play size={15} /> Continue learning</a>}
+        <div className="ring" style={{ "--p": Math.round(journeyPct * 100) }} role="img" aria-label={`Journey ${Math.round(journeyPct * 100)}% complete`}>
+          <div><b>{Math.round(journeyPct * 100)}%</b><span>journey</span></div>
+        </div>
       </section>
 
-      {isNew && <a className="card dash-new" href="#/bootcamp"><span className="dash-stat-ico blue">1</span><span className="grow"><b>New here? Start the 7-Day Bootcamp</b><span className="small muted">One day at a time: what AI training work is, the top skills, your CV and LinkedIn, accounts and interviews.</span></span><ArrowRight size={16} /></a>}
-      <section className="dash-stats">
-        <Stat icon={BookOpen} tone="blue" label="Lessons passed" value={`${passed}`} trend={weekLessons ? `↑ ${weekLessons} tasks this week` : `of ${lessons.length} lessons`} />
-        <Stat icon={Target} tone="green" label="Practice accuracy" value={prac.accuracy === null ? "–" : `${Math.round(prac.accuracy * 100)}%`} trend={`${prac.completed} tasks completed`} />
-        <Stat icon={Flame} tone="orange" label="Day streak" value={streak(st.days)} trend={trendText} />
-        <Stat icon={Star} tone="violet" label="Skill points" value={points.toLocaleString()} trend={`${Math.round(program.pct * 100)}% of your path`} />
+      <section className="section" aria-label="Your journey">
+        <div className="dash-head"><h2>Your journey in 5 steps</h2><a href="#/about">How it works <ArrowRight size={14} /></a></div>
+        <div className="journey">
+          {journey.map((j, i) => (
+            <a key={j.href} href={j.href} className={`jstep s${i + 1}${i === nowStep ? " now" : ""}`}>
+              {i === nowStep && <span className="jstep-now">Now</span>}
+              <span className="jstep-ico"><j.icon size={22} /></span>
+              <span className="jstep-n">Step {i + 1}</span>
+              <b>{j.title}</b>
+              <span className="small">{j.text}</span>
+              <span className="jstep-bar" aria-hidden="true"><i style={{ width: `${Math.round(j.pct * 100)}%` }} /></span>
+              <span className="small">{j.meta}</span>
+            </a>
+          ))}
+        </div>
       </section>
 
       <div className="dash-grid">
@@ -201,12 +236,6 @@ export default function Dashboard() {
               ))}
             </>}
           </section>}
-          <section className="card">
-            <div className="dash-head"><h2>Recommended</h2></div>
-            {[[Mic, "violet", "Interview prep by field", "Question banks + mock interviews", "#/interviews"], [ClipboardCheck, "blue", "Generalist assessment", "Practise a real screening format", "#/assessments/generalist"], [Terminal, "green", "AI Python: Start Here", "Code with an AI buddy", "#/python"], [FileSearch, "orange", "CV Intelligence Lab", "Make your CV platform-ready", "#/cvlab"], [RouteIcon, "blue", "Platform pathway", "Mercor → micro1 → Handshake → Outlier", "#/pathway"]].map(([I, tone, t, s, h]) => (
-              <a key={h} className="dash-rec" href={h}><span className={`dash-stat-ico ${tone}`}><I size={16} /></span><span className="grow"><b>{t}</b><span className="small faint">{s}</span></span><ArrowUpRight size={15} className="faint" /></a>
-            ))}
-          </section>
         </aside>
       </div>
 

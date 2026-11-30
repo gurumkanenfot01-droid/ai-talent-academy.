@@ -10,6 +10,7 @@ import Cv from "./screens/Cv.jsx";
 import Certificates from "./screens/Certificates.jsx";
 import Account from "./screens/Account.jsx";
 import Teacher, { SystemCheck } from "./screens/Teacher.jsx";
+import Hired from "./screens/Hired.jsx";
 import Pictures from "./screens/Pictures.jsx";
 import Credits from "./screens/Credits.jsx";
 import About from "./screens/About.jsx";
@@ -61,7 +62,11 @@ function useTheme() {
   return [dark, () => setTheme(dark ? "light" : "dark")];
 }
 
-const CAREER = ["career", "cv", "certificates", "pictures", "cvlab", "credits"];
+const CAREER = ["career", "cv", "certificates", "pictures", "cvlab", "credits", "hired", "linkedin", "setup", "pathway"];
+// Which step of the journey a page belongs to (sets its colour)
+const STEP_OF = { classroom: "learn", modules: "learn", python: "learn", skill: "learn", core: "learn", practice: "practice", assessments: "tests",
+  interviews: "interview", interview: "interview", hired: "hired", cvlab: "hired", cv: "hired", linkedin: "hired", pathway: "hired", setup: "hired",
+  certificates: "hired", career: "hired", bootcamp: "mission", program: "mission" };
 const INTERVIEWS = ["interviews", "interview"];
 const CLASSROOM = ["classroom", "modules", "python", "skill", "core"];
 const COMMUNITY = ["community", "calendar", "members"];
@@ -75,13 +80,14 @@ export default function App() {
   const blocked = !isTeacher && ["suspended", "removed"].includes(auth.profile?.status) && route[0] !== "account";
   const [more, setMore] = useState(false);
   useBackClose(more, () => setMore(false));
-  const top = CLASSROOM.includes(route[0]) ? "classroom" : COMMUNITY.includes(route[0]) ? "community" : CAREER.includes(route[0]) ? "career" : INTERVIEWS.includes(route[0]) ? "interviews" : route[0] || "";
+  const top = CLASSROOM.includes(route[0]) ? "classroom" : COMMUNITY.includes(route[0]) ? "community" : CAREER.includes(route[0]) ? "hired" : INTERVIEWS.includes(route[0]) ? "interviews" : route[0] || "";
 
-  // [route, label, short label for the phone bar, icon]
-  // In the order of the learning path: path → learn → practise → interview → test → platforms.
-  const nav = [["", "Home", "Home", House], ["program", "My path", "My path", ListOrdered], ["classroom", "Learn", "Learn", GraduationCap], ["practice", "Practice", "Practice", Target], ["interviews", "Interviews", "Interviews", Mic], ["assessments", "Tests", "Tests", ClipboardCheck], ["pathway", "Platforms", "Platforms", Route], ["community", "Community", "Community", MessagesSquare], ["career", "Career", "Career", Briefcase]];
-  // Phones: five main tabs plus a "More" sheet.
-  const phoneMain = ["", "program", "classroom", "practice", "interviews"];
+  // The journey: 1 Learn → 2 Practice → 3 Test yourself → 4 Interview → 5 Get hired.
+  // [route, label, short label for the phone bar, icon, step number]
+  const steps = [["classroom", "Learn", "Learn", GraduationCap, 1], ["practice", "Practice", "Practice", Target, 2], ["assessments", "Test yourself", "Tests", ClipboardCheck, 3], ["interviews", "Interview", "Interview", Mic, 4], ["hired", "Get hired", "Get hired", Briefcase, 5]];
+  const nav = [["", "Home", "Home", House], ...steps];
+  // Phones: Home + the first four steps, then "More"
+  const phoneMain = ["", "classroom", "practice", "assessments", "interviews"];
 
   let page;
   switch (route[0]) {
@@ -98,6 +104,7 @@ export default function App() {
     case "about": page = <About />; break;
     case "practice": page = <Practice route={route} />; break;
     case "career": page = <Career />; break;
+    case "hired": page = <Hired />; break;
     case "cvlab": page = route[1] === "samples" ? <SampleCvs /> : <CvLab />; break;
     case "bootcamp": page = <Bootcamp route={route} />; break;
     case "linkedin": page = <LinkedInPage />; break;
@@ -124,12 +131,20 @@ export default function App() {
           <span className="logo-mark"><LogoMark size={22} /></span>
           <span className="logo-text"><b>AI Talent</b><i>Academy</i></span>
         </a>
-        {[["Main", [nav[0], ["bootcamp", "7-Day Bootcamp", "Bootcamp", Rocket], ...nav.slice(1, 6)]], ["Grow", [...nav.slice(6, 7), ["setup", "Get set up", "Setup", ShieldCheck], nav[8], ["cvlab", "CV Lab", "CV Lab", FileText], ["linkedin", "LinkedIn", "LinkedIn", Share2], ["certificates", "Certificates", "Certificates", Award]]], ["Community", [nav[7], ["calendar", "Calendar", "Calendar", CalendarDays], ["members", "Members", "Members", Users]]]].map(([g, items]) => (
-          <div key={g} className="side-group">
-            <div className="side-label">{g}</div>
-            {items.map(([p, label, , I]) => { const on = p === top || (p === route[0] && p !== ""); return <a key={p} href={`#/${p}`} className={on ? "on" : ""} aria-current={on ? "page" : undefined}><I size={18} />{label}</a>; })}
-          </div>
-        ))}
+        <div className="side-group">
+          <div className="side-label">Start</div>
+          <a href="#/" className={top === "" ? "on" : ""} aria-current={top === "" ? "page" : undefined}><House size={18} />Home</a>
+          <a href="#/bootcamp" className={route[0] === "bootcamp" ? "on" : ""} aria-current={route[0] === "bootcamp" ? "page" : undefined}><Rocket size={18} />Daily missions</a>
+          <a href="#/program" className={route[0] === "program" ? "on" : ""} aria-current={route[0] === "program" ? "page" : undefined}><ListOrdered size={18} />My path</a>
+        </div>
+        <div className="side-group">
+          <div className="side-label">Your journey</div>
+          {steps.map(([p, label, , , n]) => { const on = p === top; return <a key={p} href={`#/${p}`} className={on ? "on" : ""} aria-current={on ? "page" : undefined}><span className={`side-step s${n}`} aria-hidden="true">{n}</span>{label}</a>; })}
+        </div>
+        <div className="side-group">
+          <div className="side-label">Community</div>
+          {[["community", "Community", MessagesSquare], ["calendar", "Calendar", CalendarDays], ["members", "Members", Users]].map(([p, label, I]) => <a key={p} href={`#/${p}`} className={route[0] === p ? "on" : ""} aria-current={route[0] === p ? "page" : undefined}><I size={18} />{label}</a>)}
+        </div>
         <div className="side-group">
           <div className="side-label">Help & account</div>
           <a href="#/about" className={route[0] === "about" ? "on" : ""}><Info size={18} />About</a>
@@ -137,9 +152,9 @@ export default function App() {
           {(isTeacher || !cloudEnabled) && <a href="#/teacher" className={route[0] === "teacher" ? "on" : ""} aria-current={route[0] === "teacher" ? "page" : undefined}><ShieldCheck size={18} />Teacher admin</a>}
         </div>
         <div className="side-card">
-          <b>Keep going</b>
-          <span>Pick up your learning path where you left off.</span>
-          <a href="#/program" className="btn primary sm">Open my path</a>
+          <b>Today's mission</b>
+          <span>About 20 minutes: short cards, one task, a quick quiz.</span>
+          <a href="#/bootcamp" className="btn primary sm">Start mission</a>
           <InstallButton className="btn sm side-install" label="Install the app" />
         </div>
       </aside>
@@ -166,7 +181,7 @@ export default function App() {
       </header>
       <ExplainBar />
       <OfflineBar />
-      <main className="shell" id="main" tabIndex={-1}><Announcement />{blocked ? <Blocked status={auth.profile.status} /> : <>{route[0] && <PageNav route={route} />}{page}</>}
+      <main className="shell" id="main" tabIndex={-1} data-step={STEP_OF[route[0]] || undefined}><Announcement />{blocked ? <Blocked status={auth.profile.status} /> : <>{route[0] && <PageNav route={route} />}{page}</>}
         <footer className="site-foot">AI Talent Academy · Founded by <b>Jabari Nenfot G</b> · <a href="#/about">About</a> · <a href="#/credits">Photo credits</a> · <a href="#/check">System check</a> · <span className="faint">version {__BUILD__}</span></footer>
       </main>
       <ExplainMode />
@@ -181,15 +196,18 @@ export default function App() {
         <div className="more-panel" onClick={(e) => e.stopPropagation()}>
           <div className="more-grid">
             <InstallButton className="more-install" label="Install app" />
-            <a href="#/bootcamp" onClick={() => setMore(false)}><span className="more-ico"><Rocket size={22} /></span>Bootcamp</a>
-            <a href="#/setup" onClick={() => setMore(false)}><span className="more-ico"><ShieldCheck size={22} /></span>Get set up</a>
+            <a href="#/bootcamp" onClick={() => setMore(false)}><span className="more-ico"><Rocket size={22} /></span>Daily missions</a>
+            <a href="#/hired" onClick={() => setMore(false)}><span className="more-ico"><Briefcase size={22} /></span>5 · Get hired</a>
+            <a href="#/program" onClick={() => setMore(false)}><span className="more-ico"><ListOrdered size={22} /></span>My path</a>
+            <a href="#/cvlab" onClick={() => setMore(false)}><span className="more-ico"><FileText size={22} /></span>CV Lab</a>
             <a href="#/linkedin" onClick={() => setMore(false)}><span className="more-ico"><Share2 size={22} /></span>LinkedIn</a>
+            <a href="#/pathway" onClick={() => setMore(false)}><span className="more-ico"><Route size={22} /></span>Platforms</a>
+            <a href="#/setup" onClick={() => setMore(false)}><span className="more-ico"><ShieldCheck size={22} /></span>Get set up</a>
+            <a href="#/certificates" onClick={() => setMore(false)}><span className="more-ico"><Award size={22} /></span>Certificates</a>
+            <a href="#/community" onClick={() => setMore(false)}><span className="more-ico"><MessagesSquare size={22} /></span>Community</a>
+            <a href="#/calendar" onClick={() => setMore(false)}><span className="more-ico"><CalendarDays size={22} /></span>Calendar</a>
             <a href="#/about" onClick={() => setMore(false)}><span className="more-ico"><Info size={22} /></span>About</a>
             {(isTeacher || !cloudEnabled) && <a href="#/teacher" onClick={() => setMore(false)}><span className="more-ico"><ShieldCheck size={22} /></span>Teacher admin</a>}
-            {nav.filter(([p]) => !phoneMain.includes(p)).map(([p, label, , I]) => <a key={p} href={`#/${p}`} className={top === p ? "on" : ""} onClick={() => setMore(false)}><span className="more-ico"><I size={22} /></span>{label}</a>)}
-            <a href="#/cvlab" onClick={() => setMore(false)}><span className="more-ico"><FileText size={22} /></span>CV Lab</a>
-            <a href="#/core" onClick={() => setMore(false)}><span className="more-ico"><Award size={22} /></span>Core skills</a>
-            <a href="#/calendar" onClick={() => setMore(false)}><span className="more-ico"><CalendarDays size={22} /></span>Calendar</a>
             <button onClick={() => { setMore(false); openSearch(); }}><span className="more-ico"><SearchIcon size={22} /></span>Search</button>
           </div>
         </div>
