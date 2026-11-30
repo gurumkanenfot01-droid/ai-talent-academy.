@@ -1906,3 +1906,37 @@ details.card > summary::-webkit-details-marker { display: none; }
 .sys-list li > svg { flex: none; margin-top: 2px; }
 .sys-ok > svg { color: var(--ok); } .sys-bad > svg { color: var(--bad); } .sys-warn > svg { color: var(--warn); }
 .sys-bad b:first-child { color: var(--bad); }
+/* ---- Phone tidy-up: less scrolling, nothing covering the text ---- */
+@media (max-width: 700px) {
+  /* Ask AI becomes a small round button that doesn't cover text */
+  .ai-fab { width: 50px; height: 50px; padding: 0; justify-content: center; right: 12px; }
+  .ai-fab span { display: none; }
+  /* Page intro cards: thin photo strip, tighter text */
+  .page-hero { padding: 14px; gap: 12px; border-radius: 18px; }
+  .page-hero-img { aspect-ratio: auto; height: 110px; border-radius: 12px; }
+  .page-hero h1 { font-size: 1.45rem; line-height: 1.2; }
+  .page-hero p { font-size: .92rem; line-height: 1.5; margin: 6px 0 0; }
+  .page-hero-eyebrow { font-size: .7rem; }
+  .page-hero-stats { margin-top: 10px; }
+  /* Headings and spacing */
+  .page h1 { font-size: 1.55rem; }
+  h2 { font-size: 1.2rem; }
+  .card { padding: 14px; border-radius: 16px; }
+  .page { padding-bottom: 96px; }
+  .notice { font-size: .88rem; padding: 10px 12px; }
+  /* Home */
+  .dash-welcome h1 { font-size: 1.6rem; }
+  .dash-welcome p { font-size: .95rem; }
+  .stat .num, .dash-stat .num { font-size: 1.5rem; }
+}
+@media (max-width: 700px) {
+  .dash-welcome h1, .dash-head h1 { font-size: 1.6rem; }
+  .dash-stats { gap: 10px; }
+  .dash-stats > * { padding: 12px; }
+  .dash-stat-val { font-size: 1.5rem; margin: 4px 0 2px; }
+  .dash-stat-label, .dash-sub { font-size: .82rem; }
+  .dash-stat-ico { width: 32px; height: 32px; }
+  .dash-next { padding: 12px 14px; gap: 10px; }
+  .dash-next-t { font-size: .9rem; }
+  .ai-fab { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 88px); }
+}
