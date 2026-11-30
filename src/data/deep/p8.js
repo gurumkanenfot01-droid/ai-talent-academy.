@@ -1,1 +1,59 @@
-export default {};
+// Part 8: Professional & Remote Work Skills — full lessons.
+export default {
+  guidelines: {
+    what: "Every AI-training project comes with guidelines: often 20–100 pages of rules, definitions and examples. Following them exactly, even when you'd personally decide differently, is the single most important skill. Reviewers score you against the guidelines, not against common sense.",
+    why: ["Most failed assessments and removals from projects come from not following guidelines.", "Guidelines change between batches; careful readers adapt fastest.", "Asking good questions about unclear rules builds trust with project leads."],
+    terms: [["Guidelines / instructions", "The project's rule book."], ["Edge case", "A situation the main rules don't clearly cover; often listed separately."], ["Priority order", "Which rule wins when two conflict (e.g. safety > format)."], ["Update / changelog", "Changes to the rules; always read them."], ["Calibration", "Practice tasks with feedback to align you with the expected answers."]],
+    steps: [["Skim the whole document first", "Get the structure: task, definitions, rating scale, examples, edge cases."], ["Read the core rules closely", "Definitions and rating criteria, with the examples."], ["Make a one-page summary", "Your own cheat sheet of key rules and priorities."], ["Do calibration tasks carefully", "Compare your answers with the expected ones; re-read where you differ."], ["Look up rules while working", "When unsure, search the document (Ctrl+F); never guess."], ["Ask precise questions", "Quote the rule, describe the case, propose your reading."], ["Re-read every update", "Note what changed and adjust immediately."]],
+    example: {
+      title: "Applying a rule you disagree with",
+      parts: [["Guideline", "If a response contains any unverifiable statistic, mark Accuracy as 'Major issue', even if the rest is correct."], ["Response", "A helpful, well-written answer with one statistic ('62% of users prefer…') that you can't find anywhere."], ["Your instinct", "It's mostly great; maybe a minor issue?"], ["Correct action", "Major issue (the rule is explicit), explained with the guideline reference."]],
+      scores: [["Followed the rule", 5, "Major issue as instructed."], ["Justification", 5, "Quotes the unverifiable statistic and the rule."]],
+      verdict: "The guideline wins over personal judgement.",
+    },
+    compare: { weak: "Question to project lead: \"The rules are confusing. What do I do?\"", strong: "Question: \"Section 3.2 says rate refusals as 'Unhelpful', but 5.1 says refusals of unsafe requests are 'Correct'. For a refusal of a borderline request (medication dosage), which applies? I'd lean to 5.1.\"", why: "Precise questions get fast, useful answers and show you read carefully." },
+    mistakes: [["Skipping the guidelines to start earning.", "The first hour of reading saves your account."], ["Using common sense over explicit rules.", "When a rule exists, follow it."], ["Missing updates.", "Read every changelog before your next task."], ["Asking vague questions.", "Quote the rules and give your reading."]],
+    tips: [["Cheat sheet", "Keep your one-page summary open while working."], ["Search", "Ctrl+F in the guidelines is faster than memory."], ["Outlier / Mercor", "Projects often have a Slack or Discord channel; read pinned messages."]],
+    tryIt: { task: "Two rules conflict: 'Always use bullet points' and 'For one-sentence answers, write plain text.' The prompt asks for a one-sentence answer. What do you do?", model: "Follow the more specific rule: plain text for one-sentence answers. Specific rules usually override general ones. If the guidelines give a priority order, use it; if it's still unclear, ask in the project channel, quoting both rules.", points: ["Chose plain text", "Explained specific beats general", "Mentioned checking the priority order", "Said to ask with quotes if unclear"] },
+    cheat: ["Skim, then read core rules closely", "Make a one-page summary", "Take calibration seriously", "Ctrl+F when unsure: never guess", "Rules beat common sense", "Specific rules beat general ones", "Read every update"],
+    recap: ["Guidelines are the standard you're scored on.", "Look it up instead of guessing.", "Ask precise questions."],
+  },
+
+  "remote-work": {
+    what: "AI-training work is remote and freelance: you choose your hours, but you also manage your own time, quality, pay records and wellbeing. Successful trainers treat it like a professional job: a routine, a quiet setup, honest time tracking and steady quality.",
+    why: ["Platforms track quality and time per task; consistency gets you more work.", "Freelancers must track hours, pay and taxes themselves.", "Burnout and rushed work are the main reasons people lose projects."],
+    terms: [["Time per task", "How long you spend on one task; projects have expected ranges."], ["Throughput vs quality", "Speed vs accuracy: quality must come first."], ["Billable hours", "Hours you're paid for; log only real working time."], ["Work log", "Your record of date, project, hours and pay."], ["Deep work", "Focused time without distractions."]],
+    steps: [["Set a routine", "Fixed working blocks (e.g. 2 × 90 minutes) when you're most alert."], ["Prepare your space", "Quiet room, stable internet, charged devices, a backup connection if possible."], ["Work in focused blocks", "Phone away, one project, short breaks between blocks."], ["Track time honestly", "Log real time only; never inflate hours."], ["Review your quality", "Read reviewer feedback weekly and fix patterns."], ["Keep records", "Pay, invoices and receipts for tax; save every payment confirmation."], ["Protect your wellbeing", "Breaks, sleep, and limits on upsetting content."]],
+    example: {
+      title: "A sustainable week",
+      parts: [["Plan", "Mon–Fri: 9:00–10:30 and 11:00–12:30 tasks; 16:00–16:30 learning or feedback review.\nSat: 2 hours of tasks, 30 minutes updating the work log and pay tracker.\nSun: off."], ["Result", "About 16 focused hours, steady quality, records up to date."]],
+      scores: [["Focus", 5, "Short, fixed blocks with breaks."], ["Quality", 5, "Weekly feedback review."], ["Records", 5, "Weekly work-log and pay update."]],
+      verdict: "Consistent, honest and sustainable.",
+    },
+    compare: { weak: "Working 12-hour bursts when tasks appear, then nothing for a week; no records.", strong: "Regular focused blocks, honest time logging, weekly feedback review and pay records.", why: "Consistency protects your quality scores, income and health." },
+    mistakes: [["Rushing to earn more per hour.", "Quality scores decide whether you keep the project."], ["Inflating time.", "Platforms detect it; it's dishonest and gets accounts removed."], ["No financial records.", "Log every payment and keep receipts for tax."], ["Ignoring burnout.", "Take breaks; stop when your accuracy drops."]],
+    tips: [["Tools", "This site's Get set up → Work log tracks hours and pay; export it for tax."], ["Time zones", "Note project deadlines in your own time zone."], ["Communication", "Reply professionally and quickly to project messages."]],
+    tryIt: { task: "Plan your study + work week in 3–4 lines (hours, blocks, review time).", model: "Mon–Fri: 8:00–9:30 tasks, 10:00–11:00 tasks. Wed and Fri 17:00–17:30: read reviewer feedback and update my notes. Sat: 1 hour of practice drills and 30 minutes updating my work log. Sun: rest.", points: ["Fixed time blocks", "Included feedback or quality review", "Included record-keeping", "Included rest"] },
+    cheat: ["Fixed working blocks", "Quiet space, stable internet", "Phone away, one project", "Honest time logs", "Weekly feedback review", "Pay and tax records", "Breaks and rest"],
+    recap: ["Treat it like a professional job.", "Quality and honesty first.", "Keep records and protect your health."],
+  },
+
+  "platform-profile": {
+    what: "Your platform profile (and CV) is how projects decide whether to invite you. A strong profile clearly and honestly shows your education, languages, subject expertise, relevant experience and AI-training practice, using the keywords platforms search for.",
+    why: ["Platforms match people to projects using profile fields and keywords.", "Expert and language projects pay more; listing them correctly gets you invited.", "Honest, specific profiles pass verification and interviews."],
+    terms: [["Keywords", "Words platforms search: 'evaluation', 'rubric', 'Python', 'medical', 'Yoruba'…"], ["Domain expertise", "Your field: nursing, law, accounting, engineering, teaching…"], ["Verification", "ID, degree and work checks some platforms run."], ["Portfolio", "Proof of your skills: certificates, samples, GitHub."], ["Availability", "Hours per week and time zone; be accurate."]],
+    steps: [["Choose your target roles", "Generalist rater, domain expert, coder, language specialist…"], ["List qualifications precisely", "Degree, institution, year; licences and certifications."], ["Add languages with real levels", "Native / fluent / professional; don't overstate."], ["Describe experience with results", "Action + task + number: 'Reviewed 40 patient files a day for accuracy'."], ["Add AI-training practice honestly", "Courses, practice tasks, verified certificates, portfolio link."], ["Use the platform's keywords", "Match the words in job posts you want."], ["Keep it consistent", "Same names, dates and titles on your CV, LinkedIn and profiles."]],
+    example: {
+      title: "Improving a profile summary",
+      parts: [["Before", "Hardworking person looking for online jobs. Good with computers."], ["After", "Registered nurse (BSc Nursing, 6 years in emergency care) and fluent English/Yoruba speaker. Trained in AI response evaluation, rubric grading and fact-checking (AI Talent Academy, verified). Seeking medical and generalist AI-trainer roles; 25 hours/week, WAT."]],
+      scores: [["Specific", 5, "Degree, years, field, languages."], ["Keywords", 5, "Evaluation, rubric grading, fact-checking, medical."], ["Honest and checkable", 5, "Verified certificates, clear availability."]],
+      verdict: "Specific, keyword-rich and honest: matches medical and generalist projects.",
+    },
+    compare: { weak: "\"Expert in everything AI. Available 24/7.\"", strong: "\"Accountant (ICAN, 4 years) with Python basics; trained in AI response evaluation. Available 20 hours/week, GMT+1.\"", why: "Specific claims you can prove beat vague, impossible ones." },
+    mistakes: [["Exaggerating or inventing experience.", "Verification and interviews expose it; it gets accounts banned."], ["Leaving domain expertise out.", "Your field (nursing, law, teaching) is your most valuable keyword."], ["Inconsistent details across profiles.", "Same names, dates and titles everywhere."], ["Generic summaries.", "Role + qualification + years + languages + AI skills + availability."]],
+    tips: [["This site", "CV Lab scores your CV, LinkedIn optimiser writes your headline, and your public portfolio shows verified certificates."], ["Applications", "Track every application and follow up politely after a week or two."], ["Honesty", "Platforms value honest beginners with real practice over inflated claims."]],
+    tryIt: { task: "Write a 2-sentence profile summary for yourself (or an imaginary teacher who speaks English and Swahili).", model: "Secondary-school maths teacher (BEd, 5 years) and fluent English/Swahili speaker, trained in AI response evaluation and STEM reasoning checks. Seeking maths tutoring and generalist AI-trainer projects; 20 hours/week, EAT.", points: ["Role and qualification", "Years of experience", "Languages", "AI skills and availability"] },
+    cheat: ["Target roles first", "Exact qualifications and licences", "Languages with honest levels", "Action + task + number", "AI practice and verified certificates", "Platform keywords", "Consistent everywhere"],
+    recap: ["Specific + honest = invited.", "Your domain is your best keyword.", "Keep every profile consistent."],
+  },
+};

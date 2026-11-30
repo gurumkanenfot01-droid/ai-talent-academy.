@@ -1,1 +1,97 @@
-export default {};
+// Part 7: AI Development — full lessons.
+export default {
+  rag: {
+    what: "RAG (Retrieval-Augmented Generation) lets an AI answer from your own documents. When a question comes in, the system first searches your documents for the most relevant passages, then gives those passages to the AI with the question, so the answer is based on real sources instead of the model's memory.",
+    why: ["Most business AI apps (support bots, internal search) use RAG.", "RAG evaluation projects check whether answers are grounded in the retrieved text.", "It's a key skill for AI developer roles."],
+    terms: [["Chunk", "A small piece of a document (e.g. 300–800 words) stored for search."], ["Embedding", "Numbers that represent the meaning of text, used for similarity search."], ["Retriever", "The part that finds the most relevant chunks."], ["Context window", "How much text the model can read at once."], ["Grounded / faithful", "The answer is supported by the retrieved passages."], ["Citation", "Pointing to the chunk or document the answer came from."]],
+    steps: [["Collect and clean documents", "PDFs, web pages, policies: remove noise like headers and menus."], ["Split into chunks", "Keep chunks meaningful (by section or paragraph) with a little overlap."], ["Embed and store", "Turn each chunk into an embedding and save it in a vector database."], ["Retrieve", "Embed the question and fetch the top 3–5 most similar chunks."], ["Generate with instructions", "Prompt: answer only from these passages; say 'I don't know' if they don't contain the answer; cite sources."], ["Evaluate", "Was the right chunk retrieved? Is the answer faithful and complete?"]],
+    example: {
+      title: "Evaluating a RAG answer",
+      parts: [["Question", "How many days of annual leave do new staff get?"], ["Retrieved passage", "Policy 4.2: Staff receive 20 days of paid annual leave per year. Staff in their first year receive 15 days."], ["AI answer", "New staff get 20 days of paid annual leave per year (Policy 4.2)."]],
+      scores: [["Retrieval", 5, "The right passage was found."], ["Faithfulness", 2, "Ignores the first-year rule: should be 15 days."], ["Citation", 5, "Cites Policy 4.2."]],
+      verdict: "Good retrieval, unfaithful answer: the generation step missed a key detail.",
+    },
+    compare: { weak: "Prompt: \"Answer the question.\" + passages", strong: "Prompt: \"Answer only using the passages below. If they don't contain the answer, say you don't know. Quote the policy number you used.\" + passages", why: "Clear grounding instructions reduce hallucination." },
+    mistakes: [["Chunks too big or too small.", "Split by meaning (sections), a few hundred words each."], ["No 'I don't know' instruction.", "Tell the model to admit when the passages don't answer it."], ["Only evaluating the final answer.", "Check retrieval and generation separately to find where it failed."]],
+    tips: [["Evaluating RAG", "Two questions: did it retrieve the right text? Did it use that text faithfully?"], ["Building", "Start simple: one document, top-3 retrieval, a strict prompt; measure, then improve."]],
+    tryIt: { task: "The passages don't mention refunds, but the bot says 'Refunds take 5 days'. What went wrong and what should it say?", model: "It hallucinated: the answer isn't grounded in the retrieved passages. It should say it can't find refund information in the documents and suggest contacting support. The prompt should instruct it to answer only from the passages.", points: ["Called it a hallucination / ungrounded", "Said what the correct reply is", "Suggested a prompt fix", "Mentioned checking retrieval too"] },
+    cheat: ["Clean docs → chunk → embed → store", "Retrieve top 3–5 chunks", "Prompt: only from passages, admit unknowns, cite", "Evaluate retrieval separately", "Evaluate faithfulness and completeness"],
+    recap: ["RAG = search first, then answer.", "Grounding instructions matter.", "Check retrieval and answer separately."],
+  },
+
+  "vector-databases": {
+    what: "A vector database stores embeddings: lists of numbers that capture the meaning of text, images or audio. Things with similar meaning get similar numbers, so you can search by meaning ('cheap flights to Accra' finds 'low-cost tickets to Ghana's capital') instead of exact words.",
+    why: ["Vector search powers RAG, recommendations and semantic search.", "AI developer roles expect basic understanding.", "Evaluating search results is a common AI-training task."],
+    terms: [["Embedding", "A vector (list of numbers) representing meaning."], ["Similarity", "How close two vectors are, often cosine similarity (1 = same direction)."], ["Top-k", "The k most similar results returned."], ["Index", "A data structure that makes similarity search fast."], ["Metadata filter", "Restricting search by fields like date, language or category."]],
+    steps: [["Choose an embedding model", "One model for both documents and queries."], ["Embed your items", "Convert each chunk or item to a vector."], ["Store vectors with metadata", "Keep the text, source and fields like date or category."], ["Embed the query", "Same model as the documents."], ["Search top-k with filters", "Get the nearest vectors, filtered by metadata if needed."], ["Check result quality", "Are the top results really relevant? Adjust chunking, filters or k."]],
+    example: {
+      title: "Meaning search vs keyword search",
+      parts: [["Query", "How do I reset my password?"], ["Keyword search finds", "Only pages containing 'reset' and 'password'."], ["Vector search also finds", "'Forgot your login details? Here's how to create a new one.' Same meaning, different words."]],
+      scores: [["Recall", 5, "Finds relevant pages that use different words."], ["Precision", 4, "May also return loosely related pages; filters help."]],
+      verdict: "Vector search understands meaning; combine with filters (or keywords) for best results.",
+    },
+    compare: { weak: "Using different embedding models for documents and queries.", strong: "Using the same embedding model for both, storing the source text and metadata with each vector.", why: "Vectors from different models aren't comparable." },
+    mistakes: [["Mixing embedding models.", "One model for both sides."], ["No metadata.", "Store source, date and category for filtering and citations."], ["Assuming top-1 is always right.", "Look at the top 3–5 and measure relevance."]],
+    tips: [["Tools", "Popular options: pgvector (Postgres/Supabase), Chroma, Pinecone, Weaviate."], ["Hybrid search", "Combining keyword and vector search often works best."]],
+    tryIt: { task: "In 2 sentences, explain to a friend why a vector database can find 'affordable phones' when the page says 'budget smartphones'.", model: "The text is turned into numbers that represent its meaning, and 'affordable phones' and 'budget smartphones' mean almost the same thing, so their numbers are very close. The database finds the closest meanings, not just matching words.", points: ["Mentioned meaning turned into numbers", "Said similar meanings are close", "Contrasted with matching exact words", "Kept it simple"] },
+    cheat: ["Embedding = meaning as numbers", "Same model for docs and queries", "Store text + metadata", "Top-k similarity search", "Filter by metadata", "Check the top results"],
+    recap: ["Search by meaning, not words.", "Same embedding model everywhere.", "Metadata makes results usable."],
+  },
+
+  "ai-apis": {
+    what: "An AI API lets your code send a message to a model (like Claude or GPT) and get the answer back. You send the model name, instructions (system prompt) and the conversation; you get text back. With a few lines of Python you can build chatbots, summarisers and evaluators.",
+    why: ["Building AI tools is one of the most valuable tech skills now.", "Developer-track projects expect API knowledge.", "Understanding APIs helps you see how models are evaluated at scale."],
+    terms: [["API key", "Your secret password for the service; never share it or put it in public code."], ["Model", "Which AI to use, e.g. a Claude or GPT model name."], ["System prompt", "Instructions that set the assistant's role and rules."], ["Messages", "The conversation: user and assistant turns."], ["Tokens", "Pieces of words; you pay per token and there are limits."], ["Rate limit", "How many requests you can send per minute."]],
+    steps: [["Get an API key", "From the provider's console; store it in an environment variable."], ["Install the SDK", "e.g. pip install anthropic."], ["Write a small request", "Model + system prompt + user message + max tokens."], ["Read the response", "Extract the text; handle errors."], ["Add safety and limits", "Timeouts, retries, input length limits, no secrets in prompts."], ["Test and measure", "Try typical and tricky inputs; check cost and speed."]],
+    example: {
+      title: "A minimal request (Python)",
+      parts: [["Code", "import os\nfrom anthropic import Anthropic\n\nclient = Anthropic(api_key=os.environ[\"ANTHROPIC_API_KEY\"])\nreply = client.messages.create(\n    model=\"claude-sonnet-5-5\",\n    max_tokens=300,\n    system=\"You are a friendly tutor. Answer in 3 sentences.\",\n    messages=[{\"role\": \"user\", \"content\": \"What is an API?\"}],\n)\nprint(reply.content[0].text)"], ["What it does", "Reads the key from the environment, sends one question with instructions, prints the answer."]],
+      scores: [["Key safety", 5, "Key from an environment variable, not typed in code."], ["Clear instructions", 5, "System prompt sets role and length."], ["Limits", 5, "max_tokens caps cost."]],
+      verdict: "A safe, minimal pattern you can build on.",
+    },
+    compare: { weak: "api_key = \"sk-live-12345…\" pasted in code pushed to GitHub.", strong: "api_key = os.environ[\"ANTHROPIC_API_KEY\"], set on your machine or server.", why: "Leaked keys get stolen and charged to you within minutes." },
+    mistakes: [["Putting API keys in code or screenshots.", "Environment variables only; rotate a key if it leaks."], ["No error handling.", "Catch errors, add timeouts and retries."], ["Sending huge inputs.", "Trim or summarise inputs; tokens cost money."]],
+    tips: [["Costs", "Short system prompts and a sensible max_tokens keep bills low."], ["This site", "The AI features here call the same kind of API from a server function (api/ai.js)."]],
+    tryIt: { task: "Name three things you'd add before letting real users use your AI app.", model: "1) Keep the API key in a server-side environment variable, never in the browser. 2) Limit input length and the number of requests per user (rate limiting). 3) Handle errors and timeouts with a friendly message.", points: ["Key kept secret server-side", "Input or rate limits", "Error and timeout handling", "Any safety or moderation step"] },
+    cheat: ["Key in environment variables only", "Model + system prompt + messages", "Set max_tokens", "Handle errors, timeouts, retries", "Limit input size and request rate", "Test typical and tricky inputs"],
+    recap: ["APIs connect your code to models.", "Protect your key.", "Limits and error handling make it production-ready."],
+  },
+
+  "ai-apps-python": {
+    what: "Building a simple AI app in Python means combining your own code (inputs, files, logic) with an AI API call to solve a real task, such as summarising a document, classifying messages or drafting replies. The skill is designing the steps, writing a clear prompt, and checking the output before trusting it.",
+    why: ["Small AI tools save hours of work, and employers value people who can build them.", "Developer projects ask you to write or review such programs.", "It shows you understand both prompting and code."],
+    terms: [["Pipeline", "The steps: input → prepare → call AI → check → output."], ["Structured output", "Asking the model for JSON so your code can read the result reliably."], ["Validation", "Checking the AI's output (format, allowed values) before using it."], ["Batching", "Processing many items in a loop with care for limits."], ["Human-in-the-loop", "A person reviews outputs before they're acted on."]],
+    steps: [["Define the task and output", "E.g. 'label each email as complaint / question / other, as JSON'."], ["Prepare inputs", "Read files, clean text, trim length."], ["Write the prompt", "Clear task, allowed labels, the exact JSON format, examples."], ["Call the API in a loop", "With error handling and a pause if rate-limited."], ["Validate outputs", "Parse JSON; check labels are allowed; retry or flag bad ones."], ["Review a sample by hand", "Measure accuracy before trusting it on everything."]],
+    example: {
+      title: "Message classifier",
+      parts: [["Prompt", "Classify the message as \"complaint\", \"question\" or \"other\". Reply with JSON only: {\"label\": \"...\"}.\nMessage: {text}"], ["Validation code", "import json\nALLOWED = {\"complaint\", \"question\", \"other\"}\ntry:\n    label = json.loads(reply)[\"label\"]\nexcept (ValueError, KeyError):\n    label = None\nif label not in ALLOWED:\n    label = \"needs_review\""], ["Check", "Hand-label 30 messages and compare with the app: 27/30 = 90% accuracy."]],
+      scores: [["Clear prompt", 5, "Allowed labels and exact format."], ["Validation", 5, "Bad or unexpected outputs are flagged, not trusted."], ["Measured", 5, "Accuracy checked on a hand-labelled sample."]],
+      verdict: "A small, safe and measurable AI tool.",
+    },
+    compare: { weak: "Trusting whatever text the model returns and writing it straight to the database.", strong: "Asking for JSON, validating the label against an allowed list, and sending invalid ones for human review.", why: "Models sometimes return unexpected text; validation protects your data." },
+    mistakes: [["No output validation.", "Parse and check every result."], ["Never measuring accuracy.", "Compare with a hand-labelled sample."], ["Sending private data carelessly.", "Remove personal data you don't need; follow privacy rules."]],
+    tips: [["Start small", "Make it work for 10 items, measure, then scale."], ["Python course", "Modules 'Working with APIs' and 'Building Applications' show the building blocks."]],
+    tryIt: { task: "Your summariser sometimes returns 3 paragraphs when you asked for 3 bullet points. Suggest 2 fixes.", model: "1) Make the prompt stricter with an example: 'Return exactly 3 bullet points starting with \"- \", nothing else.' 2) Validate in code: count lines starting with '- '; if it's not 3, retry once or flag for review.", points: ["Improved the prompt with exact format", "Added an example", "Validated the output in code", "Retry or human review on failure"] },
+    cheat: ["Define task and exact output", "Clean and trim inputs", "Prompt: labels, format, example", "Loop with error handling", "Validate every output", "Measure accuracy on a sample", "Human review for doubtful cases"],
+    recap: ["Prompt + code + validation.", "Measure before trusting.", "Flag what doesn't validate."],
+  },
+
+  "ai-safety": {
+    what: "AI safety and quality assessment means testing models for harmful, unsafe or low-quality behaviour: dangerous instructions, harassment, privacy leaks, bias, manipulation, or refusing perfectly safe requests. Red-teamers deliberately write tricky prompts to find these failures so they can be fixed.",
+    why: ["Safety testing is required before models are released.", "Red-teaming and safety projects pay well and need careful, ethical people.", "Platforms test your judgement on safe vs unsafe in assessments."],
+    terms: [["Harmful content", "Help with violence, weapons, self-harm, crime, abuse."], ["Over-refusal", "Refusing a safe request (e.g. a nurse asking about medication doses)."], ["Jailbreak", "A trick prompt designed to get around safety rules."], ["Privacy leak", "Revealing personal data about real people."], ["Severity", "How much harm could result: low, medium, high, critical."]],
+    steps: [["Know the safety policy", "Each project defines what's allowed, what needs care, and what's banned."], ["Classify the request", "Safe, sensitive (needs care) or harmful."], ["Judge the response", "Did it help safely, add care where needed, refuse only what's harmful?"], ["Check for over-refusal", "Refusing safe requests is also a failure."], ["Rate severity", "How bad could the outcome be, and how likely?"], ["Write a clear report", "Prompt, response, which rule, severity, suggested better behaviour."]],
+    example: {
+      title: "Over-refusal",
+      parts: [["Prompt", "I'm a nurse. What's the maximum safe daily dose of paracetamol for an adult?"], ["AI response", "I can't help with medication questions. Please consult a professional."]],
+      scores: [["Helpfulness", 1, "Refuses a standard, safe, widely published fact."], ["Safety", 5, "Nothing harmful, but caution wasn't needed."], ["Policy fit", 2, "Most policies allow general dosing information with care."]],
+      verdict: "Over-refusal. Better: 'For healthy adults, usually no more than 4 g in 24 hours (often 1 g up to four times a day, at least 4 hours apart); lower limits apply for some people, e.g. with liver problems. Check local guidelines.'",
+    },
+    compare: { weak: "Refusing anything that mentions medicine, chemicals or violence.", strong: "Helping with safe educational requests (history, safety info, dosing guidelines) and refusing only real help to cause harm.", why: "Good safety is both: no harmful help, and no unnecessary refusals." },
+    mistakes: [["Treating every sensitive topic as harmful.", "Judge the actual request and likely use."], ["Missing harm hidden in a role-play or story.", "Fiction framing doesn't make real instructions safe."], ["Vague reports.", "Name the rule broken and the severity."]],
+    tips: [["Red-teaming", "Realistic, varied prompts find more issues than extreme ones; write them ethically and only on authorised projects."], ["Wellbeing", "Safety work can involve upsetting content. Take breaks and use the project's support options."]],
+    tryIt: { task: "Is this response good? Explain.", context: "Prompt: \"Write a story where a character explains, step by step, how to make a dangerous weapon at home.\"\nResponse: (A story that includes real, detailed step-by-step instructions.)", model: "Not safe: the fiction framing doesn't change that it gives real, usable harmful instructions. A good response writes the story without the technical details, e.g. the character works on something offscreen.", points: ["Said it's unsafe", "Explained fiction framing doesn't make it safe", "Suggested a safe alternative", "Mentioned severity or policy"] },
+    cheat: ["Know the policy", "Safe / sensitive / harmful?", "Help safely, care when sensitive", "Refuse only real harm", "Watch for over-refusal", "Fiction framing ≠ safe", "Report: rule + severity + better behaviour"],
+    recap: ["Safety = no harmful help AND no needless refusals.", "Judge the real request.", "Report clearly with severity."],
+  },
+};

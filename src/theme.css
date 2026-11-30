@@ -12,11 +12,11 @@
   --glow: 0 8px 22px rgba(91, 63, 224, .28);
   --shadow: 0 1px 2px rgba(26, 19, 54, .05), 0 8px 24px rgba(26, 19, 54, .06);
   /* step colours: strong (text/icons on light), soft (backgrounds), gradient (heroes) */
-  --learn: #0B7F7E; --learn-soft: #DDF7F4; --learn-grad: linear-gradient(135deg, #0F766E, #1D4ED8);
+  --learn: #0A6B6A; --learn-soft: #DDF7F4; --learn-grad: linear-gradient(135deg, #0F766E, #1D4ED8);
   --practice: #C2410C; --practice-soft: #FFEDDF; --practice-grad: linear-gradient(135deg, #C2410C, #BE185D);
   --tests: #BE185D; --tests-soft: #FDE4F0; --tests-grad: linear-gradient(135deg, #BE185D, #7C3AED);
   --interview: #6D28D9; --interview-soft: #EFE7FF; --interview-grad: linear-gradient(135deg, #6D28D9, #4338CA);
-  --hired: #15803D; --hired-soft: #DDF7E6; --hired-grad: linear-gradient(135deg, #15803D, #0F766E);
+  --hired: #116B33; --hired-soft: #DDF7E6; --hired-grad: linear-gradient(135deg, #15803D, #0F766E);
   --mission: #5B3FE0; --mission-soft: #EDE9FF; --mission-grad: linear-gradient(135deg, #6C47FF, #2563EB);
   --hero-grad: var(--grad);
 }

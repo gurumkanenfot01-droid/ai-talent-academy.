@@ -42,7 +42,7 @@ const proseOf = (sec) => [sec.title, ...sec.blocks.flatMap((b) => (b.t === "list
   .filter(Boolean).map((x) => String(x).replace(/\*\*([^*]+)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1")).join("\n");
 const textOf = (bs) => bs.map((b) => (Array.isArray(b.x) ? b.x.join(" ") : typeof b.x === "string" && b.t !== "code" ? b.x : "")).join(" ");
 
-function Sections({ skill }) {
+function Sections({ skill, plain = false }) {
   const secs = sections(skill.blocks);
   const used = new Set();
   return secs.map((sec, k) => {
@@ -56,7 +56,7 @@ function Sections({ skill }) {
     return (
       <section key={k} className="lesson-sec">
         {sec.title && <h2 className="lesson-h">{sec.title}</h2>}
-        {sec.title && !hasPicture && <LessonPhoto theme={theme} title={sec.title} seed={sec.title} height={190} />}
+        {sec.title && !hasPicture && !plain && <LessonPhoto theme={theme} title={sec.title} seed={sec.title} height={190} />}
         {sec.blocks.map((b, j) => <Block key={j} b={b} />)}
         {text.trim().split(/\s+/).length > 12 && <button className="btn sm explain-sec" onClick={() => openExplain(proseOf(sec))}><Lightbulb size={15} /> Explain this section line by line</button>}
         {shows && <SimpleExample theme={fresh ? theme : { ...theme, example: null }} title={sec.title || skill.title} text={text.slice(0, 2500)} />}
@@ -177,7 +177,7 @@ export default function Skill({ id }) {
           <DeepLesson lesson={DEEP[skill.id]} />
           <details className="dl-extra" open={skill.blocks.some((b) => b.t === "code" || b.t === "flow")}>
             <summary>{skill.blocks.some((b) => b.t === "code") ? "Runnable examples and extra notes" : "Extra notes (the short version)"}</summary>
-            <div className="lesson-body"><Sections skill={skill} /></div>
+            <div className="lesson-body"><Sections skill={skill} plain /></div>
           </details>
         </>
       ) : (
