@@ -527,3 +527,4 @@ body[data-route="welcome"] .ai-fab { display: none; }
 .earn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; }
 .earn-src a { display: inline-flex; gap: 4px; align-items: center; }
 .earn-src { line-height: 1.8; }
+.section li a:not(.btn), .card li a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }
