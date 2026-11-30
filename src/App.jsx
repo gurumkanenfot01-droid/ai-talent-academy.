@@ -17,6 +17,7 @@ import LiveTest from "./components/LiveTest.jsx";
 import Groups from "./screens/hub/Groups.jsx";
 import Ask from "./screens/hub/Ask.jsx";
 import Leaderboard from "./screens/Leaderboard.jsx";
+import Earnings from "./screens/Earnings.jsx";
 import { totalXp, weekXp, weekStart } from "./lib/xp.js";
 import { useStore, setKit } from "./lib/store.js";
 import { ProfileEditor, PublicProfile } from "./screens/Profile.jsx";
@@ -71,11 +72,11 @@ function useTheme() {
   return [dark, () => setTheme(dark ? "light" : "dark")];
 }
 
-const CAREER = ["career", "cv", "certificates", "pictures", "cvlab", "credits", "hired", "linkedin", "setup", "pathway", "profile"];
+const CAREER = ["career", "cv", "certificates", "pictures", "cvlab", "credits", "hired", "linkedin", "setup", "pathway", "profile", "earnings"];
 // Which step of the journey a page belongs to (sets its colour)
 const STEP_OF = { classroom: "learn", modules: "learn", python: "learn", skill: "learn", core: "learn", practice: "practice", assessments: "tests",
   interviews: "interview", interview: "interview", hired: "hired", cvlab: "hired", cv: "hired", linkedin: "hired", pathway: "hired", setup: "hired",
-  certificates: "hired", career: "hired", profile: "hired", bootcamp: "mission", program: "mission" };
+  certificates: "hired", career: "hired", profile: "hired", earnings: "hired", bootcamp: "mission", program: "mission" };
 const INTERVIEWS = ["interviews", "interview"];
 const CLASSROOM = ["classroom", "modules", "python", "skill", "core"];
 const COMMUNITY = ["community", "calendar", "members", "groups", "ask", "leaderboard"];
@@ -128,6 +129,7 @@ export default function App() {
     case "groups": page = <Groups route={route} />; break;
     case "ask": page = <Ask />; break;
     case "leaderboard": page = <Leaderboard />; break;
+    case "earnings": page = <Earnings />; break;
     case "p": page = <PublicProfile key={route[1]} slug={route[1] || ""} />; break;
     case "cvlab": page = route[1] === "samples" ? <SampleCvs /> : <CvLab />; break;
     case "bootcamp": page = <Bootcamp route={route} />; break;

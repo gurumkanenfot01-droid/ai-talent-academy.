@@ -520,3 +520,10 @@ body[data-route="welcome"] .ai-fab { display: none; }
 .lb-n { font-weight: 800; color: var(--muted); }
 .lb-xp { white-space: nowrap; }
 .home-badges a.hb-link { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 99px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); font-size: .82rem; font-weight: 700; color: #fff; text-decoration: none; }
+/* ---- Earnings ---- */
+.earn-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; margin-top: 10px; }
+.earn-row { display: grid; gap: 4px; align-content: start; }
+.earn-pay { font-weight: 700; color: var(--hired); line-height: 1.5; }
+.earn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.earn-src a { display: inline-flex; gap: 4px; align-items: center; }
+.earn-src { line-height: 1.8; }
