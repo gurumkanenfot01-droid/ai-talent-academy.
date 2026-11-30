@@ -508,6 +508,9 @@ async function runChecks(auth) {
   ]);
   const bad = tables.find((t) => t.error);
   add("Database update (admin.sql)", bad ? "bad" : "ok", bad ? `Missing: ${bad.error.message}` : "All admin tables are there.", "Run supabase/admin.sql once in Supabase → SQL Editor → Run.");
+  const extra = await Promise.all(["certificates", "public_profiles", "study_groups", "qa_questions", "buddy_board"].map((t) => supa.from(t).select("*", { count: "exact", head: true })));
+  const badX = extra.find((t) => t.error);
+  add("Database update 2 (features.sql)", badX ? "bad" : "ok", badX ? `Missing: ${badX.error.message}` : "Certificates, portfolios, study groups and Ask a teacher are ready.", "Run supabase/features.sql once in Supabase → SQL Editor → Run.");
   const bucket = await supa.storage.from("lectures").list("", { limit: 1 });
   add("Video upload storage", bucket.error ? "bad" : "ok", bucket.error ? bucket.error.message : "The 'lectures' storage is ready.", "Run supabase/admin.sql (it creates the storage).");
   const pub = String(import.meta.env.VITE_SUPABASE_ANON_KEY || "");

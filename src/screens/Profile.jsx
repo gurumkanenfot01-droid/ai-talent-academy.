@@ -114,7 +114,7 @@ export function PublicProfile({ slug }) {
   useEffect(() => { getProfileBySlug(slug).then((p) => setS({ p }), (e) => setS({ error: e.message })); }, [slug]);
   if (s.loading) return <div className="page narrow muted"><Loader2 size={16} className="spin" /> Loading profile…</div>;
   if (s.error) return <div className="page narrow notice bad">Could not load this profile: {s.error}</div>;
-  if (!s.p) return <div className="page narrow card">This profile doesn't exist or is private.</div>;
+  if (!s.p) return <div className="page narrow card"><h1 className="h3like">Profile not found</h1><p className="muted" style={{ margin: "6px 0 0" }}>This profile doesn't exist or is private.</p></div>;
   const d = s.p.data || {};
   const show = d.show || {};
   const initials = (d.name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();

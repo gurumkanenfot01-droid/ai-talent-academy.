@@ -326,3 +326,37 @@ body[data-route="welcome"] .ai-fab { display: none; }
 .pf-url { display: block; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); overflow-wrap: anywhere; font-size: .85rem; }
 .pf-prefix { white-space: nowrap; }
 @media (max-width: 600px) { .pf-hero { flex-direction: column; text-align: center; padding: 20px; } .pf-meta { justify-content: center; } }
+
+/* ---- Study groups, buddies, Ask a teacher ---- */
+.seg-tabs > a.on { background: var(--surface); color: var(--step, var(--brand)); box-shadow: 0 2px 8px rgba(26, 19, 54, .10); }
+.grp-card { display: grid; gap: 10px; align-content: start; }
+.grp-card .btn { width: fit-content; }
+.grp-head { display: flex; gap: 12px; align-items: center; color: var(--text); text-decoration: none; }
+.grp-head b, .grp-head .small { display: block; }
+.grp-ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--grad); color: #fff; flex: none; }
+.grp-ico.big { width: 56px; height: 56px; border-radius: 18px; }
+.grp-top { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.grp-members { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.grp-chat { display: grid; gap: 12px; }
+.grp-msgs { display: grid; gap: 10px; max-height: 55vh; overflow-y: auto; padding: 4px; }
+.grp-msg { display: flex; gap: 8px; align-items: flex-start; }
+.grp-msg.mine { flex-direction: row-reverse; }
+.grp-bubble { max-width: 78%; padding: 8px 12px; border-radius: 16px; background: var(--surface-2); }
+.grp-msg.mine .grp-bubble { background: var(--brand-soft); }
+.grp-bubble p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.buddy.mine { border-color: var(--brand); }
+.ask-filters { gap: 6px; }
+.ask-q { padding: 14px 16px; }
+.ask-q.done { border-left: 4px solid var(--hired); }
+.ask-head { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: none; color: var(--text); padding: 0; }
+.ask-head b, .ask-head .small { display: block; }
+.ask-ok { color: var(--hired); flex: none; } .ask-wait { color: var(--practice); flex: none; }
+.ask-a { display: flex; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); }
+.ask-a.teacher { background: var(--hired-soft); }
+.grp-top > .grow { min-width: 0; flex: 1 1 220px; }
+.grp-members > span { display: inline-flex; }
+@media (max-width: 600px) {
+  .grp-top { display: grid; grid-template-columns: 56px 1fr; }
+  .grp-top > .row { grid-column: 1 / -1; }
+}
+.check a, .notice a { text-decoration: underline; text-underline-offset: 2px; }

@@ -1,4 +1,4 @@
-import { MessagesSquare, GraduationCap, CalendarDays, Users, X, Loader2 } from "lucide-react";
+import { MessagesSquare, GraduationCap, CalendarDays, Users, X, Loader2, UsersRound, HelpCircle } from "lucide-react";
 import { useEffect } from "react";
 import { cloudEnabled } from "../../lib/supa.js";
 import { useAuth } from "../../lib/auth.js";
@@ -8,7 +8,7 @@ import { levelOf } from "../../community/levels.js";
 export const COLORS = ["teal", "violet", "orange", "pink", "blue", "green", "indigo", "amber"];
 
 export function HubTabs({ on }) {
-  const tabs = [["community", "Community", MessagesSquare], ["classroom", "Classroom", GraduationCap], ["calendar", "Calendar", CalendarDays], ["members", "Members", Users]];
+  const tabs = [["community", "Community", MessagesSquare], ["groups", "Study groups", UsersRound], ["ask", "Ask a teacher", HelpCircle], ["calendar", "Calendar", CalendarDays], ["members", "Members", Users], ["classroom", "Classroom", GraduationCap]];
   return (
     <div className="hub-tabs" role="navigation" aria-label="Community sections">
       {tabs.map(([r, label, I]) => <a key={r} href={`#/${r}`} className={on === r ? "on" : ""}><I size={16} />{label}</a>)}

@@ -74,5 +74,11 @@ If you set up Supabase **before** this feature existed, run `supabase/admin.sql`
 
 **Optional: invite emails and permanent deletes.** In Supabase open **Project Settings → API** and copy the **service_role** secret key. In Vercel open **Settings → Environment Variables**, add `SUPABASE_SERVICE_ROLE_KEY` with that value and **Redeploy**. Keep this key secret: never paste it anywhere else. Without it, "Remove" blocks the account instead of deleting it, and you share the sign-up link yourself.
 
+## 8. Certificates, portfolios, study groups and Ask a teacher
+If you set up Supabase before these features existed, run `supabase/features.sql` once (SQL Editor → New query → paste → Run). New setups get it from `setup-all.sql`. Then **Teacher admin → Settings → System check** should show "Database update 2" in green.
+- **Verified certificates:** each earned certificate gets a code, a QR code and a public Verify page (`#/verify/<code>`), plus "Add to LinkedIn". Teachers can revoke one from the student's page in Teacher admin.
+- **Public profile:** learners build a portfolio at `#/profile` and share `#/p/<their-link>`.
+- **Study groups** (`#/groups`) with a group chat, a **study-buddy board**, and **Ask a teacher** (`#/ask`), where a teacher's answer marks the question answered.
+
 ## Learners
 Share the link. They create an account to save progress online, or just start learning (progress is then kept on that device only).
