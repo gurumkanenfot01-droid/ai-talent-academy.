@@ -1,6 +1,8 @@
 // Download a CV as Word (.docx), PDF or plain text. Everything is built on the device.
 import { zipSync, strToU8 } from "fflate";
 
+const KNOWN_HEADING = /^((professional|career|personal) )?(summary|profile|about me|objective|statement)|^((work|professional|relevant) )?(experience|employment( history)?|work history|career history)|^(education|academic background|qualifications|(core |key |technical )?skills( (and|&) tools)?|competencies|tools|certifications?|certificates|courses|training|licen[cs]es|languages?|projects?|research|publications|(key )?achievements|accomplishments|awards|volunteering|volunteer experience|interests|references|ai[- ]training (experience|projects))\s*:?$/i;
+
 // Turn the fixed CV text into blocks: name, contact lines, headings, paragraphs, bullets.
 export function toBlocks(text) {
   const lines = text.replace(/\r/g, "").split("\n");
@@ -9,8 +11,8 @@ export function toBlocks(text) {
   for (const raw of lines) {
     const l = raw.trim();
     if (!l) { blocks.push({ t: "gap" }); continue; }
-    const heading = l.length < 45 && l === l.toUpperCase() && /[A-Z]/.test(l) && !/[.@]/.test(l);
-    if (heading) { seenHeading = true; section = l; blocks.push({ t: "h", text: l }); continue; }
+    const heading = (l.length < 45 && l === l.toUpperCase() && /[A-Z]/.test(l) && !/[.@]/.test(l)) || KNOWN_HEADING.test(l);
+    if (heading) { seenHeading = true; section = l.replace(/:$/, "").toUpperCase(); blocks.push({ t: "h", text: section }); continue; }
     if (!seenHeading) { blocks.push({ t: blocks.some((b) => b.t === "name") ? "contact" : "name", text: l }); continue; }
     if (/^[•\-*]\s+/.test(l)) blocks.push({ t: "li", text: l.replace(/^[•\-*]\s+/, "") });
     else blocks.push({ t: "p", text: l, role: /EXPERIENCE|PROJECT|RESEARCH|EMPLOYMENT|HISTORY/.test(section) && l.length < 110 && !/[.!?]$/.test(l) && !/^[A-Z][^:]{1,30}:\s/.test(l) });

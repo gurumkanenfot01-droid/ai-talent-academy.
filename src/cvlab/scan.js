@@ -153,7 +153,7 @@ export function scanCv(text, target) {
 export function analyseStrict(text, target) {
   const s = scanCv(text, target);
   const r = s.report;
-  const verdict = s.score >= READY ? "Ready to send: it meets the standard platforms expect." : s.score >= 75 ? `Close: ${s.toReady} more points to reach ${READY}. Use Scan & optimise.` : `Not ready yet: ${s.toReady} points to ${READY}. Use Scan & optimise to fix it step by step.`;
+  const verdict = s.score >= READY ? "Ready to send: it meets the standard platforms expect." : s.score >= 75 ? `Close: ${s.toReady} more points to reach ${READY}. Open "2 · Fix & download".` : `Not ready yet: ${s.toReady} points to ${READY}. Open "2 · Fix & download" to fix it step by step.`;
   r.quality = { overall: s.score, summary: verdict, bands: s.categories.map((c) => ({ name: c.name, score: c.score, note: c.checks.filter((x) => !x.ok).map((x) => x.label).join(" · ") || "All checks passed." })) };
   r.version = 3;
   r.target = s.role;

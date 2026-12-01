@@ -99,7 +99,7 @@ function Overview({ r, go }) {
       <section className="card cv-cta">
         <Wand2 size={22} />
         <div className="grow"><b>{r.quality.overall >= 90 ? "Your CV is ready. Keep polishing or download it" : `Optimise your CV to 90+ (now ${r.quality.overall})`}</b><div className="small muted">Live line-by-line scan, one-click fixes, guided additions for what's missing, then download Word or PDF.</div></div>
-        <button className="btn primary" onClick={() => go("edit")}>Scan & optimise <ArrowRight size={15} /></button>
+        <button className="btn primary" onClick={() => go("edit")}>Fix & download <ArrowRight size={15} /></button>
       </section>
       <Card icon={Sparkles} title="CV overview" speakText={r.overview}>
         <p style={{ margin: 0 }}>{r.overview}</p>
@@ -125,7 +125,7 @@ function Overview({ r, go }) {
       </Card>}
       <Card icon={Wrench} title="Your top fixes">
         {r.improvements.slice(0, 3).map((i) => <div key={i.title} className="fb-note mid"><Lightbulb size={16} /><span><b>{i.title}.</b> {i.detail}</span></div>)}
-        {fails.length > 0 && <button className="btn primary" style={{ width: "fit-content" }} onClick={() => go("fix")}>See all {fails.length} checklist items and bullet rewrites <ArrowRight size={16} /></button>}
+
       </Card>
     </>
   );
@@ -266,7 +266,7 @@ export function CvGuide() {
   );
 }
 
-const TABS = [["overview", "Overview", LayoutDashboard], ["edit", "Scan & optimise", Wand2], ["learn", "Learn your CV", GraduationCap], ["fix", "Checklist", Wrench], ["evidence", "Skills & evidence", Sparkles], ["roles", "Role match", Target], ["guide", "CV guide", BookMarked]];
+const TABS = [["overview", "1 · Your score", LayoutDashboard], ["edit", "2 · Fix & download", Wand2], ["evidence", "3 · Skills & roles", Target], ["learn", "4 · Prepare to talk about it", GraduationCap]];
 
 function Report({ version }) {
   const r = version.report;
@@ -277,13 +277,10 @@ function Report({ version }) {
       <nav className="cv-tabs" role="tablist">
         {TABS.map(([id, label, I]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}><I size={15} /> {label}</button>)}
       </nav>
-      {tab === "overview" && <><Overview r={r} go={go} /><Suggestions version={version} report={r} /></>}
+      {tab === "overview" && <><Overview r={r} go={go} /><FixIt r={r} /><Suggestions version={version} report={r} /></>}
       {tab === "edit" && <CvEditor key={version.id} version={version} />}
       {tab === "learn" && <LearnCv text={version.draft?.text || version.text} />}
-      {tab === "fix" && <FixIt r={r} />}
-      {tab === "evidence" && <Evidence r={r} />}
-      {tab === "roles" && <RoleMatch r={r} />}
-      {tab === "guide" && <CvGuide />}
+      {tab === "evidence" && <><Evidence r={r} /><RoleMatch r={r} /></>}
     </>
   );
 }
@@ -325,10 +322,13 @@ export default function CvLab() {
 
   return (
     <div className="page narrow">
-      <PageHero eyebrow="CV Intelligence Lab" title="Make your CV ready for AI-training platforms" photo="prompt" accent="coral"
-        text="An honest, evidence-based report: a score, a checklist of what platforms expect, stronger versions of your weak bullets, best-matching roles and readiness for Mercor-, Handshake-, Outlier- and micro1-style platforms." />
+      <PageHero eyebrow="Step 5 · Get hired · CV Lab" title="Make your CV ready for AI-training platforms" photo="prompt" accent="coral"
+        text="Upload your CV and get an honest score, the exact fixes platforms expect, a cleanly formatted improved CV to download, and the roles you match." />
+      <ol className="cv-how" aria-label="How CV Lab works">
+        {[["Upload", "PDF, Word, photo or text"], ["See your score", "and the top fixes"], ["Fix & download", "Word or PDF, ready at 90+"], ["Prepare", "to explain every line in interviews"]].map(([t, d], i) => <li key={t} className={!primary && i === 0 || primary && i === 1 ? "on" : ""}><b>{i + 1}</b><span><strong>{t}</strong><span className="small muted">{d}</span></span></li>)}
+      </ol>
       <div className="row wrap"><a className="btn sm primary" href="#/cvlab/samples">12 sample CVs, line by line</a><a className="btn sm" href="#/cv">My CV builder</a><button className="btn sm" onClick={() => setShowGuide(!showGuide)}><BookMarked size={14} /> {showGuide ? "Hide" : "Read"} the CV guide</button>{!primary && <button className="btn sm" onClick={() => setLearn(!learn)}><GraduationCap size={14} /> Learn about CVs</button>}</div>
-      {showGuide && !primary && <CvGuide />}
+      {showGuide && <CvGuide />}
       {learn && !primary && <LearnCv text="" />}
 
       {scanning && <CvScanner version={scanning} onDone={() => { addVersion(scanning); setScanning(null); setViewId(null); }} />}

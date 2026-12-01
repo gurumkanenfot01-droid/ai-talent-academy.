@@ -192,6 +192,21 @@ export function analyseCv(rawText) {
       roles.push({ line: i, titleLine, start, end, current: !!m[6], title: title.replace(/\s*[|,]\s*$/, "").slice(0, 140) });
     }
   });
+  // Single-date roles in the experience section ("Data Entry Intern, Jumia, 2020" or "Intern | June 2020")
+  const SINGLE = new RegExp(`(?:^|[\\s,|–—(-])${POINT}\\s*\\)?\\s*$`, "i");
+  lines.forEach((line, i) => {
+    if (roles.some((r) => r.line === i)) return;
+    const u = units.find((x) => x.line === i);
+    if (!u || u.section !== "experience" || isHeading(line) || BULLET_ONLY.test(line) || /^[•●▪◦\-*–·>■□➢✓✔]/.test(line) || line.length > 140) return;
+    const m = line.match(SINGLE);
+    if (!m) return;
+    const start = toMonth([m[1], m[2], m[3], m[4], m[5]]);
+    if (start == null) return;
+    const title = clean(line.slice(0, m.index).replace(/[|,–—(-]+\s*$/, ""));
+    if (title.length < 3 || ACTION.test(title)) return;
+    const yearOnly = !m[1] && !m[3];
+    roles.push({ line: i, titleLine: i, start, end: yearOnly ? start + 11 : start, current: false, title: title.slice(0, 140) });
+  });
   roles.sort((a, b) => a.line - b.line);
   roles.forEach((r, k) => {
     const nextRole = roles[k + 1]?.titleLine ?? lines.length;
@@ -433,7 +448,7 @@ export function analyseCv(rawText) {
   const metricUnits = units.filter((u) => !u.aspiration && ["experience", "achievements", "summary", "projects"].includes(u.section) && !/@|\+?\d{3}[\s-]?\d{3}[\s-]?\d{4}/.test(u.text) && /\d+\s?%|\bfrom \d|\b\d{1,3}(,\d{3})+\b|\b\d{2,}\s+(tasks|hours|raters|people|students|patients|items|responses|records|messages|images)/i.test(u.text)).slice(0, 3).map((u) => quoteOf(u.text).replace(/\.$/, ""));
   const top = aiShown.slice(0, 5).map((s) => s.name.toLowerCase());
   const overview = [
-    headline ? `${headline.split("|")[0].trim()}.` : sumUnits[0] ? `${quoteOf(sumUnits[0].text).split(/(?<=[.!?])\s/)[0].slice(0, 160).replace(/[.]?$/, ".")}` : nameLine ? `CV of ${nameLine}.` : "",
+    headline ? `${headline.split("|")[0].trim()}.` : jobs[0]?.title ? `${nameLine ? `${nameLine}: ` : ""}${jobs.slice().sort((a, b) => (b.current - a.current) || ((b.end ?? 0) - (a.end ?? 0)))[0].title.split(/\s*(?:,|\||·)\s*/)[0]}.` : nameLine ? `CV of ${nameLine}.` : "",
     totalMonths ? ` The CV shows about ${Math.round(totalMonths / 12) || "<1"} year(s) of work experience across ${jobs.length} role(s)${aiMonths ? `, including ${yrs(aiMonths)} in AI-training or annotation work` : ""}.` : jobs.length ? ` ${jobs.length} role(s) are listed.` : " No dated work history was found.",
     top.length ? ` The strongest evidence is for ${top.join(", ")}.` : " There is little direct evidence of AI-training work yet.",
     metricUnits.length ? ` Measurable results include: ${metricUnits.join("; ")}.` : " Adding measurable results would strengthen it.",
@@ -443,6 +458,7 @@ export function analyseCv(rawText) {
   return {
     version: 2, generatedAt: Date.now(), engine: "local",
     person: { name: nameLine || null, headline, email: !!email, phone: !!phone, linkedin: !!linkedin, github: !!github, location },
+    jobs: jobs.map((j) => ({ title: j.title, current: j.current, start: j.start, end: j.end })),
     stats: { roles: jobs.length, qualifications: qualifications.length, words: totalWords, years: totalMonths ? +(totalMonths / 12).toFixed(1) : null, languages },
     overview,
     strengths: capabilities.filter((c) => c.level !== "Not shown").map((c) => ({ name: c.name, text: `${c.level} evidence: ${c.evidence.join(" ")}` })),

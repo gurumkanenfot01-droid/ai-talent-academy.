@@ -222,7 +222,20 @@ export function applyRewrites(cv, rewrites = []) {
 }
 
 // Tailor for a role: headline from evidenced skills only, and the most relevant bullets first.
-export function tailor(cv, role) {
+
+// The person's real job title (latest/current role), cut to the title part only: "Customer Service Officer".
+export function currentTitle(report) {
+  const js = (report.jobs || []).slice().sort((a, b) => (b.current - a.current) || ((b.end ?? 0) - (a.end ?? 0)));
+  const t = (js[0]?.title || "").split(/\s*(?:,|\||·| at | - | – | — )\s*/)[0].trim();
+  return t && t.length <= 60 ? t : "";
+}
+// Has the person actually held a role like the target? Only then may the CV use the target as a title.
+export function heldRole(report, roleName) {
+  const key = (roleName || "").toLowerCase().replace(/\s*\(.*\)$/, "").split(/[^a-z]+/).filter((w) => w.length > 3 && !["specialist", "professional", "expert"].includes(w));
+  return (report.jobs || []).some((j) => { const t = (j.title || "").toLowerCase(); return key.length && key.filter((w) => t.includes(w)).length >= Math.min(2, key.length); });
+}
+
+export function tailor(cv, role, report) {
   if (!role) return [];
   const words = [role.name, ...role.demonstrate].join(" ").toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3);
   const score = (t) => words.reduce((a, w) => a + (t.toLowerCase().includes(w) ? 1 : 0), 0);
@@ -233,7 +246,11 @@ export function tailor(cv, role) {
     for (const it of s.items) { if (it.kind === "bullet") run.push(it); else { flush(); out.push(it); } }
     flush(); s.items = out;
   }
-  const headline = [role.name, ...role.demonstrate.slice(0, 3)].join(" | ");
+  // Honest headline: your real title, your proven skills, and the role you're targeting (never claim a title you haven't held).
+  const roleShort = role.name.replace(/\s*\(.*\)$/, "");
+  const held = report ? heldRole(report, role.name) : true;
+  const now = report ? currentTitle(report) : "";
+  const headline = held || !now ? [roleShort, ...role.demonstrate.slice(0, 2)].join(" | ") : [now, ...role.demonstrate.slice(0, 2), `Open to ${roleShort} roles`].join(" | ");
   const idx = cv.top.findIndex((l, k) => k > 0 && l.includes("|") && !/@|\d{5,}/.test(l));
   if (idx > 0) cv.top[idx] = headline; else cv.top.splice(Math.min(1, cv.top.length), 0, headline);
   return [`Tailored for ${role.name}: a new headline using skills your CV already proves (${role.demonstrate.slice(0, 3).join(", ")}), and the most relevant bullets moved to the top of each role.`];
@@ -246,7 +263,7 @@ export function runFixes(text, ids, { report, role } = {}) {
   const changes = [];
   for (const id of ids) {
     if (id === "rewrites") changes.push(...applyRewrites(cv, report?.rewrites));
-    else if (id === "tailor") changes.push(...tailor(cv, role));
+    else if (id === "tailor") changes.push(...tailor(cv, role, report));
     else if (FIXES[id]) changes.push(...FIXES[id].run(cv));
   }
   return { text: renderCv(cv), changes };
@@ -326,12 +343,17 @@ export function writeSummary(text, report, roleName) {
   const tools = report.technical.slice(0, 3).map((t) => t.name);
   const result = text.split("\n").map((l) => l.replace(/^[•\-*]\s+/, "").trim()).find((l) => /\bfrom\s+\d[\d.,]*%?\s+to\s+\d|\d+\s?%/.test(l) && l.split(/\s+/).length <= 28 && !/\[/.test(l));
   const y = yrs ? (yrs - Math.floor(yrs) >= 0.3 ? `over ${Math.max(1, Math.floor(yrs))} year${Math.floor(yrs) > 1 ? "s" : ""}` : `${Math.max(1, Math.floor(yrs))} year${Math.floor(yrs) > 1 ? "s" : ""}`) : null;
-  const s1 = `${roleName || "AI training professional"} with ${y ? `${y} of experience` : "hands-on experience"}${domain ? ` in ${lc(domain)}` : ""}.`;
-  const s2 = skills.length ? `Experienced in ${list(skills)}${tools.length ? `, using ${list(tools)}` : ""}.` : "";
+  const held = heldRole(report, roleName);
+  const now = currentTitle(report);
+  const who = held ? roleName : now || "Professional";
+  const strengths = report.transferable.slice(0, 3).map((x) => lc(x.name));
+  const s1 = `${who} with ${y ? `${y} of experience` : "hands-on experience"}${domain ? ` in ${lc(domain)}` : ""}.`;
+  const s2 = skills.length ? `Experienced in ${list(skills)}${tools.length ? `, using ${list(tools)}` : ""}.` : strengths.length || tools.length ? `Strengths include ${list([...strengths, ...tools].slice(0, 4))}.` : "";
   const s3 = result ? `Recent result: ${lc(result).replace(/\.?$/, ".")}` : "";
+  const s4 = !held && roleName ? `Now seeking ${roleName.replace(/\s*\(.*\)$/, "")} and AI-training work, bringing careful attention to detail and clear written communication.` : "";
   const s = ensure(cv, "summary");
   const had = s.items.length > 0;
-  s.items = [{ text: [s1, s2, s3].filter(Boolean).join(" "), kind: "para" }];
+  s.items = [{ text: [s1, s2, s3, s4].filter(Boolean).join(" "), kind: "para" }];
   cv.sections.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
   return { text: renderCv(cv), changes: [had ? "Rewrote the summary in 2–3 sentences using only facts from your CV." : "Added a 2–3 sentence summary built only from facts in your CV."] };
 }
