@@ -85,6 +85,8 @@ export function buildFromCv(text, target, n = 8) {
   const name = (r.person.name || "").split(/\s+/)[0] || "";
   const qs = [];
   const at = (j) => `${j.title}${j.company ? ` at ${j.company}` : ""}`;
+  // "As Data Annotator at X" — or a safe wording when the CV line had no job title
+  const lead = (j) => (j.title ? `As ${at(j)}` : j.company ? `In your role at ${j.company}` : "In a previous role");
 
   // 1. intro, anchored in their latest role
   const j0 = jobs[0];
@@ -104,9 +106,9 @@ export function buildFromCv(text, target, n = 8) {
   for (const { j, b } of picked.slice(0, 3)) {
     const improvement = /(from\s+\d|\d+\s?%|increas|reduc|improv|raised|cut|saved|grew|lower)/i.test(b);
     const volume = !improvement && /\d/.test(b);
-    qs.push({ kind: "story", cat: "Experience", text: `As ${at(j)}, your CV says: “${b.replace(/\.$/, "")}.” ${improvement ? "Walk me through exactly how you did that. How did you measure the result, and what did you personally change?" : volume ? "How did you manage that volume while keeping quality high, and how was your work checked?" : "Tell me about a specific time you did this. What was the situation, what did you do, and what was the result?"}`,
-      why: `Your CV claims this as ${at(j)}.`, points: improvement ? [OWN, HOW, MEASURE, RESULT] : volume ? [OWN, HOW, QUAL] : [OWN, HOW, RESULT], cvFacts: nums(b), claim: b,
-      model: `As ${at(j)}, ${asI(b)}. The situation was [what the problem was]. I [first step], then [second step]${improvement ? `, and I tracked it with [metric/tool]: ${nums(b).join(" → ") || "[before → after]"}` : volume ? `, and quality was checked by [review/audit/agreement score]` : ""}. The result was [what changed, with a number].` });
+    qs.push({ kind: "story", cat: "Experience", text: `${lead(j)}, your CV says: “${b.replace(/\.$/, "")}.” ${improvement ? "Walk me through exactly how you did that. How did you measure the result, and what did you personally change?" : volume ? "How did you manage that volume while keeping quality high, and how was your work checked?" : "Tell me about a specific time you did this. What was the situation, what did you do, and what was the result?"}`,
+      why: `Your CV claims this${j.title ? ` as ${at(j)}` : j.company ? ` at ${j.company}` : ""}.`, points: improvement ? [OWN, HOW, MEASURE, RESULT] : volume ? [OWN, HOW, QUAL] : [OWN, HOW, RESULT], cvFacts: nums(b), claim: b,
+      model: `${lead(j)}, ${asI(b)}. The situation was [what the problem was]. I [first step], then [second step]${improvement ? `, and I tracked it with [metric/tool]: ${nums(b).join(" → ") || "[before → after]"}` : volume ? `, and quality was checked by [review/audit/agreement score]` : ""}. The result was [what changed, with a number].` });
   }
   // 3. technical questions from tools/methods named on the CV
   const tech = TECH.filter((t) => t.re.test(text)).slice(0, n >= 10 ? 3 : 2);

@@ -17,7 +17,7 @@ export function planQuestions(role, n, cvTitle) {
 
 export const iv = (role) => (/interview$/i.test(role) ? role : `${role} interview`);
 export const greeting = (name, role, n, mins) =>
-  `Hi${name ? ` ${name}` : ""}, I'm ${INTERVIEWER}, your AI interviewer for the ${iv(role)}. We'll go through ${n} questions, about ${mins} minutes in total. Answer out loud as you would in a real interview, with specific examples from your own experience. When you finish an answer, press Done. Let's begin.`;
+  `Hi${name ? ` ${name}` : ""}, I'm ${INTERVIEWER}, your AI interviewer for the ${iv(role)}. We'll go through ${n} questions, about ${mins} minutes in total. Answer out loud as you would in a real interview, with specific examples from your own experience. Take your time; when you finish an answer, just pause and I'll continue, or press Done. Let's begin.`;
 
 const ACKS = ["Thank you.", "Okay.", "Thanks for that.", "Understood.", "Alright.", "Got it."];
 export const ack = (i) => ACKS[i % ACKS.length];

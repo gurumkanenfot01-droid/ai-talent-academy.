@@ -18,11 +18,20 @@ const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.
 const fmt = (ms) => `${String(Math.floor(ms / 60000)).padStart(2, "0")}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// The most natural-sounding English voice this device has (Edge "Natural"/"Online", Google, Apple premium voices).
+function pickVoice() {
+  const vs = (typeof speechSynthesis !== "undefined" && speechSynthesis.getVoices()) || [];
+  const en = vs.filter((x) => /^en[-_](US|GB|AU|CA|IE|NG|ZA)/i.test(x.lang));
+  const rank = (x) => (/natural|neural/i.test(x.name) ? 60 : 0) + (/online/i.test(x.name) ? 25 : 0) + (/premium|enhanced|siri/i.test(x.name) ? 30 : 0) + (/google (us|uk) english/i.test(x.name) ? 22 : 0)
+    + (/aria|jenny|ava|emma|sonia|libby|michelle|samantha|serena|karen/i.test(x.name) ? 12 : 0) + (/en[-_]US/i.test(x.lang) ? 3 : 0) - (/compact|espeak|robot/i.test(x.name) ? 50 : 0);
+  return en.sort((a, b) => rank(b) - rank(a))[0] || vs.find((x) => /^en/i.test(x.lang));
+}
+
 // ---------- the AI interviewer's face: an animated orb that moves when it speaks ----------
-function Interviewer({ state }) {
+function Interviewer({ state, orbRef }) {
   return (
     <div className={`li-ai ${state}`}>
-      <div className="li-orb"><span /><span /><span /><i /></div>
+      <div className="li-orb" ref={orbRef}><span /><span /><span /><em /><i /></div>
       <div className="li-bars" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6].map((k) => <b key={k} style={{ animationDelay: `${k * 0.09}s` }} />)}</div>
     </div>
   );
@@ -40,6 +49,7 @@ function Setup({ start }) {
   const [busy, setBusy] = useState(false), [err, setErr] = useState(""), [ocr, setOcr] = useState("");
   const [n, setN] = useState(iv.liveN || 8);
   const [limit, setLimit] = useState(iv.liveLimit || 180);
+  const [handsFree, setHandsFree] = useState(iv.liveHandsFree !== false);
   const fileRef = useRef(null);
   const plan = useMemo(() => { if (!text || text.trim().split(/\s+/).length < 60) return null; try { return buildFromCv(text, null, 10); } catch { return null; } }, [text]);
   const [target, setTarget] = useState(iv.liveTarget || "");
@@ -50,7 +60,7 @@ function Setup({ start }) {
   const go = () => {
     const built = buildFromCv(text, tgt, n);
     setInterview({ cv: text, cvName: fileName, liveN: n, liveLimit: limit, liveTarget: target });
-    start({ role: { id: "cv", name: tgt }, target: tgt, n, limit, name: shownName.trim(), cv: text, questions: built.questions });
+    start({ role: { id: "cv", name: tgt }, target: tgt, n, limit, handsFree, name: shownName.trim(), cv: text, questions: built.questions });
   };
   const roles = [...new Set([...(plan?.report.alignment || []).map((a) => a.name), ...TARGETS])];
   return (
@@ -86,6 +96,7 @@ function Setup({ start }) {
           <label className="stack" style={{ gap: 4 }}><span className="small faint">Length</span><select className="input" value={n} onChange={(e) => setN(+e.target.value)}>{[6, 8, 10].map((x) => <option key={x} value={x}>{x} questions (about {Math.round(x * 2.5)} min)</option>)}</select></label>
           <label className="stack" style={{ gap: 4 }}><span className="small faint">Time per answer</span><select className="input" value={limit} onChange={(e) => setLimit(+e.target.value)}>{[[120, "2 minutes"], [180, "3 minutes"], [240, "4 minutes"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
         </div>
+        <label className="row small" style={{ gap: 8, alignItems: "flex-start" }}><input type="checkbox" checked={handsFree} onChange={(e) => setHandsFree(e.target.checked)} style={{ marginTop: 3 }} /> <span><b>Reply when I pause</b> (like Mercor): {INTERVIEWER} moves on by herself about 4 seconds after you stop talking. Turn off to press "Done" after each answer.</span></label>
         <div className="li-what">
           <div><Video size={18} /><span>Camera and mic on; stay on this tab (leaving it is flagged)</span></div>
           <div><Volume2 size={18} /><span>{INTERVIEWER} asks each question out loud, with follow-ups</span></div>
@@ -156,18 +167,19 @@ function DeviceCheck({ cfg, onJoin, onBack }) {
 function Room({ cfg, stream, record, onEnd }) {
   const auth = useAuth();
   const [, render] = useReducer((x) => x + 1, 0);
-  const S = useRef({ phase: "intro", idx: 0, followed: false, caption: "", interim: "", final: "", log: [], turns: [], started: Date.now(), answerStart: 0, token: 0, ai: false, mic: true, cam: true, typing: !SR, integrity: { switches: 0, awayMs: 0 }, awayAt: 0, warn: 0 }).current;
-  const selfVid = useRef(null), meter = useRef(null), recRef = useRef(null), srRef = useRef(null), chunks = useRef([]);
-  const [showLog, setShowLog] = useState(typeof window !== "undefined" && window.innerWidth > 1000);
+  const S = useRef({ phase: "intro", idx: 0, followed: false, caption: "", interim: "", final: "", log: [], turns: [], started: Date.now(), answerStart: 0, token: 0, ai: false, mic: true, cam: true, typing: !SR, integrity: { switches: 0, awayMs: 0 }, awayAt: 0, warn: 0, pulse: 0, lvl: 0, lastVoice: 0, lastAi: "", closing: false, handsFree: cfg.handsFree !== false }).current;
+  const selfVid = useRef(null), meter = useRef(null), orbRef = useRef(null), recRef = useRef(null), srRef = useRef(null), chunks = useRef([]);
+  const [showLog, setShowLog] = useState(typeof window !== "undefined" && window.innerWidth > 1200);
   const [typed, setTyped] = useState("");
   const qs = useRef(cfg.questions).current;
   const set = (p) => { Object.assign(S, p); render(); };
   const say = (text) => new Promise((resolve) => {
-    S.log.push({ who: "ai", text, t: Date.now() }); set({ phase: "speaking", caption: text });
+    S.log.push({ who: "ai", text, t: Date.now() }); set({ phase: "speaking", caption: text, lastAi: text });
     if (!("speechSynthesis" in window)) { setTimeout(resolve, 900 + text.length * 45); return; }
     const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 1; u.pitch = 1;
-    const v = speechSynthesis.getVoices().find((x) => /en[-_](US|GB)/i.test(x.lang) && /female|samantha|google us|aria|jenny|zira/i.test(x.name)) || speechSynthesis.getVoices().find((x) => /^en/i.test(x.lang));
+    const v = pickVoice();
     if (v) u.voice = v;
+    u.onboundary = () => { S.pulse = 1; };
     let done = false; const fin = () => { if (!done) { done = true; resolve(); } };
     u.onend = fin; u.onerror = fin; setTimeout(fin, 2500 + text.split(/\s+/).length * 430);
     speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -175,10 +187,10 @@ function Room({ cfg, stream, record, onEnd }) {
 
   // speech recognition, restarted if the browser stops it while we're still listening
   const listen = () => {
-    set({ phase: "listening", interim: "", final: "", answerStart: Date.now() });
+    set({ phase: "listening", interim: "", final: "", answerStart: Date.now(), lastVoice: 0 });
     if (!SR || S.typing || !S.mic) return;
     const r = new SR(); r.lang = "en-US"; r.continuous = true; r.interimResults = true;
-    r.onresult = (e) => { let fin = "", inter = ""; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t + " "; else inter += t; } S.final += fin; S.interim = inter; render(); };
+    r.onresult = (e) => { S.lastVoice = Date.now(); let fin = "", inter = ""; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t + " "; else inter += t; } S.final += fin; S.interim = inter; render(); };
     r.onend = () => { if (S.phase === "listening" && srRef.current === r && S.mic && !S.typing) { try { r.start(); } catch { /* already running */ } } };
     r.onerror = (e) => { if (e.error === "not-allowed") set({ typing: true }); };
     srRef.current = r; try { r.start(); } catch { /* ignore */ }
@@ -200,6 +212,7 @@ function Room({ cfg, stream, record, onEnd }) {
     const text = skip ? "" : answerText();
     stopListen(); setTyped(""); S.typedText = "";
     if (text) S.log.push({ who: "you", text, t: Date.now() });
+    if (S.closing) return wrapUp(text);
     const turn = S.turns[S.idx] || (S.turns[S.idx] = { q: qs[S.idx], answers: [], follow: null });
     turn.answers.push(text);
     set({ phase: "thinking", interim: "", final: "" });
@@ -211,15 +224,31 @@ function Room({ cfg, stream, record, onEnd }) {
     if (tok !== S.token) return;
     if (follow) { S.followed = true; turn.follow = follow; await say(follow); if (tok === S.token) listen(); return; }
     S.idx += 1;
-    if (S.idx >= qs.length) return end(false);
+    if (S.idx >= qs.length) { S.idx = qs.length - 1; return closingQuestion(); }
     ask(`${ackText} ${/^last question/i.test(qs[S.idx].text) ? "" : S.idx === qs.length - 1 ? "Last question. " : "Next question. "}`);
   };
-  const end = async (early) => {
+  // Like the real thing: the interviewer invites your questions, then closes and lets you disconnect.
+  const closingQuestion = async () => {
+    const tok = ++S.token; S.closing = true;
+    await say(`${ack(S.idx + 1)} That covers all my questions. Before we wrap up, are there any areas within your domain you'd like to discuss further, or any questions you have for me? Feel free to share.`);
+    if (tok === S.token) listen();
+  };
+  const wrapUp = async (text) => {
+    const tok = ++S.token;
+    set({ phase: "thinking", interim: "", final: "" });
+    await sleep(600);
+    const none = !text || /^(no|nope|nothing|none|i'?m good|that'?s all|not really)\b/i.test(text.trim());
+    const reply = none ? "No problem at all." : /\?|how|what|when|who|will|can|do you|is there/i.test(text) ? "That's a good question. I've noted it for the hiring team, and they'll follow up with you on it." : "Thank you for sharing that. I've added it to your interview notes.";
+    if (tok !== S.token) return;
+    await say(`${reply} Alright then, if you feel that we've covered everything, we can conclude here. Thanks for your time and insights${cfg.name ? `, ${cfg.name}` : ""}. When you're ready, feel free to disconnect. Have a great day!`);
+    if (tok === S.token) set({ phase: "wrap" });
+  };
+  const end = async (early, quiet) => {
     const tok = ++S.token; stopListen();
     if (S.phase === "listening" && !early) { /* handled */ }
     for (let i = S.turns.length; i < (early ? S.idx + (S.turns[S.idx] ? 1 : 0) : qs.length); i++) S.turns[i] = S.turns[i] || { q: qs[i], answers: [""], follow: null };
     if (early && S.phase === "listening") { const t = answerText(); const turn = S.turns[S.idx] || (S.turns[S.idx] = { q: qs[S.idx], answers: [], follow: null }); if (t) { turn.answers.push(t); S.log.push({ who: "you", text: t, t: Date.now() }); } }
-    await say(early ? "Okay, we'll stop here. Thank you for your time. I'm preparing your report." : `That's the end of the interview. Thank you${cfg.name ? `, ${cfg.name}` : ""}. I'm preparing your report now.`);
+    if (!quiet) await say(early ? "Okay, we'll stop here. Thank you for your time. I'm preparing your report." : `That's the end of the interview. Thank you${cfg.name ? `, ${cfg.name}` : ""}. I'm preparing your report now.`);
     if (tok !== S.token) return;
     set({ phase: "done" });
     const blob = await new Promise((res) => { const r = recRef.current; if (!r || r.state === "inactive") return res(null); r.onstop = () => res(new Blob(chunks.current, { type: r.mimeType || "video/webm" })); r.stop(); });
@@ -232,17 +261,33 @@ function Room({ cfg, stream, record, onEnd }) {
   useEffect(() => {
     let raf, ctx, timer;
     if (selfVid.current && stream) selfVid.current.srcObject = stream;
+    let an, buf;
     if (stream?.getAudioTracks().length) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const an = ctx.createAnalyser(); an.fftSize = 512; ctx.createMediaStreamSource(stream).connect(an);
-      const buf = new Uint8Array(an.fftSize);
-      const tick = () => { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); if (meter.current) meter.current.style.transform = `scaleX(${Math.min(1, m / 50)})`; raf = requestAnimationFrame(tick); };
-      tick();
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); an = ctx.createAnalyser(); an.fftSize = 512; ctx.createMediaStreamSource(stream).connect(an); buf = new Uint8Array(an.fftSize); } catch { an = null; }
     }
+    // The orb breathes with the voice: word pulses while the interviewer speaks, your mic level while you answer.
+    const tick = () => {
+      let m = 0;
+      if (an) { an.getByteTimeDomainData(buf); for (const v of buf) m = Math.max(m, Math.abs(v - 128)); if (meter.current) meter.current.style.transform = `scaleX(${Math.min(1, m / 50)})`; }
+      let target = 0;
+      if (S.phase === "speaking") { S.pulse *= 0.9; target = 0.35 + 0.45 * S.pulse + 0.12 * Math.sin(Date.now() / 140); }
+      else if (S.phase === "listening" && S.mic) target = Math.min(0.5, m / 90);
+      else if (S.phase === "thinking") target = 0.15 + 0.1 * Math.sin(Date.now() / 220);
+      S.lvl += (target - S.lvl) * 0.18;
+      orbRef.current?.style.setProperty("--lvl", Math.max(0, S.lvl).toFixed(3));
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
     if (record && stream && window.MediaRecorder) { try { const r = new MediaRecorder(stream); r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data); r.start(1000); recRef.current = r; } catch { /* recording unsupported */ } }
     const vis = () => { if (document.hidden) { S.integrity.switches += 1; S.awayAt = Date.now(); } else if (S.awayAt) { S.integrity.awayMs += Date.now() - S.awayAt; S.awayAt = 0; set({ warn: Date.now() }); } };
     document.addEventListener("visibilitychange", vis);
-    timer = setInterval(() => { render(); if (S.phase === "listening" && Date.now() - S.answerStart > cfg.limit * 1000) finishAnswer(false); }, 500);
+    timer = setInterval(() => {
+      render();
+      if (S.phase !== "listening") return;
+      if (Date.now() - S.answerStart > cfg.limit * 1000) return finishAnswer(false);
+      // hands-free: reply after about 4 seconds of silence once you've said something
+      if (S.handsFree && !S.typing && S.lastVoice && answerText() && Date.now() - S.lastVoice > 4000) finishAnswer(false);
+    }, 500);
     (async () => {
       const st = await aiStatus(); S.ai = !!st.enabled && (!st.signin || !!auth.session);
       await sleep(600);
@@ -260,7 +305,9 @@ function Room({ cfg, stream, record, onEnd }) {
   const elapsed = Date.now() - S.started;
   const left = S.phase === "listening" ? Math.max(0, cfg.limit * 1000 - (Date.now() - S.answerStart)) : cfg.limit * 1000;
   const aiState = S.phase === "speaking" ? "speaking" : S.phase === "thinking" ? "thinking" : S.phase === "listening" ? "listening" : "";
+  const quiet = S.phase === "listening" && S.handsFree && !S.typing && S.lastVoice && live0() ? Date.now() - S.lastVoice : 0;
   const live = `${S.final} ${S.interim}`.trim();
+  function live0() { return `${S.final} ${S.interim}`.trim(); }
   return (
     <div className="li-room" role="dialog" aria-label="Live AI interview">
       <header className="li-top">
@@ -271,9 +318,10 @@ function Room({ cfg, stream, record, onEnd }) {
       <div className={`li-stage ${showLog ? "with-log" : ""}`}>
         <div className="li-main">
           <div className="li-tile ai">
-            <Interviewer state={aiState} />
+            {S.lastAi && <div className="li-cc" aria-live="polite"><b>{INTERVIEWER}</b> {S.lastAi}</div>}
+            <Interviewer state={aiState} orbRef={orbRef} />
             <div className="li-name"><Sparkles size={13} /> {INTERVIEWER} · AI interviewer {S.ai && <span className="li-badge">AI</span>}</div>
-            <div className="li-status">{aiState === "speaking" ? "Speaking…" : aiState === "thinking" ? "Thinking…" : aiState === "listening" ? "Listening to you" : "Connecting…"}</div>
+            <div className="li-status">{aiState === "speaking" ? "Speaking…" : aiState === "thinking" ? "Thinking…" : aiState === "listening" ? (quiet > 1500 ? `Replying in ${Math.max(1, Math.ceil((4000 - quiet) / 1000))}…` : "Listening to you") : S.phase === "wrap" ? "Interview complete" : "Connecting…"}</div>
           </div>
           <div className={`li-tile self ${S.cam ? "" : "off"}`}>
             <video ref={selfVid} autoPlay muted playsInline className="li-self-video" />
@@ -281,9 +329,9 @@ function Room({ cfg, stream, record, onEnd }) {
             <div className="li-name">{cfg.name || "You"} {!S.mic && <MicOff size={12} />}</div>
             <div className="li-level"><i ref={meter} /></div>
           </div>
-          {S.warn && Date.now() - S.warn < 6000 && <div className="li-warn"><AlertTriangle size={15} /> You left the interview tab. Real AI interviews record this.</div>}
+          {S.warn > 0 && Date.now() - S.warn < 6000 && <div className="li-warn"><AlertTriangle size={15} /> You left the interview tab. Real AI interviews record this.</div>}
           <div className="li-captions" aria-live="polite">
-            {S.phase === "speaking" && <p className="li-cap-ai"><b>{INTERVIEWER}:</b> {S.caption}</p>}
+            {S.phase === "wrap" && <div className="li-wrap"><p>The interview is complete. Press <b>End interview</b> to disconnect and see your graded report.</p><button className="li-endpill big" onClick={() => end(false, true)}><PhoneOff size={18} /> End interview</button></div>}
             {S.phase === "thinking" && <p className="li-cap-ai faint"><Loader2 size={14} className="spin" /> …</p>}
             {S.phase === "listening" && (S.typing || !SR
               ? <div className="li-type"><textarea className="input" rows={3} value={typed} onChange={(e) => { setTyped(e.target.value); S.typedText = e.target.value; }} placeholder="Type your answer (live captions aren't available in this browser)…" autoFocus /></div>
@@ -301,11 +349,11 @@ function Room({ cfg, stream, record, onEnd }) {
         <button className={`li-btn ${S.mic ? "" : "off"}`} onClick={toggleMic} aria-label={S.mic ? "Mute microphone" : "Unmute microphone"}>{S.mic ? <Mic size={20} /> : <MicOff size={20} />}</button>
         <button className={`li-btn ${S.cam ? "" : "off"}`} onClick={toggleCam} aria-label={S.cam ? "Turn camera off" : "Turn camera on"}>{S.cam ? <Video size={20} /> : <VideoOff size={20} />}</button>
         <button className="li-btn" onClick={repeat} disabled={S.phase !== "listening"} aria-label="Repeat the question" title="Repeat the question"><RotateCcw size={19} /></button>
-        <button className="li-done" onClick={() => finishAnswer(false)} disabled={S.phase !== "listening" || (!live && !typed.trim())}><Check size={18} /> Done answering</button>
+        <button className="li-done" onClick={() => finishAnswer(false)} disabled={S.phase !== "listening" || (!live && !typed.trim())}><Check size={18} /> {S.closing ? "Done" : "Done answering"}</button>
         <button className="li-btn" onClick={() => finishAnswer(true)} disabled={S.phase !== "listening"} aria-label="Skip this question" title="Skip"><SkipForward size={19} /></button>
         {SR && <button className={`li-btn ${S.typing ? "on" : ""}`} onClick={() => { const t = !S.typing; if (t) stopListen(); set({ typing: t }); if (!t && S.phase === "listening") listen(); }} aria-label="Type instead of speaking" title="Type instead"><Keyboard size={19} /></button>}
         <button className="li-btn" onClick={() => setShowLog(!showLog)} aria-label="Show transcript" title="Transcript"><MessageSquareText size={19} /></button>
-        <button className="li-btn end" onClick={() => { if (confirm("End the interview now? You'll get a report on the questions you answered.")) end(true); }} aria-label="End interview"><PhoneOff size={20} /></button>
+        <button className="li-endpill" onClick={() => { if (S.phase === "wrap") return end(false, true); if (confirm("End the interview now? You'll get a report on the questions you answered.")) end(true); }}><PhoneOff size={17} /> End interview</button>
       </footer>
     </div>
   );
