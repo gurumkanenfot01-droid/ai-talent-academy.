@@ -553,10 +553,10 @@ body[data-route="welcome"] .ai-fab { display: none; }
 .mm-tick.on { background: var(--brand, #6C47FF); color: #fff; font-weight: 700; }
 
 /* ---------- Logo ---------- */
-:root { --logo-grad: linear-gradient(90deg, #5B3FE0, #B5179E 55%, #C2410C); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --logo-grad: linear-gradient(90deg, #B9A6FF, #F0ABFC 55%, #FDBA74); } }
-:root[data-theme="dark"] { --logo-grad: linear-gradient(90deg, #B9A6FF, #F0ABFC 55%, #FDBA74); }
-.logo-mark { background: none !important; box-shadow: 0 6px 18px -6px rgba(109, 74, 255, .55) !important; border-radius: 12px; overflow: hidden; }
+:root { --logo-grad: linear-gradient(90deg, #5B34FF, #4A22E0); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --logo-grad: linear-gradient(90deg, #B9A6FF, #C9BBFF); } }
+:root[data-theme="dark"] { --logo-grad: linear-gradient(90deg, #B9A6FF, #C9BBFF); }
+.logo-mark { background: none !important; box-shadow: 0 6px 18px -6px rgba(76, 40, 230, .5) !important; border-radius: 12px; overflow: hidden; }
 .logo-mark svg { width: 100%; height: 100%; display: block; }
 .logo-text b { font-family: "Sora", var(--serif); font-weight: 800; letter-spacing: -.02em; }
 .logo-text i { background: var(--logo-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; font-weight: 800; }
