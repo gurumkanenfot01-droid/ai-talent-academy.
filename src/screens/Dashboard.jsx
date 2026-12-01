@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { BookOpen, Target, Flame, Star, ArrowRight, Play, ArrowUpRight, Lock, CheckCircle2, Mic, Terminal, FileSearch, ClipboardCheck, Route as RouteIcon, GraduationCap, Briefcase, Rocket } from "lucide-react";
 import { pathwayProgress } from "../pathway/progress.js";
-import { missionsProgress } from "../bootcamp/missions.js";
 import { totalXp, levelFor } from "../lib/xp.js";
 import { ChallengeCard } from "./Leaderboard.jsx";
 import { GOALS, LEVELS, planSteps } from "./Welcome.jsx";
@@ -31,16 +30,15 @@ function studyIcs(time) {
   const local = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(h)}${p(m)}00`;
   const end = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p((h + (m + 30 >= 60 ? 1 : 0)) % 24)}${p((m + 30) % 60)}00`;
   const url = location.href.split("#")[0];
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI Talent Academy//Study reminder//EN", "BEGIN:VEVENT", `UID:study-${Date.now()}@ai-talent-academy`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, `DTSTART:${local}`, `DTEND:${end}`, "RRULE:FREQ=DAILY", "SUMMARY:AI Talent Academy: study time", `DESCRIPTION:30 minutes: your next Bootcamp day, a practice session or a lesson. ${url}`, `URL:${url}`, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Time to study", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI Talent Academy//Study reminder//EN", "BEGIN:VEVENT", `UID:study-${Date.now()}@ai-talent-academy`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, `DTSTART:${local}`, `DTEND:${end}`, "RRULE:FREQ=DAILY", "SUMMARY:AI Talent Academy: study time", `DESCRIPTION:30 minutes: your next lesson, practice session or test. ${url}`, `URL:${url}`, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Time to study", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
 }
 
-function Today({ st, bday, bs }) {
+function Today({ st }) {
   const ymd = (t) => new Date(t).toISOString().slice(0, 10);
   const today = ymd(Date.now()), yest = ymd(Date.now() - 86400000);
   const days = st.days || [];
   const items = [];
   if (!days.includes(today) && days.includes(yest)) items.push([Flame, `Keep your ${streak(st.days)}-day streak: do one lesson or practice session today.`, "#/practice"]);
-  if (bday) items.push([BookOpen, `Bootcamp Day ${bday.n}: ${bday.title}${bs?.tried ? ` (${bs.right}/${bs.qa} right so far)` : ""}`, `#/bootcamp/${bday.n}`]);
   const waiting = (st.kit?.tracker || []).filter((r) => (Date.now() - (r.edited || r.at)) / 86400000 > 14 && ["Applied", "Interview done", "Under review", "Assessment"].includes(r.status));
   if (waiting.length) items.push([BellRing, `${waiting.length} application${waiting.length > 1 ? "s have" : " has"} waited 2+ weeks: follow up politely.`, "#/setup/tracker"]);
   const lastLog = (st.kit?.worklog || [])[0];
@@ -49,7 +47,7 @@ function Today({ st, bday, bs }) {
   const addCal = () => { setKit("studyTime", time); const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([studyIcs(time)], { type: "text/calendar" })), download: "ai-talent-study-reminder.ics" }); a.click(); };
   return (
     <section className="card">
-      <div className="dash-head"><h2>Today</h2></div>
+      <div className="dash-head"><h2>Reminders</h2></div>
       {items.length ? items.map(([I, t, h]) => <a key={t} className="dash-rec" href={h}><span className="dash-stat-ico blue"><I size={16} /></span><span className="grow small">{t}</span><ArrowUpRight size={15} className="faint" /></a>)
         : <p className="small muted" style={{ margin: 0 }}>You're all caught up. Keep the habit going with a short practice session.</p>}
       <div className="dash-remind">
@@ -60,47 +58,7 @@ function Today({ st, bday, bs }) {
     </section>
   );
 }
-import { bootcampProgress, dayStats } from "./Bootcamp.jsx";
-import { DAYS } from "../bootcamp/days.js";
-
 const DAY = 86400000;
-const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
-
-function activity(st) {
-  const times = [
-    ...Object.values(st.tasks || {}).map((x) => x.at),
-    ...Object.values(st.practice?.answers || {}).map((x) => x.at),
-    ...Object.values(st.path || {}).map((x) => (x && typeof x === "object" ? x.at : typeof x === "number" ? x : null)),
-  ].filter((t) => typeof t === "number" && t > 1e12);
-  const days = Array.from({ length: 7 }, (_, k) => dayKey(Date.now() - (6 - k) * DAY));
-  const counts = Object.fromEntries(days.map((d) => [d, 0]));
-  for (const t of times) { const d = dayKey(t); if (d in counts) counts[d]++; }
-  const prevWeek = times.filter((t) => t > Date.now() - 14 * DAY && t <= Date.now() - 7 * DAY).length;
-  return { days, counts: days.map((d) => counts[d]), week: days.reduce((a, d) => a + counts[d], 0), prevWeek };
-}
-
-function Chart({ days, counts }) {
-  const W = 640, H = 190, P = 28, max = Math.max(4, ...counts);
-  const x = (k) => P + (k * (W - 2 * P)) / (counts.length - 1);
-  const y = (v) => H - P - (v / max) * (H - 2 * P);
-  const pts = counts.map((v, k) => [x(k), y(v)]);
-  const d = pts.map(([px, py], k) => {
-    if (!k) return `M${px},${py}`;
-    const [qx, qy] = pts[k - 1], cx = (qx + px) / 2;
-    return `C${cx},${qy} ${cx},${py} ${px},${py}`;
-  }).join(" ");
-  const label = (s) => new Date(s).toLocaleDateString(undefined, { weekday: "short" });
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="dash-chart" role="img" aria-label={`Activity over the last 7 days: ${counts.join(", ")}`}>
-      <defs><linearGradient id="dashfill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--brand)" stopOpacity=".22" /><stop offset="1" stopColor="var(--brand)" stopOpacity="0" /></linearGradient></defs>
-      {[0, .5, 1].map((f) => <line key={f} x1={P} x2={W - P} y1={y(max * f)} y2={y(max * f)} stroke="var(--line)" strokeDasharray="4 6" />)}
-      <path d={`${d} L${x(counts.length - 1)},${H - P} L${x(0)},${H - P} Z`} fill="url(#dashfill)" />
-      <path d={d} fill="none" stroke="var(--brand)" strokeWidth="2.5" strokeLinecap="round" />
-      {pts.map(([px, py], k) => <circle key={k} cx={px} cy={py} r="4" fill="var(--surface)" stroke="var(--brand)" strokeWidth="2" />)}
-      {days.map((s, k) => <text key={s} x={x(k)} y={H - 6} textAnchor="middle" fontSize="12" fill="var(--faint)">{label(s)}</text>)}
-    </svg>
-  );
-}
 
 function Stat({ icon: I, tone, label, value, trend }) {
   return (
@@ -134,7 +92,6 @@ export default function Dashboard() {
   const auth = useAuth();
   const locks = useLocks();
   const program = useProgram();
-  const act = useMemo(() => activity(st), [st]);
   const first = (auth.profile?.full_name || "").trim().split(/\s+/)[0];
 
   const lessons = [...SKILLS, ...PY_MODULES];
@@ -142,21 +99,16 @@ export default function Dashboard() {
   const prac = overallPractice(st.practice);
   const points = totalXp(st);
   const lvl = levelFor(points);
-  const weekLessons = Object.values(st.tasks || {}).filter((t) => t.at > Date.now() - 7 * DAY).length;
 
-  // Continue learning: next lesson, next practice drill, next test
+  // Continue where you stopped: next lesson, next practice drill, next test
   const nextLesson = SKILLS.find((s) => !skillResult(s, st).passed && locks.lessonOpen(s));
   let drill = null;
   for (const t of TYPES) { for (const tier of TIERS) { if (!tierStats(st.practice, t.id, tier.id).passed && tierUnlocked(st.practice, t.id, tier.id)) { drill = { t, tier }; break; } } if (drill) break; }
   const nextTest = TESTS.find((t) => !t.optional && (st.path?.[`assess:${t.id}`]?.best ?? 0) < PASS);
-  const bc = bootcampProgress(st);
-  const bday = DAYS.find((d, i) => !bc.days[i].done);
-  const bs = bday && dayStats(st, bday.n);
   const cont = [
-    bday && { kind: "Bootcamp", title: `Day ${bday.n}: ${bday.title}`, sub: bday.goal, href: `#/bootcamp/${bday.n}`, pct: bs.qa ? (bs.read ? 0.3 : 0) + 0.7 * (bs.right / bs.qa) : 0, theme: matchTheme(bday.title, bday.goal), meta: `~${bday.minutes} min · ${bs.qa} questions` },
-    nextLesson && { kind: "Lesson", title: nextLesson.title, sub: nextLesson.part.title, href: `#/skill/${nextLesson.id}`, pct: skillResult(nextLesson, st).score, theme: matchTheme(nextLesson.title, nextLesson.summary), meta: `${nextLesson.minutes || 5} min · ${nextLesson.tasks.length} tasks` },
-    drill && { kind: "Practice", title: `${drill.t.title} · ${drill.tier.name}`, sub: drill.t.blurb, href: `#/practice/${drill.t.id}/${drill.tier.id}`, pct: (() => { const s = tierStats(st.practice, drill.t.id, drill.tier.id); return s.total ? s.correct / s.total : 0; })(), theme: matchTheme(drill.t.title, drill.t.blurb), meta: "10 tasks · pass 8/10" },
-    nextTest && { kind: "Test", title: nextTest.title, sub: nextTest.blurb, href: "#/assessments", pct: st.path?.[`assess:${nextTest.id}`]?.best || 0, theme: matchTheme("test evaluation quality", nextTest.blurb), meta: `${nextTest.count} questions · ${nextTest.minutes} min` },
+    nextLesson && { step: 1, kind: "Learn", icon: GraduationCap, title: nextLesson.title, sub: nextLesson.part.title, href: `#/skill/${nextLesson.id}`, pct: skillResult(nextLesson, st).score, meta: `${nextLesson.minutes || 5} min · ${nextLesson.tasks.length} tasks` },
+    drill && { step: 2, kind: "Practice", icon: Target, title: `${drill.t.title} · ${drill.tier.name}`, sub: drill.t.blurb, href: `#/practice/${drill.t.id}/${drill.tier.id}`, pct: (() => { const x = tierStats(st.practice, drill.t.id, drill.tier.id); return x.total ? x.correct / x.total : 0; })(), meta: "10 tasks · pass 8/10" },
+    nextTest && { step: 3, kind: "Test yourself", icon: ClipboardCheck, title: nextTest.title, sub: nextTest.blurb, href: "#/assessments", pct: st.path?.[`assess:${nextTest.id}`]?.best || 0, meta: `${nextTest.count} questions · ${nextTest.minutes} min` },
   ].filter(Boolean);
 
   // The 5-step journey with progress in each step
@@ -164,11 +116,11 @@ export default function Dashboard() {
   const ivDone = Object.keys(st.path || {}).filter((k) => /^(seen:interview-|mock:|iday:)/.test(k)).length;
   const pw = pathwayProgress(st);
   const journey = [
-    { title: "Learn the skills", text: "Lessons by role, core skills, Python", href: "#/classroom", icon: GraduationCap, pct: passed / lessons.length, meta: `${passed}/${lessons.length} lessons` },
-    { title: "Practise the tasks", text: "Drills, guides and live timed tasks", href: "#/practice", icon: Target, pct: Math.min(1, prac.correct / 60), meta: `${prac.correct} tasks mastered` },
-    { title: "Test yourself", text: "Screening tests like the platforms", href: "#/assessments", icon: ClipboardCheck, pct: testsPassed / TESTS.length, meta: `${testsPassed}/${TESTS.length} tests passed` },
-    { title: "Do the interview", text: "AI video interview from your CV", href: "#/interviews", icon: Mic, pct: Math.min(1, ivDone / 4), meta: `${ivDone} practised` },
-    { title: "Get hired", text: "CV, LinkedIn, apply to platforms", href: "#/hired", icon: Briefcase, pct: pw.pct, meta: `${Math.round(pw.pct * 100)}% ready` },
+    { title: "Learn the skills", text: "Lessons by role, core skills and Python, with videos and pictures.", href: "#/classroom", icon: GraduationCap, pct: passed / lessons.length, meta: `${passed}/${lessons.length} lessons passed` },
+    { title: "Practise the tasks", text: "Real task types with feedback, how-to guides and live timed tasks.", href: "#/practice", icon: Target, pct: Math.min(1, prac.correct / 60), meta: `${prac.correct} tasks mastered` },
+    { title: "Test yourself", text: "Timed screening tests like the platforms give.", href: "#/assessments", icon: ClipboardCheck, pct: testsPassed / TESTS.length, meta: `${testsPassed}/${TESTS.length} tests passed` },
+    { title: "Do the interview", text: "AI video interview built from your CV, graded answer by answer.", href: "#/interviews", icon: Mic, pct: Math.min(1, ivDone / 4), meta: `${ivDone} practised` },
+    { title: "Get hired", text: "CV, LinkedIn, then apply to Mercor, micro1, Outlier and more.", href: "#/hired", icon: Briefcase, pct: pw.pct, meta: `${Math.round(pw.pct * 100)}% ready` },
   ];
   const nowStep = Math.max(0, journey.findIndex((j) => j.pct < 0.6));
   const journeyPct = journey.reduce((a, j) => a + j.pct, 0) / journey.length;
@@ -176,26 +128,24 @@ export default function Dashboard() {
   // First visit: open the welcome + placement check once
   useEffect(() => { if (isNew && !st.kit?.plan && !st.path?.["seen:welcome"] && !Object.keys(st.path || {}).length) { savePath("seen:welcome", Date.now()); location.hash = "#/welcome"; } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const steps = program.stages.flatMap((s) => s.steps.filter((x) => !x.optional).map((x) => ({ ...x, stage: s.title })));
-  const curIdx = steps.findIndex((x) => x.id === program.current?.id);
-  const upNext = curIdx >= 0 ? steps.slice(curIdx + 1, curIdx + 4) : [];
-  const trendText = act.week ? `↑ ${act.week} this week${act.prevWeek ? ` (${act.prevWeek} last week)` : ""}` : "Start today to see your trend";
-
-  const anyActivity = (act.counts || []).some((n) => n > 0);
+  const next = program.current;
+  const N = journey[nowStep];
   return (
     <div className="dash">
+      {/* 1. Where you are and the one next thing to do */}
       <section className="home-hero">
         <div>
+          <div className="home-eyebrow">Step {nowStep + 1} of 5 · {N.title}</div>
           <h1>{first ? `Hi ${first}, welcome back` : "Welcome to AI Talent Academy"}</h1>
-          <p>{isNew ? "Start with today's 20-minute mission, then follow the 5 steps below." : <>Next: <b>{program.current?.title || "keep practising"}</b></>}</p>
+          <p>{next ? <>Your next step: <b>{next.title}</b></> : "You've finished the path. Keep practising and apply on more platforms."}</p>
           <div className="row wrap" style={{ gap: 8 }}>
-            <a className="btn primary" href={isNew || bday ? `#/bootcamp${bday ? `/${bday.n}` : ""}` : program.current?.href || "#/program"}><Play size={15} /> {isNew ? "Start today's mission" : bday ? `Mission day ${bday.n}` : "Continue"}</a>
-            <a className="btn" href="#/program">My path</a>
+            <a className="btn primary" href={next?.href || N.href}><Play size={15} /> {isNew ? "Start learning" : "Continue"}</a>
+            {!st.kit?.plan && <a className="btn" href="#/welcome"><Sparkles size={15} /> Get my personal plan</a>}
           </div>
           <div className="home-badges">
+            <span className="hb-phone"><CheckCircle2 size={14} /> {Math.round(journeyPct * 100)}% of the journey</span>
             <span><Flame size={14} /> {streak(st.days)}-day streak</span>
             <a href="#/leaderboard" className="hb-link"><Star size={14} /> {points.toLocaleString()} XP · Level {lvl.n} {lvl.name}</a>
-            <span><Rocket size={14} /> {bc.done}/7 missions</span>
           </div>
         </div>
         <div className="ring" style={{ "--p": Math.round(journeyPct * 100) }} role="img" aria-label={`Journey ${Math.round(journeyPct * 100)}% complete`}>
@@ -203,69 +153,49 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <PlanCard plan={st.kit?.plan} />
-      <div style={{ marginTop: 14 }}><ChallengeCard compact /></div>
-
-      <section className="section" aria-label="Your journey">
-        <div className="dash-head"><h2>Your journey in 5 steps</h2><a href="#/about">How it works <ArrowRight size={14} /></a></div>
-        <div className="journey">
+      {/* 2. The 5 steps, in order */}
+      <section className="section" aria-label="Your 5 steps">
+        <div className="dash-head"><h2>Your 5 steps</h2><span className="small muted">Do them in order. Each step opens the next.</span></div>
+        <ol className="journey">
           {journey.map((j, i) => (
-            <a key={j.href} href={j.href} className={`jstep s${i + 1}${i === nowStep ? " now" : ""}`}>
-              {i === nowStep && <span className="jstep-now">Now</span>}
-              <span className="jstep-ico"><j.icon size={22} /></span>
-              <span className="jstep-n">Step {i + 1}</span>
-              <b>{j.title}</b>
-              <span className="small">{j.text}</span>
-              <span className="jstep-bar" aria-hidden="true"><i style={{ width: `${Math.round(j.pct * 100)}%` }} /></span>
-              <span className="small">{j.meta}</span>
-            </a>
+            <li key={j.href}>
+              <a href={j.href} className={`jstep s${i + 1}${i === nowStep ? " now" : ""}${j.pct >= 0.6 ? " done" : ""}`}>
+                {i === nowStep && <span className="jstep-now">You are here</span>}
+                {j.pct >= 0.6 && i !== nowStep && <span className="jstep-now ok"><CheckCircle2 size={12} /> Done</span>}
+                <span className="jstep-ico"><j.icon size={22} /></span>
+                <span className="jstep-n">Step {i + 1}</span>
+                <b>{j.title}</b>
+                <span className="small">{j.text}</span>
+                <span className="jstep-bar" aria-hidden="true"><i style={{ width: `${Math.round(j.pct * 100)}%` }} /></span>
+                <span className="small">{j.meta}</span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
+      {/* 3. Continue where you stopped + reminders */}
       <div className="dash-grid">
-        <div className="dash-main">
-          <section>
-            <div className="dash-head"><h2>Continue learning <span className="faint">({cont.length})</span></h2><a href="#/classroom">View all <ArrowRight size={14} /></a></div>
-            <div className="dash-cont">
-              {cont.map((c) => (
-                <a key={c.kind} href={c.href} className="card dash-course">
-                  <div className="dash-course-img"><LessonPhoto theme={c.theme} seed={c.title} compact /><span className="dash-kind">{c.kind}</span></div>
-                  <div className="dash-course-body">
-                    <span className="small faint">{c.meta}</span>
-                    <b>{c.title}</b>
-                    <span className="small muted dash-clamp">{c.sub}</span>
-                    <span className="dash-bar"><i style={{ width: `${Math.round((c.pct || 0) * 100)}%` }} /></span>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </section>
-          {anyActivity && <section className="card dash-chart-card">
-            <div className="dash-head"><h2>Learning activity</h2><span className="chip">Last 7 days</span></div>
-            <Chart days={act.days} counts={act.counts} />
-          </section>}
-        </div>
-
+        <section className="dash-main">
+          <div className="dash-head"><h2>Continue where you stopped</h2></div>
+          <div className="card dash-list">
+            {cont.length ? cont.map((c) => (
+              <a key={c.kind} href={c.href} className={`dash-row s${c.step}`}>
+                <span className="dash-row-ico"><c.icon size={18} /></span>
+                <span className="grow">
+                  <span className="small faint">Step {c.step} · {c.kind} · {c.meta}</span>
+                  <b>{c.title}</b>
+                  <span className="dash-bar"><i style={{ width: `${Math.round((c.pct || 0) * 100)}%` }} /></span>
+                </span>
+                <ArrowRight size={17} className="faint" />
+              </a>
+            )) : <p className="small muted" style={{ margin: 0 }}>Everything in steps 1–3 is done. Go to <a href="#/interviews">Interview</a> or <a href="#/hired">Get hired</a>.</p>}
+          </div>
+          <div style={{ marginTop: 14 }}><ChallengeCard compact /></div>
+        </section>
         <aside className="dash-side">
-          <Today st={st} bday={bday} bs={bs} />
-          {program.current && <section className="card dash-current">
-            <div className="small faint">Current step · {steps[curIdx]?.stage}</div>
-            <b className="dash-current-title">{program.current.title}</b>
-            <div className="row small" style={{ marginTop: 10 }}><span className="grow muted">Path progress</span><b>{Math.round(program.pct * 100)}%</b></div>
-            <span className="dash-bar"><i style={{ width: `${program.pct * 100}%` }} /></span>
-            <div className="small faint" style={{ marginTop: 6 }}>{program.current.meta}</div>
-            <a className="btn primary dash-full" href={program.current.href}>Continue learning</a>
-            {upNext.length > 0 && <>
-              <div className="dash-sub">Next up</div>
-              {upNext.map((s) => (
-                <a key={s.id} className="dash-next" href={s.status === "locked" ? "#/program" : s.href}>
-                  <span className="dash-next-ico">{s.status === "done" ? <CheckCircle2 size={15} /> : s.status === "locked" ? <Lock size={13} /> : <Play size={13} />}</span>
-                  <span className="grow"><span className="dash-next-t">{s.title}</span><span className="small faint">{s.meta}</span></span>
-                </a>
-              ))}
-            </>}
-          </section>}
+          {st.kit?.plan && <PlanCard plan={st.kit.plan} />}
+          <Today st={st} />
         </aside>
       </div>
 
@@ -276,7 +206,7 @@ export default function Dashboard() {
           <h2 style={{ marginTop: 8 }}>Jabari Nenfot G</h2>
           <div className="founder-role">Founder, AI Talent Academy</div>
           <p>Jabari founded AI Talent Academy to open the door to AI-training work for anyone willing to learn, wherever they live. AI companies need people who read carefully, judge fairly and write clearly, and those skills can be taught.</p>
-          <p>The academy brings everything into one clear path: simple lessons with pictures, videos and line-by-line explanations; realistic practice with honest feedback; interview and CV preparation; and step-by-step guidance onto the platforms that hire.</p>
+          <p>The academy brings everything into one clear path: learn the skills, practise them, test yourself, rehearse the interview, then apply on the platforms that hire.</p>
         </div>
       </section>
     </div>

@@ -22,7 +22,7 @@ export default function Hired() {
   ];
   return (
     <div className="page">
-      <PageHero eyebrow="Step 5 · Get hired" title="Get hired on AI-training platforms" photo="career" accent="teal"
+      <PageHero eyebrow="Step 5 of 5 · Get hired" title="Get hired on AI-training platforms" photo="career" accent="teal"
         text="You've learned, practised, tested and rehearsed your interview. Now make your CV and profile strong and apply, in this order." />
       <ol className="hired-list">
         {items.map(([I, t, d, h, meta], i) => (

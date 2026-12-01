@@ -77,7 +77,7 @@ function Overview({ rows, data }) {
       <div className="grid g4" style={{ marginTop: 4 }}>
         <Stat n={live.length} l="Students" href="#/teacher/students" />
         <Stat n={active7} l="Active this week" />
-        <Stat n={live.filter((r) => r.bc.done === 7).length} l="Finished the Bootcamp" />
+        <Stat n={live.filter((r) => r.o.passed > 0).length} l="Passed at least one lesson" />
         <Stat n={live.length ? pct(live.reduce((a, r) => a + r.o.score, 0) / live.length) : "–"} l="Average AI-skills score" />
         <Stat n={live.filter((r) => r.status === "suspended").length} l="Paused accounts" href="#/teacher/students" />
         <Stat n={waiting} l="Added, not joined yet" href="#/teacher/add" />
@@ -85,11 +85,10 @@ function Overview({ rows, data }) {
         <Stat n={ALL_LECTURES.length} l="Lectures you can add videos to" href="#/teacher/videos" />
       </div>
       <a className="btn sm" href="#/teacher/settings" style={{ marginTop: 14, width: "fit-content" }}><Stethoscope size={15} /> Run the system check (is everything set up?)</a>
-      <BootcampOverview rows={live} />
       <div className="grid g2" style={{ marginTop: 20 }}>
         <div className="card">
           <h2 className="h3like">Recently active</h2>
-          {recent.length ? recent.map((r) => <a key={r.id} href={`#/teacher/students/${r.id}`} className="adm-line"><b>{r.full_name || r.email}</b><span className="faint small">{ago(r.last)} · Bootcamp {r.bc.done}/7</span></a>) : <p className="faint small">Nobody yet.</p>}
+          {recent.length ? recent.map((r) => <a key={r.id} href={`#/teacher/students/${r.id}`} className="adm-line"><b>{r.full_name || r.email}</b><span className="faint small">{ago(r.last)} · {r.o.passed} lessons passed</span></a>) : <p className="faint small">Nobody yet.</p>}
         </div>
         <div className="card">
           <h2 className="h3like">Need a nudge (no activity for 7+ days)</h2>
@@ -154,8 +153,8 @@ function useRun() {
 }
 
 function exportCsv(rows) {
-  const head = ["Name", "Email", "Cohort", "Status", "Joined", "Last active", "Bootcamp days complete", "Core skills passed", "AI modules passed", "AI average", "Python modules passed", "Practice mastered", "Practice accuracy", "Pathway progress", ...PARTS.map((p) => `Part ${p.number} passed`), ...[...SKILLS, ...PY_MODULES].map((s) => `${s.course === "python" ? "Python " : "M"}${s.number} ${s.title}`)];
-  const lines = rows.map((r) => [r.full_name, r.email, r.cohort, r.status, r.created_at ? new Date(r.created_at).toLocaleDateString() : "", r.last ? new Date(r.last).toLocaleString() : "", `${r.bc.done}/7`, `${r.core}/${CORE.length}`, r.o.passed, pct(r.o.score), `${r.py.passed}/${r.py.total}`, r.pr.correct, r.pr.accuracy === null ? "" : pct(r.pr.accuracy), pct(r.pw.pct), ...PARTS.map((p) => partResult(p, r.st).passed), ...[...SKILLS, ...PY_MODULES].map((s) => { const x = skillResult(s, r.st); return x.attempted ? pct(x.score) : ""; })]);
+  const head = ["Name", "Email", "Cohort", "Status", "Joined", "Last active", "Core skills passed", "AI modules passed", "AI average", "Python modules passed", "Practice mastered", "Practice accuracy", "Pathway progress", ...PARTS.map((p) => `Part ${p.number} passed`), ...[...SKILLS, ...PY_MODULES].map((s) => `${s.course === "python" ? "Python " : "M"}${s.number} ${s.title}`)];
+  const lines = rows.map((r) => [r.full_name, r.email, r.cohort, r.status, r.created_at ? new Date(r.created_at).toLocaleDateString() : "", r.last ? new Date(r.last).toLocaleString() : "", `${r.core}/${CORE.length}`, r.o.passed, pct(r.o.score), `${r.py.passed}/${r.py.total}`, r.pr.correct, r.pr.accuracy === null ? "" : pct(r.pr.accuracy), pct(r.pw.pct), ...PARTS.map((p) => partResult(p, r.st).passed), ...[...SKILLS, ...PY_MODULES].map((s) => { const x = skillResult(s, r.st); return x.attempted ? pct(x.score) : ""; })]);
   const csv = [head, ...lines].map((l) => l.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -183,7 +182,7 @@ function Students({ rows }) {
     cohort: () => { const c = prompt("Cohort or class name for the selected students (leave empty to clear):", ""); if (c !== null) run(() => updateStudents(sel, { cohort: c }), `Cohort set for ${names(sel)}.`); },
     pause: () => confirm(`Pause ${names(sel)}? They can sign in but can't use the site or save progress until you activate them again.`) && run(() => updateStudents(sel, { status: "suspended" }), `${names(sel)} paused.`),
     activate: () => run(() => updateStudents(sel, { status: "active" }), `${names(sel)} active again.`),
-    reset: () => confirm(`Reset ALL progress for ${names(sel)}? Their answers, scores and Bootcamp progress are deleted. This can't be undone.`) && run(() => resetProgress(sel), `Progress reset for ${names(sel)}.`),
+    reset: () => confirm(`Reset ALL progress for ${names(sel)}? Their answers, scores and progress are deleted. This can't be undone.`) && run(() => resetProgress(sel), `Progress reset for ${names(sel)}.`),
     remove: () => confirm(`Remove ${names(sel)} from the academy? ${DEMO ? "" : "If the admin server is set up their accounts are deleted for good; otherwise they are blocked."}`) && run(async () => { const how = await removeStudents(sel); setSel([]); return how; }, (how) => `${names(sel)} ${how === "deleted" ? "deleted" : "removed (blocked)"}.`),
   };
   return (
@@ -192,7 +191,7 @@ function Students({ rows }) {
         <div className="row grow" style={{ gap: 8, minWidth: 200 }}><Search size={16} className="faint" aria-hidden /><input className="input" aria-label="Search students" placeholder="Search name, email or cohort" value={q} onChange={(e) => setQ(e.target.value)} /></div>
         <select className="input" aria-label="Cohort" value={cohort} onChange={(e) => setCohort(e.target.value)}><option value="all">All cohorts</option>{cohorts.map((c) => <option key={c}>{c}</option>)}<option value="none">No cohort</option></select>
         <select className="input" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="current">Active + paused</option><option value="active">Active</option><option value="suspended">Paused</option><option value="removed">Removed</option><option value="teachers">Teachers</option><option value="all">Everyone</option></select>
-        <select className="input" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}><option value="last">Last active</option><option value="name">Name</option><option value="joined">Newest</option><option value="boot">Bootcamp progress</option><option value="score">AI-skills average</option></select>
+        <select className="input" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}><option value="last">Last active</option><option value="name">Name</option><option value="joined">Newest</option><option value="score">AI-skills average</option></select>
         <button className="btn sm" onClick={() => exportCsv(shown)}><Download size={15} /> Export CSV</button>
       </div>
       {sel.length > 0 && (
@@ -212,7 +211,7 @@ function Students({ rows }) {
         <table className="data adm-table">
           <thead><tr>
             <th><input type="checkbox" aria-label="Select all shown students" checked={allOn} onChange={() => setSel(allOn ? sel.filter((id) => !shown.some((r) => r.id === id)) : [...new Set([...sel, ...shown.map((r) => r.id)])])} /></th>
-            <th>Student</th><th>Cohort</th><th>Status</th><th>Bootcamp</th><th>Core</th><th>AI skills</th><th>Python</th><th>Practice</th><th>Path</th><th>Last active</th>
+            <th>Student</th><th>Cohort</th><th>Status</th><th>Core</th><th>AI skills</th><th>Python</th><th>Practice</th><th>Path</th><th>Last active</th>
           </tr></thead>
           <tbody>
             {shown.map((r) => (
@@ -221,7 +220,6 @@ function Students({ rows }) {
                 <td><a href={`#/teacher/students/${r.id}`} className="adm-name"><strong>{r.full_name || "(no name)"}</strong><span className="faint small">{r.email}</span></a></td>
                 <td className="small">{r.cohort || <span className="faint">–</span>}</td>
                 <td><span className={`chip ${STATUS[r.status]?.[1] || ""}`}>{r.role === "teacher" ? "Teacher" : STATUS[r.status]?.[0] || r.status}</span></td>
-                <td>{r.bc.done}/7</td>
                 <td>{r.core}/{CORE.length}</td>
                 <td>{r.o.passed}/{r.o.total} <span className="faint small">{r.o.score ? pct(r.o.score) : ""}</span></td>
                 <td>{r.py.passed}/{r.py.total}</td>
@@ -287,15 +285,8 @@ function StudentDetail({ r }) {
       <StudentCerts id={r.id} />
 
       <div className="grid g4">
-        <Stat n={`${r.bc.done}/7`} l="Bootcamp days" /><Stat n={`${r.core}/${CORE.length}`} l="Core skills passed" />
+        <Stat n={`${r.core}/${CORE.length}`} l="Core skills passed" /><Stat n={`${r.py.passed}/${r.py.total}`} l="Python modules" />
         <Stat n={`${r.o.passed}/${r.o.total}`} l={`AI modules · avg ${pct(r.o.score)}`} /><Stat n={pct(r.pw.pct)} l="Platform pathway" />
-      </div>
-
-      <div className="card">
-        <h2 className="h3like">7-Day Bootcamp</h2>
-        <div className="table-wrap"><table className="data"><thead><tr><th>Day</th><th>Notes read</th><th>Task bank</th><th>Homework</th><th>Done</th></tr></thead>
-          <tbody>{DAYS.map((d, i) => { const x = r.bc.days[i]; return <tr key={d.n}><td>{d.n}. {d.short}</td><td>{x.read ? "Yes" : "–"}</td><td>{x.tried ? `${x.right}/${x.qa} right (${x.tried} tried)` : "–"}</td><td>{x.hw}/{(d.homework || []).length}</td><td>{x.done ? <span className="chip ok">Complete</span> : "–"}</td></tr>; })}</tbody>
-        </table></div>
       </div>
 
       <div className="grid g2">
@@ -427,7 +418,7 @@ function Videos({ selected }) {
         {lec ? <LectureEditor key={lec.key} lec={lec} /> : (
           <div className="card stack">
             <h2 className="h3like">Add videos to any lecture</h2>
-            <p className="muted" style={{ margin: 0 }}>Pick a lecture on the left: a Bootcamp day, any of the {SKILLS.length} AI skill modules, the {PY_MODULES.length} Python modules, the {CORE.length} core skills, a role track, a practice type, a how-to guide or a platform step. Then paste a YouTube, Vimeo, Loom or Google Drive link, or upload a video file. Students see the videos at the top of that lecture under "Videos from your teacher".</p>
+            <p className="muted" style={{ margin: 0 }}>Pick a lecture on the left: any of the {SKILLS.length} AI skill modules, the {PY_MODULES.length} Python modules, the {CORE.length} core skills, a role track, a practice type, a how-to guide or a platform step. Then paste a YouTube, Vimeo, Loom or Google Drive link, or upload a video file. Students see the videos at the top of that lecture under "Videos from your teacher".</p>
             <ul className="small muted">
               <li><b>YouTube tip:</b> upload as <b>Unlisted</b> so only people with the link (your students) can find it.</li>
               <li><b>Google Drive:</b> set sharing to "Anyone with the link can view".</li>

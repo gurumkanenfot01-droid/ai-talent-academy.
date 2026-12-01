@@ -1,5 +1,6 @@
 // Interviews hub: ways to practise, interviews by domain and by platform, a question bank and tips.
 import { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3, Briefcase, Mic, MessagesSquare, Building2, ArrowRight, ArrowLeft, Volume2, Lightbulb, CheckCircle2, ListChecks, Star } from "lucide-react";
+import NextStep from "../components/NextStep.jsx";
 import PageHero from "../components/PageHero.jsx";
 import { ROLES, DOMAINS, PLATFORM_ROLES, roleById } from "../interview/roles.js";
 import { useInterview, setInterview } from "../interview/storage.js";
@@ -63,7 +64,7 @@ function Hub() {
   const [tab, setTab] = useState("start");
   return (
     <div className="page">
-      <PageHero eyebrow="Interviews" title="Interview preparation, by domain and platform" photo="language" accent="violet"
+      <PageHero eyebrow="Step 4 of 5 · Interview" title="Interview preparation, by domain and platform" photo="language" accent="violet"
         text="Practise the interviews AI-training platforms run: a live AI video interview from your CV, question banks for your field, and model answers."
         stats={[[DOMAINS.length, "domain interviews"], [PLATFORM_ROLES.length, "platform interviews"], [(iv.attempts || []).length, "mocks done"]]} />
 
@@ -107,6 +108,7 @@ function Hub() {
         <p className="small muted" style={{ margin: "0 0 10px" }}>What each platform's interview is like, with its questions and model answers.</p>
         <div className="grid g2">{PLATFORM_ROLES.map((r) => <RoleCard key={r.id} r={r} iv={iv} />)}</div>
       </>}
+      <div className="section"><NextStep n={5} /></div>
     </div>
   );
 }

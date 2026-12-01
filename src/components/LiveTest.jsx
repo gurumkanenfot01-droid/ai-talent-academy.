@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Check, X, Copy, ClipboardCheck } from "lucide-react";
 
 const STEPS = [
-  ["Sign in", "Sign out, sign in again. Your progress (missions, lessons) is still there.", "#/account"],
+  ["Sign in", "Sign out, sign in again. Your progress (lessons, practice, tests) is still there.", "#/account"],
   ["Teacher admin", "Teacher admin appears in the menu and the Students tab lists your students.", "#/teacher/students"],
-  ["Lecture video (link)", "Teacher admin → Lecture videos → Day 1 → paste any YouTube link → Save. Open Daily missions → Day 1: the video plays.", "#/teacher/videos"],
+  ["Lecture video (link)", "Teacher admin → Lecture videos → pick any lesson → paste any YouTube link → Save. Open that lesson: the video plays.", "#/teacher/videos"],
   ["Lecture video (upload)", "Upload a short MP4 (under 50 MB) to any lecture. It plays on that lecture page.", "#/teacher/videos"],
   ["Verified certificate", "Finish anything that earns a certificate (or use a student account that has one). Open Certificates → Verify page. Then open the same verify link in a private/incognito window: it says 'Valid certificate'.", "#/certificates"],
   ["Portfolio", "Get hired → Publish your portfolio → Publish. Open your link in a private window: the page shows.", "#/profile"],
@@ -14,7 +14,7 @@ const STEPS = [
   ["Ask a teacher", "From a student account, ask a question. From the teacher account, answer it: it shows ✓ answered.", "#/ask"],
   ["Add + invite a student", "Add students → add your second email with 'Send invite email' ticked. The invite email arrives.", "#/teacher/add"],
   ["Translate", "Open any lesson → Translate → Yoruba (or your language): text changes; English (original) brings it back.", "#/skill/response-evaluation"],
-  ["AI features", "In a mission quiz, type an answer and press 'Check my answer': AI feedback appears. 'Ask AI' answers a question.", "#/bootcamp/1"],
+  ["AI features", "Press 'Ask AI' and ask a question: an answer appears. In a lesson's written task, AI feedback appears after you submit.", "#/classroom"],
   ["Pause a student", "Pause a test student in Teacher admin. On their account they see 'Your account is paused'. Activate again.", "#/teacher/students"],
   ["Install on phone", "On your phone: 'Install the app' (or browser menu → Add to Home screen). It opens like an app.", "#/"],
 ];

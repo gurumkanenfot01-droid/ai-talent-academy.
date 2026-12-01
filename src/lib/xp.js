@@ -51,7 +51,7 @@ export const weekXp = (st, since = weekStart()) => xpSince(st, since);
 
 // One challenge per week, rotating
 export const CHALLENGES = [
-  { id: "missions3", title: "Mission streak", text: "Finish 3 daily missions this week.", key: "missions", target: 3, href: "#/bootcamp" },
+  { id: "warmup15", title: "Practice warm-up", text: "Get 15 practice tasks right this week.", key: "practice", target: 15, href: "#/practice" },
   { id: "practice25", title: "Practice sprint", text: "Get 25 practice tasks right this week.", key: "practice", target: 25, href: "#/practice" },
   { id: "extra15", title: "Deep learner", text: "Score 70%+ on 15 'More practice' tasks in lessons this week.", key: "extra", target: 15, href: "#/classroom" },
   { id: "tests2", title: "Test week", text: "Pass 2 screening tests this week.", key: "tests", target: 2, href: "#/assessments" },

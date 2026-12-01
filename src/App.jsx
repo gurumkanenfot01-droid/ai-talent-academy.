@@ -25,7 +25,6 @@ import Pictures from "./screens/Pictures.jsx";
 import Credits from "./screens/Credits.jsx";
 import About from "./screens/About.jsx";
 import { InstallButton, OfflineBar } from "./components/InstallApp.jsx";
-import Bootcamp from "./screens/Bootcamp.jsx";
 import { SampleCvs, LinkedInPage, Setup } from "./screens/CareerKit.jsx";
 import Practice from "./screens/Practice.jsx";
 import Career from "./screens/Career.jsx";
@@ -35,7 +34,6 @@ import Core from "./screens/Core.jsx";
 import Interview from "./screens/Interview.jsx";
 import Interviews from "./screens/Interviews.jsx";
 import Assessments from "./screens/Assessments.jsx";
-import Program from "./screens/Program.jsx";
 import PageNav from "./components/PageNav.jsx";
 import { useBackClose } from "./lib/history.js";
 import Community from "./screens/hub/Community.jsx";
@@ -80,6 +78,8 @@ const STEP_OF = { classroom: "learn", modules: "learn", python: "learn", skill: 
 const INTERVIEWS = ["interviews", "interview"];
 const CLASSROOM = ["classroom", "modules", "python", "skill", "core"];
 const COMMUNITY = ["community", "calendar", "members", "groups", "ask", "leaderboard"];
+
+function GoHome() { useEffect(() => { location.replace("#/"); }, []); return null; }
 
 export default function App() {
   const route = useRoute();
@@ -132,7 +132,7 @@ export default function App() {
     case "earnings": page = <Earnings />; break;
     case "p": page = <PublicProfile key={route[1]} slug={route[1] || ""} />; break;
     case "cvlab": page = route[1] === "samples" ? <SampleCvs /> : <CvLab />; break;
-    case "bootcamp": page = <Bootcamp route={route} />; break;
+    case "bootcamp": case "program": page = <GoHome />; break;
     case "linkedin": page = <LinkedInPage />; break;
     case "setup": page = <Setup route={route} />; break;
     case "pathway": page = <Pathway route={route} />; break;
@@ -140,7 +140,6 @@ export default function App() {
     case "interview": page = <Interview />; break;
     case "interviews": page = <Interviews route={route} />; break;
     case "assessments": page = <Assessments route={route} />; break;
-    case "program": page = <Program />; break;
     case "community": page = <Community route={route} />; break;
     case "classroom": page = <Classroom route={route} />; break;
     case "calendar": page = <Calendar />; break;
@@ -158,10 +157,7 @@ export default function App() {
           <span className="logo-text"><b>AI Talent</b><i>Academy</i></span>
         </a>
         <div className="side-group">
-          <div className="side-label">Start</div>
           <a href="#/" className={top === "" ? "on" : ""} aria-current={top === "" ? "page" : undefined}><House size={18} />Home</a>
-          <a href="#/bootcamp" className={route[0] === "bootcamp" ? "on" : ""} aria-current={route[0] === "bootcamp" ? "page" : undefined}><Rocket size={18} />Daily missions</a>
-          <a href="#/program" className={route[0] === "program" ? "on" : ""} aria-current={route[0] === "program" ? "page" : undefined}><ListOrdered size={18} />My path</a>
         </div>
         <div className="side-group">
           <div className="side-label">Your journey</div>
@@ -169,7 +165,7 @@ export default function App() {
         </div>
         <div className="side-group">
           <div className="side-label">Community</div>
-          {[["community", "Community", MessagesSquare], ["groups", "Study groups", Users], ["ask", "Ask a teacher", HelpCircle], ["leaderboard", "Leaderboard", Award], ["calendar", "Calendar", CalendarDays], ["members", "Members", Users]].map(([p, label, I]) => <a key={p} href={`#/${p}`} className={route[0] === p ? "on" : ""} aria-current={route[0] === p ? "page" : undefined}><I size={18} />{label}</a>)}
+          {[["community", "Community", MessagesSquare], ["groups", "Study groups", Users], ["ask", "Ask a teacher", HelpCircle], ["leaderboard", "Leaderboard", Award]].map(([p, label, I]) => <a key={p} href={`#/${p}`} className={route[0] === p ? "on" : ""} aria-current={route[0] === p ? "page" : undefined}><I size={18} />{label}</a>)}
         </div>
         <div className="side-group">
           <div className="side-label">Help & account</div>
@@ -178,9 +174,8 @@ export default function App() {
           {(isTeacher || !cloudEnabled) && <a href="#/teacher" className={route[0] === "teacher" ? "on" : ""} aria-current={route[0] === "teacher" ? "page" : undefined}><ShieldCheck size={18} />Teacher admin</a>}
         </div>
         <div className="side-card">
-          <b>Today's mission</b>
-          <span>About 20 minutes: short cards, one task, a quick quiz.</span>
-          <a href="#/bootcamp" className="btn primary sm">Start mission</a>
+          <b>Study on your phone</b>
+          <span>Install the app for one-tap access and offline lessons.</span>
           <InstallButton className="btn sm side-install" label="Install the app" />
         </div>
       </aside>
@@ -222,9 +217,7 @@ export default function App() {
         <div className="more-panel" onClick={(e) => e.stopPropagation()}>
           <div className="more-grid">
             <InstallButton className="more-install" label="Install app" />
-            <a href="#/bootcamp" onClick={() => setMore(false)}><span className="more-ico"><Rocket size={22} /></span>Daily missions</a>
             <a href="#/hired" onClick={() => setMore(false)}><span className="more-ico"><Briefcase size={22} /></span>5 · Get hired</a>
-            <a href="#/program" onClick={() => setMore(false)}><span className="more-ico"><ListOrdered size={22} /></span>My path</a>
             <a href="#/cvlab" onClick={() => setMore(false)}><span className="more-ico"><FileText size={22} /></span>CV Lab</a>
             <a href="#/linkedin" onClick={() => setMore(false)}><span className="more-ico"><Share2 size={22} /></span>LinkedIn</a>
             <a href="#/pathway" onClick={() => setMore(false)}><span className="more-ico"><Route size={22} /></span>Platforms</a>
@@ -234,7 +227,6 @@ export default function App() {
             <a href="#/groups" onClick={() => setMore(false)}><span className="more-ico"><Users size={22} /></span>Study groups</a>
             <a href="#/ask" onClick={() => setMore(false)}><span className="more-ico"><HelpCircle size={22} /></span>Ask a teacher</a>
             <a href="#/leaderboard" onClick={() => setMore(false)}><span className="more-ico"><Award size={22} /></span>Leaderboard</a>
-            <a href="#/calendar" onClick={() => setMore(false)}><span className="more-ico"><CalendarDays size={22} /></span>Calendar</a>
             <a href="#/about" onClick={() => setMore(false)}><span className="more-ico"><Info size={22} /></span>About</a>
             {(isTeacher || !cloudEnabled) && <a href="#/teacher" onClick={() => setMore(false)}><span className="more-ico"><ShieldCheck size={22} /></span>Teacher admin</a>}
             <button onClick={() => { setMore(false); openSearch(); }}><span className="more-ico"><SearchIcon size={22} /></span>Search</button>

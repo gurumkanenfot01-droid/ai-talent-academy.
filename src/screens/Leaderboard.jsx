@@ -72,7 +72,7 @@ export default function Leaderboard() {
             </li>
           ))}
         </ol>
-        <p className="small muted">XP: lesson and practice tasks right (+10), extra practice (+5), daily missions (up to +200), weekly challenge (+100). Teachers aren't ranked.</p>
+        <p className="small muted">XP: lesson and practice tasks right (+10), extra practice (+5), core skills (+20), tests passed (+50), weekly challenge (+100). Teachers aren't ranked.</p>
       </NeedsSignIn>
     </div>
   );

@@ -6,12 +6,11 @@ import { moduleById, COURSES } from "../data/catalog.js";
 import { STEPS } from "../pathway/steps.js";
 import { GUIDES } from "../guides/howto.js";
 import { canGoBack, goBack } from "../lib/history.js";
-import { useProgram } from "../screens/Program.jsx";
 import { useLocks } from "../lib/useLocks.js";
 
 const SECTION = {
-  program: ["#/", "Home"], classroom: ["#/", "Home"], modules: ["#/classroom", "Learn"], python: ["#/classroom", "Learn"], core: ["#/classroom", "Learn"],
-  practice: ["#/", "Home"], interviews: ["#/", "Home"], interview: ["#/interviews", "Interviews"], assessments: ["#/", "Home"], pathway: ["#/program", "My path"],
+  classroom: ["#/", "Home"], modules: ["#/classroom", "Learn"], python: ["#/classroom", "Learn"], core: ["#/classroom", "Learn"],
+  practice: ["#/", "Home"], interviews: ["#/", "Home"], interview: ["#/interviews", "Interviews"], assessments: ["#/", "Home"], pathway: ["#/hired", "Get hired"],
   community: ["#/", "Home"], calendar: ["#/community", "Community"], members: ["#/community", "Community"], career: ["#/", "Home"],
   cvlab: ["#/career", "Career"], cv: ["#/career", "Career"], certificates: ["#/career", "Career"], account: ["#/", "Home"], teacher: ["#/", "Home"],
   pictures: ["#/python", "Python course"], credits: ["#/", "Home"],
@@ -50,16 +49,14 @@ function links(route, locks) {
 
 export default function PageNav({ route }) {
   const locks = useLocks();
-  const program = useProgram();
   const { parent, next } = links(route, locks);
-  const fallbackNext = program.current && !location.hash.startsWith(program.current.href) ? [program.current.href, `Next on your path: ${program.current.title}`] : null;
-  const nx = next || fallbackNext;
+  const nx = next;
   return (
     <nav className="page-nav" aria-label="Back and next">
       <button className="page-nav-btn" onClick={() => goBack(parent[0])}>
         <ArrowLeft size={16} /><span>{canGoBack() ? "Back" : parent[1]}</span>
       </button>
-      {nx && <a className="page-nav-btn next" href={nx[0]}><span>{next ? `Next: ${nx[1]}` : nx[1]}</span><ArrowRight size={16} /></a>}
+      {nx && <a className="page-nav-btn next" href={nx[0]}><span>{`Next: ${nx[1]}`}</span><ArrowRight size={16} /></a>}
     </nav>
   );
 }

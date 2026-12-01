@@ -4,9 +4,7 @@ import { Share2, Info, Sparkles, Compass, House, ListOrdered, GraduationCap, Tar
 import PageHero from "../components/PageHero.jsx";
 
 const SECTIONS = [
-  { icon: Rocket, name: "7-Day Bootcamp", href: "#/bootcamp", what: "The full introduction course: Day 1 AI training and Mercor, Day 2 the top 10 skills, Day 3 CV, Day 4 LinkedIn, Day 5 honest setup, Day 6 creating accounts on every platform, Day 7 assessments and interviews.", expect: "Notes with examples and tables, a task bank of 25–30 questions per day with answers and explanations, homework, and links to practise each day's skills here." },
-  { icon: House, name: "Home", href: "#/", what: "Your dashboard: lessons passed, practice accuracy, day streak and points, what to continue, your next step and a 7-day activity chart.", expect: "Open it any time to see where you are and jump back in." },
-  { icon: ListOrdered, name: "My path", href: "#/program", what: "A recommended order for the whole academy, in five stages, from getting started to applying on platforms.", expect: "Nothing is locked. Follow it if you want guidance, or skip to any section." },
+  { icon: House, name: "Home", href: "#/", what: "Where you are in the 5 steps (Learn → Practice → Test yourself → Interview → Get hired), your next step, and what to continue.", expect: "Open it any time to see where you are and jump back in." },
   { icon: GraduationCap, name: "Learn", href: "#/classroom", what: "All courses: Start Here, the 30 Core Skills Checklist, AI-training skills grouped by role (Generalist, Evaluator, Annotator, Data quality, Prompt writer, Writing, Subject-matter expert) and a full Python & coding section.", expect: "Short lessons with pictures, narrated videos, examples and line-by-line explanations, then practice questions. Score 70% to pass a lesson." },
   { icon: Target, name: "Practice", href: "#/practice", what: "Realistic AI-training tasks: preference rating (which AI answer is better), text labelling, image labelling and image-to-text, at easy, medium and hard levels, plus how-to guides and live timed tasks.", expect: "Instant feedback on every option, with why each label is right or wrong. Sessions of 10 tasks; 8/10 passes a level." },
   { icon: Mic, name: "Interviews", href: "#/interviews", what: "Interview practice. The AI recruiter video interview builds every question from your CV, asks them out loud on camera, and grades each answer point by point. There are also interviews by field and by platform, a question bank and a recruiter mock interview.", expect: "Your camera and microphone are used on your device only. You get a recruiter-style report: what was right, what was wrong and why, plus a stronger answer." },
@@ -28,7 +26,7 @@ const HELPERS = [
 ];
 
 const STARTS = [
-  { icon: Rocket, title: "I'm completely new", steps: ["Do the 7-Day Bootcamp, one day at a time", "Do the Generalist AI trainer skills in Learn", "Try easy preference-rating practice", "Upload your CV to CV Lab"], href: "#/bootcamp" },
+  { icon: Rocket, title: "I'm completely new", steps: ["Step 1 Learn: Start Here, then the Generalist AI trainer skills", "Step 2 Practice: easy preference-rating tasks", "Step 3 Test yourself: the Foundations screening test", "Step 4–5: interview practice, then CV Lab and apply"], href: "#/classroom" },
   { icon: Users, title: "I know what role I want", steps: ["Open Learn and pick your role's skills", "Practise that role's tasks", "Take the matching test", "Do the AI recruiter interview from your CV"], href: "#/classroom" },
   { icon: Clock, title: "I have an interview soon", steps: ["Upload your CV to CV Lab and optimise it to 90+", "Read Learn your CV to prepare each bullet", "Do the AI recruiter video interview", "Fix the points marked ✗ and do it again"], href: "#/interviews/live" },
 ];

@@ -83,7 +83,7 @@ export default function Certificates() {
     <div className="page">
       <div className="eyebrow">Certificates</div>
       <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>Your certificates</h1>
-      <p className="muted">Complete every module in a part (70%+ each) to earn its certificate. Finish all 40 for the AI Talent Professional certificate, and all 7 Bootcamp days for the Bootcamp certificate.</p>
+      <p className="muted">Complete every module in a part (70%+ each) to earn its certificate. Finish all 40 for the AI Talent Professional certificate.</p>
       <div className="field" style={{ maxWidth: 420, marginTop: 16 }}>
         <label htmlFor="cert-name">Name on certificates</label>
         <input id="cert-name" className="input" value={st.cv.name || ""} placeholder={auth.profile?.full_name || "Your full name"} onChange={(e) => updateCv({ name: e.target.value })} />
@@ -91,10 +91,13 @@ export default function Certificates() {
       {online
         ? <div className="notice" style={{ marginTop: 12 }}><ShieldCheck size={15} /> Your certificates are <b>verified</b>: each has a QR code and a link anyone (a recruiter, a platform) can open to check it's real. Add them to LinkedIn with one tap.</div>
         : <div className="notice" style={{ marginTop: 12 }}><ShieldCheck size={15} /> <a href="#/account">Sign in</a> to make your certificates verifiable (QR code, verify link and Add to LinkedIn).</div>}
-      <h2 style={{ marginTop: 32 }}>Daily missions</h2>
-      <div className="grid g2" style={{ marginTop: 16 }}>
-        {certs.filter((c) => c.key === "bootcamp" || c.key === "week2").map((c) => <Cert key={c.key} cert={c} name={name} online={online && registered} />)}
-      </div>
+      {/* Earlier courses: shown only to students who already earned them, so their verify links keep working */}
+      {certs.some((c) => (c.key === "bootcamp" || c.key === "week2") && c.unlocked) && <>
+        <h2 style={{ marginTop: 32 }}>Earned earlier</h2>
+        <div className="grid g2" style={{ marginTop: 16 }}>
+          {certs.filter((c) => (c.key === "bootcamp" || c.key === "week2") && c.unlocked).map((c) => <Cert key={c.key} cert={c} name={name} online={online && registered} />)}
+        </div>
+      </>}
       <h2 style={{ marginTop: 40 }}>AI Platform Skills</h2>
       <div className="grid g2" style={{ marginTop: 16 }}>
         {certs.filter((c) => c.course !== "python" && c.key !== "bootcamp" && c.key !== "week2").reverse().map((c) => <Cert key={c.key} cert={c} name={name} online={online && registered} />)}

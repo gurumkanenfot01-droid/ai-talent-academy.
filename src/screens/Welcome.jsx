@@ -27,13 +27,15 @@ function buildTest(goal) {
 export function levelOf(score) { return score >= 0.8 ? "ready" : score >= 0.5 ? "developing" : "starter"; }
 export const LEVELS = { starter: ["Starter", "Begin with the basics: you'll move fast."], developing: ["Developing", "You know the basics. Fill a few gaps, then practise."], ready: ["Nearly ready", "Strong start! Go straight to practice and tests."] };
 
+import { START_HERE } from "../community/starthere.js";
+const START_HERE_ID = START_HERE.id;
 // The personal plan: 5 next steps based on goal and level
 export function planSteps(plan) {
   const track = trackById[plan.goal] || trackById.generalist;
   const weak = (plan.weak || []).slice(0, 2);
   const learn = [`#/classroom/role/${track.id}`, `Learn: ${track.name} skills`, Target];
   const steps = {
-    starter: [["#/bootcamp/1", "Start Daily mission Day 1 (20 min)", Rocket], learn, ...weak.map((n) => [`#/core/${n}`, `Fix a gap: ${CORE.find((c) => c.n === n)?.title}`, Target]), ["#/practice", "Practise: Easy drills", Target], ["#/assessments", "Take the Foundations screening test", ClipboardCheck]],
+    starter: [[`#/classroom/${START_HERE_ID}`, "Start Here: how the academy works (15 min)", Rocket], learn, ...weak.map((n) => [`#/core/${n}`, `Fix a gap: ${CORE.find((c) => c.n === n)?.title}`, Target]), ["#/practice", "Practise: Easy drills", Target], ["#/assessments", "Take the Foundations screening test", ClipboardCheck]],
     developing: [learn, ...weak.map((n) => [`#/core/${n}`, `Fix a gap: ${CORE.find((c) => c.n === n)?.title}`, Target]), ["#/practice", "Practise: Medium drills and live tasks", Target], ["#/assessments", "Take 2 screening tests", ClipboardCheck], ["#/interviews", "Do an AI mock interview", Mic]],
     ready: [["#/practice", "Practise: Hard drills and live timed tasks", Target], ["#/assessments", "Pass the screening tests", ClipboardCheck], ["#/interviews/live", "AI video interview from your CV", Mic], ["#/cvlab", "Get your CV to 90+", Briefcase], ["#/hired", "Apply to the platforms", Briefcase]],
   };

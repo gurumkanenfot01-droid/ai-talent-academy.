@@ -35,9 +35,9 @@ export function SampleCvs() {
   const text = [`Nenfot Jabari`, r.cvTitle, "City, Country · phone · email · linkedin.com/in/yourname", "", "EXPERIENCE", ...r.lines.map(([l]) => `• ${l}`)].join("\n");
   return (
     <div className="page narrow">
-      <PageHero eyebrow="CV Lab · From the 7-Day Bootcamp" title="12 sample CVs, line by line" photo="writing" accent="teal"
+      <PageHero eyebrow="CV Lab · Sample CVs" title="12 sample CVs, line by line" photo="writing" accent="teal"
         text="Pick the role closest to yours. Every experience point shows why it works. Copy the shape, never the facts: use your own true jobs, dates and numbers." />
-      <div className="row wrap" style={{ gap: 8, marginTop: 14 }}><a className="btn sm" href="#/cvlab">← Back to CV Lab</a><a className="btn sm" href="#/bootcamp/3">Day 3: CV Optimisation</a></div>
+      <div className="row wrap" style={{ gap: 8, marginTop: 14 }}><a className="btn sm" href="#/cvlab">← Back to CV Lab</a></div>
       <section className="card stack" style={{ marginTop: 16 }}>
         <RolePicker value={id} onChange={setId} />
         <figure className="mk-pic" style={{ margin: 0 }}><a href={`bootcamp/${CV_IMG[id]}.webp`} target="_blank" rel="noreferrer"><img src={`bootcamp/${CV_IMG[id]}.webp`} alt={`Full sample CV: ${r.name}`} loading="lazy" /></a><figcaption>The full sample CV for {r.name} (fictional details). Tap to open it full size. Below: every point explained.</figcaption></figure>
@@ -201,7 +201,7 @@ export function Setup({ route }) {
         <h2 style={{ fontSize: "1.2rem" }}>Final setup checklist</h2>
         {SETUP.map(([k, l, d]) => <Check1 key={k} id={`setup:${k}`} label={l} detail={d} />)}
         <div className="fb-note bad"><AlertTriangle size={15} /><span>Platforms compare your ID country, IP, phone and bank. Using a VPN, proxy, RDP or someone else's details gets accounts closed and pay held back. If a platform doesn't accept your country, move on: there are many others.</span></div>
-        <div className="row wrap" style={{ gap: 8 }}><a className="btn" href="#/bootcamp/5">Day 5: Honest setup</a><a className="btn" href="#/interviews/live">Test camera & mic in a practice interview</a></div>
+        <div className="row wrap" style={{ gap: 8 }}><a className="btn" href="#/interviews/live">Test camera & mic in a practice interview</a></div>
       </section>}
       {tab === "accounts" && <>
         <section className="card stack" style={{ marginTop: 16 }}>
@@ -321,7 +321,7 @@ export function Playbook() {
   return (
     <div className="page narrow">
       <PageHero eyebrow="Interviews · From Day 7" title="Interview playbook" photo="language" accent="violet" text="The answer method, bridge phrases, 10 common questions and 2 questions for each of 12 roles, all with model answers. Practise out loud, then do the AI interview built from your CV." />
-      <div className="row wrap" style={{ gap: 8, marginTop: 14 }}><a className="btn primary" href="#/interviews/live"><Mic size={16} /> AI recruiter interview from my CV</a><a className="btn" href="#/bootcamp/7">Day 7 notes & task bank</a></div>
+      <div className="row wrap" style={{ gap: 8, marginTop: 14 }}><a className="btn primary" href="#/interviews/live"><Mic size={16} /> AI recruiter interview from my CV</a></div>
       <section className="card stack" style={{ marginTop: 16 }}>
         <h2 style={{ fontSize: "1.2rem" }}>The answer method</h2>
         <ol style={{ margin: 0 }}><li><b>Main point first:</b> answer the question in your first sentence.</li><li><b>STAR example:</b> Situation, Task, <b>Action</b> (most of your time), Result.</li><li><b>60–90 seconds</b> per answer.</li><li><b>No long silences:</b> use a bridge phrase.</li><li><b>Close clearly:</b> “That's my answer.”</li></ol>

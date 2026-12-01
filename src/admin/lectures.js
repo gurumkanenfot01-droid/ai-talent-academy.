@@ -9,7 +9,6 @@ import { STEPS } from "../pathway/steps.js";
 import { GUIDES } from "../guides/howto.js";
 
 export const LECTURE_GROUPS = [
-  { id: "boot", name: "7-Day Bootcamp", items: DAYS.map((d) => ({ key: `boot:${d.n}`, title: `Day ${d.n}: ${d.title}`, href: `#/bootcamp/${d.n}` })) },
   { id: "skill", name: "AI platform skills (40 modules)", items: SKILLS.map((s) => ({ key: `skill:${s.id}`, title: `${s.number}. ${s.title}`, href: `#/skill/${s.id}` })) },
   { id: "python", name: "Python & coding", items: PY_MODULES.map((s) => ({ key: `skill:${s.id}`, title: `Python ${s.number}. ${s.title}`, href: `#/skill/${s.id}` })) },
   { id: "core", name: "Core skills (30)", items: CORE.map((s) => ({ key: `core:${s.n}`, title: `${s.n}. ${s.title}`, href: `#/core/${s.n}` })) },

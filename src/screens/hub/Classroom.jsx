@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Sparkles, Rocket, Route, ListChecks, Mic, LayoutGrid, Terminal, Target, FileSearch, Plus, Pencil, Trash2, CheckCircle2, Circle, ArrowLeft, ArrowRight, Loader2, ExternalLink, Lock, EyeOff } from "lucide-react";
+import NextStep from "../../components/NextStep.jsx";
 import { HubTabs, DemoNote, Banner, Modal, RichText, COLORS } from "./shared.jsx";
 import { useData, listCourses, saveCourse, deleteCourse, saveLesson, deleteLesson, uploadImage, isTeacher } from "../../community/api.js";
 import { embedUrl, isHttpUrl } from "../../community/media.js";
@@ -80,13 +81,6 @@ function CourseForm({ course, onClose }) {
       <form className="stack" onSubmit={(e) => { e.preventDefault(); run(async () => { const id = await saveCourse(f); onClose(); if (!course?.id) location.hash = `#/classroom/${id}`; }); }}>
         <div className="field"><label htmlFor="cf-t">Title</label><input id="cf-t" className="input" required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} autoFocus /></div>
         <div className="field"><label htmlFor="cf-d">Short description</label><textarea id="cf-d" className="input" rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
-        <div className="field"><label htmlFor="cf-b">Show on a 7-Day Bootcamp day (optional)</label>
-          <select id="cf-b" className="input" value={f.bootDay || 0} onChange={(e) => setF({ ...f, bootDay: Number(e.target.value) })}>
-            <option value={0}>No, only in Classroom</option>
-            {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>Day {n}: show under "From your teachers"</option>)}
-          </select>
-          <span className="small faint">Students on that Bootcamp day see this course with its lessons (recordings, notes, extra tasks).</span>
-        </div>
         <div className="field"><label>Card colour</label>
           <div className="chips">{COLORS.map((c) => <button type="button" key={c} className={`color-dot${f.color === c ? " on" : ""}`} style={{ background: `var(--c-${c})` }} onClick={() => setF({ ...f, color: c })} aria-label={c} />)}</div>
         </div>
@@ -242,9 +236,8 @@ function Grid({ courses }) {
   const cv = useCvLab();
   return (
     <>
-      <Sec eyebrow="Begin here" title="Foundations" text="New to AI-training work? Start with the 7-Day Bootcamp: the full introduction, one day at a time. Everything else is open too.">
-        <div className="grid g3">
-          <CourseCard href="#/bootcamp" image={photoUrl("default", 1) || photoUrl("default")} title="7-Day Bootcamp: start here" text="What AI training is, the top 10 skills, CV, LinkedIn, honest setup, accounts on every platform, and assessments and interviews. 185 practice questions." color="teal" icon={Rocket} pct={bootcampProgress(st).pct} />
+      <Sec eyebrow="Begin here" title="Foundations" text="New to AI-training work? Start here: how the academy works, then the 30 core skills every platform checks.">
+        <div className="grid g2">
           <CourseCard href={`#/classroom/${START_HERE.id}`} image={photoUrl("prompt", 1) || photoUrl("prompt")} title={START_HERE.title} text={START_HERE.description} color="orange" icon={Rocket} pct={done(st, START_HERE.lessons)} />
           <CourseCard href="#/core" image={photoUrl("rubric", 1) || photoUrl("rubric")} title="30 Core Skills Checklist" text="The skills AI and data platforms look for: learn each one line by line, self-rate, and pass a quick check." color="amber" icon={ListChecks} pct={CORE.filter((c) => (st.path?.[c.id]?.best ?? 0) >= 1).length / CORE.length} />
         </div>
@@ -258,13 +251,7 @@ function Grid({ courses }) {
           <div className="stack" style={{ gap: 12 }}>{CODING_TRACKS.map((t) => <TrackCard key={t.id} t={t} st={st} />)}</div>
         </div>
       </Sec>
-      <Sec eyebrow="Put it into practice" title="Practice, interviews and career" text="Separate sections in the menu. Each opens straight away.">
-        <div className="grid g4 learn-links">
-          {[[Target, "Practice tasks", `${practiced} done`, "#/practice"], [Mic, "Interviews", "AI video interview from your CV", "#/interviews"], [Route, "Platform pathway", `${Math.round(path.pct * 100)}% done`, "#/pathway"], [FileSearch, "CV Lab", (cv.versions || []).length ? "CV uploaded" : "Upload your CV", "#/cvlab"]].map(([I, t, s, h]) => (
-            <a key={h} href={h} className="card learn-link"><I size={20} /><b>{t}</b><span className="small faint">{s}</span></a>
-          ))}
-        </div>
-      </Sec>
+      <div className="section"><NextStep n={2} /></div>
       {(courses.length > 0 || isTeacher()) && <Sec eyebrow="From your teachers" title="Teacher courses" right={isTeacher() && <button className="btn primary sm" onClick={() => setCreating(true)}><Plus size={15} /> New course</button>}>
         <div className="grid g3">{courses.map((c) => <CourseCard key={c.id} href={`#/classroom/${c.id}`} title={c.title} text={c.description || `${c.lessons.length} lessons`} color={c.color} image={c.image_url} seed={c.id} pct={done(st, c.lessons)} badge={!c.published ? <span className="chip"><EyeOff size={12} /> Draft</span> : c.bootDay ? <span className="chip">Bootcamp Day {c.bootDay}</span> : null} />)}</div>
       </Sec>}
@@ -286,14 +273,12 @@ export default function Classroom({ route }) {
     const c = courses.find((x) => x.id === id);
     body = c ? <CoursePlayer course={c} lessonId={route[2]} />
       : loading ? <div className="muted row" style={{ marginTop: 20 }}><Loader2 className="spin" size={18} /> Loading…</div>
-      : <div className="card" style={{ marginTop: 20 }}><Lock size={16} /> {cloudEnabled && !auth.session ? "Sign in to see this course." : "This course isn't available."} <a href="#/classroom" style={{ color: "var(--brand)" }}>Back to Classroom</a></div>;
+      : <div className="card" style={{ marginTop: 20 }}><Lock size={16} /> {cloudEnabled && !auth.session ? "Sign in to see this course." : "This course isn't available."} <a href="#/classroom" style={{ color: "var(--brand)" }}>Back to Learn</a></div>;
   }
   return (
     <div className="page">
-      <HubTabs on="classroom" />
-      <DemoNote />
       {error && <div className="notice bad" style={{ marginTop: 14 }}>{error}</div>}
-      {!id && <div style={{ marginTop: 16 }}><PageHero eyebrow="Learn" title="Learn what your role needs" photo="dict" accent="teal" text="Everything is open. Start with the foundations, pick the skills for your target role, or go straight to Python and coding. My path suggests an order if you want one." /></div>}
+      {!id && <div style={{ marginTop: 16 }}><PageHero eyebrow="Step 1 of 5 · Learn" title="Learn the skills" photo="dict" accent="teal" text="Start with the foundations, then the skills for the role you want. Every lesson has pictures, a video, examples and a short quiz." /></div>}
       {!id && <div style={{ marginTop: 12 }}><SearchBox placeholder="Search all courses and lessons…" /></div>}
       {body}
     </div>

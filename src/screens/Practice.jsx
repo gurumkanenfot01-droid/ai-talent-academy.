@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import NextStep from "../components/NextStep.jsx";
 import PageHero from "../components/PageHero.jsx";
 import { ArrowLeft, ArrowRight, Play, Lock, CheckCircle2, BookOpen, Target, RotateCcw, Lightbulb, Scale, Tags, Image as ImageIcon, ScanText, Volume2 } from "lucide-react";
 import { TYPES, TIERS, SESSION_SIZE, PASS_SCORE, UNLOCK_DISTINCT, taskById, tierStats, tierUnlocked, pickSession, overallPractice } from "../practice/index.js";
@@ -56,7 +57,7 @@ function Hub() {
   const setTab = (t) => { setTabState(t); try { localStorage.setItem("ata-pr-tab", t); } catch { /* ignore */ } };
   return (
     <div className="page">
-      <PageHero eyebrow="Practice" title="Practise real AI-training tasks" photo="annotation" accent="teal"
+      <PageHero eyebrow="Step 2 of 5 · Practice" title="Practise real AI-training tasks" photo="annotation" accent="teal"
         text="Short drills with instant feedback, step-by-step guides, and live timed tasks like the real job."
         stats={[[o.completed, "tasks done"], [o.accuracy === null ? "–" : `${Math.round(o.accuracy * 100)}%`, "accuracy"], [o.correct, "mastered"]]} />
       {cur && (
@@ -119,6 +120,7 @@ function Hub() {
           <div style={{ marginTop: 12 }}><HowLive /></div>
         </section>
       )}
+      <div className="section"><NextStep n={3} /></div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 // Assessments: timed screening tests, course final checks, core-skill checks and Pathway readiness, in one place.
 import { useState } from "react";
+import NextStep from "../components/NextStep.jsx";
 import PageHero from "../components/PageHero.jsx";
 import { Star, Scale, Tags, PenLine, Code2, GraduationCap, BarChart3, ShieldCheck, Trophy, Clock, ListChecks, Play, CheckCircle2, ArrowRight, Route, Award, Flag, Lock } from "lucide-react";
 import { TESTS, makeTest, PASS } from "../assess/tests.js";
@@ -60,7 +61,7 @@ function AssessmentsHub() {
 
   return (
     <div className="page">
-      <PageHero eyebrow="Tests" title="Test yourself like the platforms do" photo="factcheck" accent="gold"
+      <PageHero eyebrow="Step 3 of 5 · Test yourself" title="Test yourself like the platforms do" photo="factcheck" accent="gold"
         text="Timed screening tests like the real platforms, plus every check from your courses, core skills and Pathway." />
 
       <div className="mini-stats">
@@ -124,6 +125,7 @@ function AssessmentsHub() {
       {run && <LessonPlayer key={run.deck.quiz.map((q) => q.id).join()} deck={run.deck} onClose={() => setRun(null)}
         onRetake={() => setRun({ t: run.t, deck: makeTest(run.t) })}
         onFinish={({ right, total }) => total && savePath(`assess:${run.t.id}`, { score: right / total, at: Date.now() })} />}
+      <div className="section"><NextStep n={4} /></div>
     </div>
   );
 }
