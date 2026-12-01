@@ -21,6 +21,7 @@ import Locked, { NextStep } from "../components/Locked.jsx";
 import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
 import { lessonDeck } from "../lesson/decks.js";
 import { Lock, Layers } from "lucide-react";
+import RealVideos from "../components/visual/RealVideos.jsx";
 import { openExplain } from "../components/ai/bus.js";
 import LectureVideos from "../components/LectureVideos.jsx";
 import DeepLesson from "../components/DeepLesson.jsx";
@@ -196,6 +197,7 @@ export default function Skill({ id }) {
 
       {tab === "watch" && <section className="lz-pane">
         <LessonVideo key={skill.id} title={`Video lesson: ${skill.title}`} slides={DEEP[skill.id] ? deepSlides(skill.title, skill.summary, DEEP[skill.id]) : lessonSlides({ title: skill.title, summary: skill.summary, blocks: skill.blocks })} />
+        <RealVideos id={skill.id} />
         <LectureVideos lectureKey={`skill:${skill.id}`} />
         <LessonStart skill={skill} list={list} i={i} playing={playing} setPlaying={setPlaying} labelAnswers={labelAnswers} onResult={onResult} next={next} lessonOpen={locks.lessonOpen} onPracticeTab={() => setTab("practice")} />
         <button className="btn primary lz-next" onClick={() => setTab("read")}>Next: read the lesson <ArrowRight size={16} /></button>

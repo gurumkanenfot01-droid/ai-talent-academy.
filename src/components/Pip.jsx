@@ -33,7 +33,8 @@ export function PipFigure({ x = 0, y = 0, s = 1, mood = "happy", flip = false })
       {/* cheeks + mouth */}
       <circle cx="-17" cy="4" r="3" fill="#FFB4A2" opacity=".8" />
       <circle cx="17" cy="4" r="3" fill="#FFB4A2" opacity=".8" />
-      <path d={mouth} transform="translate(0 -10)" fill={mood === "wow" ? "#0B2545" : "none"} stroke="#0B2545" strokeWidth="3" strokeLinecap="round" />
+      <path className="pip-mouth" d={mouth} transform="translate(0 -10)" fill={mood === "wow" ? "#0B2545" : "none"} stroke="#0B2545" strokeWidth="3" strokeLinecap="round" />
+      <ellipse className="pip-mouth-open" cx="0" cy="7" rx="7" ry="6" fill="#0B2545" />
       {/* body */}
       <rect x="-20" y="20" width="40" height="30" rx="10" fill="#0E8C83" stroke="#0B2545" strokeWidth="3" />
       <circle cx="0" cy="35" r="6" fill="#FFD166" stroke="#0B2545" strokeWidth="2" />
