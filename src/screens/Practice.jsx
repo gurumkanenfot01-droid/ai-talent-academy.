@@ -53,12 +53,12 @@ function Hub() {
   const p = st.practice;
   const o = overallPractice(p);
   const cur = p.current;
-  const [tab, setTabState] = useState(savedTab);
-  const setTab = (t) => { setTabState(t); try { localStorage.setItem("ata-pr-tab", t); } catch { /* ignore */ } };
+  let next = null;
+  for (const t of TYPES) { for (const tier of TIERS) { if (!tierStats(p, t.id, tier.id).passed && tierUnlocked(p, t.id, tier.id)) { next = { t, tier }; break; } } if (next) break; }
   return (
     <div className="page">
       <PageHero eyebrow="Step 2 of 5 · Practice" title="Practise real AI-training tasks" photo="annotation" accent="teal"
-        text="Short drills with instant feedback, step-by-step guides, and live timed tasks like the real job."
+        text="Practise each task type in order: short drills with instant feedback, a how-to guide for each task, then live timed tasks like the real job."
         stats={[[o.completed, "tasks done"], [o.accuracy === null ? "–" : `${Math.round(o.accuracy * 100)}%`, "accuracy"], [o.correct, "mastered"]]} />
       {cur && (
         <div className="card row wrap" style={{ marginTop: 14, borderColor: "var(--brand)" }}>
@@ -66,13 +66,19 @@ function Hub() {
           <a className="btn primary" href={`#/practice/${cur.type}/${cur.tier}`}>Resume</a>
         </div>
       )}
-      <nav className="seg-tabs" aria-label="Practice sections">
-        {PR_TABS.map(([id, name, I]) => <button key={id} aria-pressed={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}><I size={16} /> {name}</button>)}
-        <a href="#/assessments" className="seg-link"><CheckCircle2 size={16} /> Tests</a>
-      </nav>
-
-      {tab === "drills" && (
-        <section className="stack">
+      {next && !cur && <a className="card pr-next" href={`#/practice/${next.t.id}/${next.tier.id}`}>
+        <span className="pr-next-ico"><Play size={20} /></span>
+        <span className="grow"><span className="small faint">Do this next</span><b>{next.t.title} · {next.tier.name}</b><span className="small muted">{SESSION_SIZE} tasks with feedback on every answer · pass 8/10 to unlock the next level</span></span>
+        <ArrowRight size={18} />
+      </a>}
+      <ol className="pr-order" aria-label="How to practise">
+        <li><button type="button" onClick={() => document.getElementById("pr-drills")?.scrollIntoView({ behavior: "smooth" })}><b>1</b> Drills: easy → medium → hard</button></li>
+        <li><button type="button" onClick={() => document.getElementById("pr-guides")?.scrollIntoView({ behavior: "smooth" })}><b>2</b> How-to guides for each task</button></li>
+        <li><button type="button" onClick={() => document.getElementById("pr-live")?.scrollIntoView({ behavior: "smooth" })}><b>3</b> Live timed tasks, like the real job</button></li>
+      </ol>
+      <section id="pr-drills" className="section">
+        <h2 className="pr-h"><span>1</span> Drills</h2>
+        <div className="stack">
           <p className="muted small" style={{ margin: 0 }}>Pick a task type and a level. Each session is {SESSION_SIZE} short tasks with feedback on every answer. New to a type? Tap <b>Learn first</b>.</p>
           {TYPES.map((t) => {
             const I = ICONS[t.icon] || Tags;
@@ -90,18 +96,15 @@ function Hub() {
               </section>
             );
           })}
-        </section>
-      )}
-
-      {tab === "howto" && (
-        <section>
-          <p className="muted small" style={{ margin: "0 0 12px" }}>A clear method for each common task type: steps, do's and don'ts, and a video.</p>
-          <GuideGrid />
-        </section>
-      )}
-
-      {tab === "live" && (
-        <section>
+        </div>
+      </section>
+      <section id="pr-guides" className="section">
+        <h2 className="pr-h"><span>2</span> How-to guides</h2>
+        <p className="muted small" style={{ margin: "0 0 12px" }}>A clear method for each common task type: steps, do's and don'ts, and a video. Read one before you drill that task.</p>
+        <GuideGrid />
+      </section>
+      <section id="pr-live" className="section">
+        <h2 className="pr-h"><span>3</span> Live timed tasks</h2>
           <p className="muted small" style={{ margin: "0 0 12px" }}>The real platform workflow: instructions, task type, a timer, your answer, then full feedback. One sample per platform; all {Object.values(LIVE).reduce((a, l) => a + l.length, 0)} are in the <a href="#/pathway">Platform pathway</a>.</p>
           <div className="grid g3">
             {STEPS.filter((s) => LIVE[s.id]?.length).map((s) => {
@@ -118,8 +121,7 @@ function Hub() {
             })}
           </div>
           <div style={{ marginTop: 12 }}><HowLive /></div>
-        </section>
-      )}
+      </section>
       <div className="section"><NextStep n={3} /></div>
     </div>
   );

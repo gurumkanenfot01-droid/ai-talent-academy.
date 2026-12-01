@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Sparkles, Rocket, Route, ListChecks, Mic, LayoutGrid, Terminal, Target, FileSearch, Plus, Pencil, Trash2, CheckCircle2, Circle, ArrowLeft, ArrowRight, Loader2, ExternalLink, Lock, EyeOff } from "lucide-react";
 import { introProgress } from "../../data/intro.js";
+import LearnPath from "./LearnPath.jsx";
 import NextStep from "../../components/NextStep.jsx";
 import { HubTabs, DemoNote, Banner, Modal, RichText, COLORS } from "./shared.jsx";
 import { useData, listCourses, saveCourse, deleteCourse, saveLesson, deleteLesson, uploadImage, isTeacher } from "../../community/api.js";
@@ -237,20 +238,11 @@ function Grid({ courses }) {
   const cv = useCvLab();
   return (
     <>
-      <Sec eyebrow="Begin here" title="Foundations" text="Start with the Introduction, then the 30 core skills every platform checks.">
-        <div className="grid g2">
-          <CourseCard href="#/intro" image={photoUrl("prompt", 1) || photoUrl("prompt")} title="Introduction: AI and AI-training work" text="What AI is, how it is trained, why it needs people, the jobs, the tasks, the skills to learn and how platforms hire. 8 short chapters." color="orange" icon={Rocket} pct={introProgress(st).pct} />
-          <CourseCard href="#/core" image={photoUrl("rubric", 1) || photoUrl("rubric")} title="30 Core Skills Checklist" text="The skills AI and data platforms look for: learn each one line by line, self-rate, and pass a quick check." color="amber" icon={ListChecks} pct={CORE.filter((c) => (st.path?.[c.id]?.best ?? 0) >= 1).length / CORE.length} />
-        </div>
+      <Sec eyebrow="Your learning path" title="Learn in this order" text="Five levels, from zero to job-ready. Finish a level, then practise it in Step 2. Every lesson is open, so you can also jump ahead." right={<a className="btn sm" href="#/modules"><LayoutGrid size={14} /> All 40 skills by topic</a>}>
+        <LearnPath st={st} />
       </Sec>
-      <Sec eyebrow="AI-training skills" title="Skills by role" text="Pick the role you're aiming for and learn only what it needs. Lessons shared by several roles count for all of them." right={<a className="btn sm" href="#/modules"><LayoutGrid size={14} /> All 40 skills by topic</a>}>
-        <div className="grid g2">{ROLE_TRACKS.map((t) => <TrackCard key={t.id} t={t} st={st} />)}</div>
-      </Sec>
-      <Sec eyebrow="On its own" title="Python & coding" text="A complete Python course, from your first line of code to AI apps, plus coding tracks for AI code-evaluation and AI development roles.">
-        <div className="grid g2">
-          <CourseCard href="#/python" image={photoUrl("error", 1) || photoUrl("error")} title="Python: Beginner to Advanced" text={`${PY_PARTS.length} modules (${PY_MODULES.length} lessons), from your first program to AI apps, with an AI coding buddy.`} color="blue" icon={Terminal} pct={pyOverall.passed / PY_MODULES.length} />
-          <div className="stack" style={{ gap: 12 }}>{CODING_TRACKS.map((t) => <TrackCard key={t.id} t={t} st={st} />)}</div>
-        </div>
+      <Sec eyebrow="Prefer a shortcut?" title="Or learn only what your target role needs" text="Pick a role to see just its lessons. Lessons shared by several roles count for all of them.">
+        <div className="grid g2">{[...ROLE_TRACKS, ...CODING_TRACKS].map((t) => <TrackCard key={t.id} t={t} st={st} />)}</div>
       </Sec>
       <div className="section"><NextStep n={2} /></div>
       {(courses.length > 0 || isTeacher()) && <Sec eyebrow="From your teachers" title="Teacher courses" right={isTeacher() && <button className="btn primary sm" onClick={() => setCreating(true)}><Plus size={15} /> New course</button>}>
