@@ -159,6 +159,41 @@ export function gradeAnswer(answer, q) {
   const cons = consistency.length ? (consistency[0].ok ? 1 : 0) : 1;
   const lenF = sa.words < 25 ? 0.2 : sa.words < 40 ? 0.5 : sa.words <= 320 ? 1 : 0.7;
   const score = Math.round(100 * (0.6 * pts + 0.15 * cons + 0.15 * lenF + 0.1 * Math.min(1, sa.score / 70)) - Math.min(8, fillers * 2));
-  const s = Math.max(0, Math.min(100, score));
-  return { score: s, verdict: s >= 80 ? "Strong" : s >= 60 ? "Acceptable" : s >= 35 ? "Weak" : "Poor", points, consistency, delivery, words: sa.words };
+  let s = Math.max(0, Math.min(100, score));
+  // Relevance: an answer that shares none of the question's key words and hits few points didn't answer it.
+  const STOP = /^(what|when|where|which|while|with|that|this|your|have|from|they|them|then|than|there|their|would|could|should|about|into|walk|through|tell|exactly|how|you|did|does|the|and|for|was|were|been|being|give|example|time|specific|personally|change|result|measure|said|says|role|work|lists|check|find|make|using|used|mention|mentions|would|know)$/;
+  const keys = [...new Set(q.text.toLowerCase().replace(/“[^”]*”/g, " ").split(/[^a-z0-9+#]+/).filter((w) => w.length > 3 && !STOP.test(w)))];
+  const overlap = keys.filter((w) => t.includes(w.replace(/s$/, ""))).length;
+  const offTopic = keys.length >= 2 && overlap === 0 && pts < 0.5;
+  if (offTopic) { s = Math.min(s, 25); delivery.unshift({ ok: false, why: `This answer doesn't address the question. It never mentions ${keys.slice(0, 3).map((k) => `“${k}”`).join(", ")}. Answer the exact question first, then add your example.` }); }
+  return { score: s, verdict: offTopic ? "Off-topic" : s >= 80 ? "Strong" : s >= 60 ? "Acceptable" : s >= 35 ? "Weak" : "Poor", points, consistency, delivery, words: sa.words, offTopic };
+}
+
+// No CV yet? A general AI-training interview for the target role: the questions every platform asks.
+export function genericInterview(target, n = 8) {
+  const role = (target || "AI training").replace(/\s*\(.*\)$/, "");
+  const scen = roleById.outlier?.pool.find((x) => x.kind === "scenario");
+  const qs = [
+    { kind: "intro", cat: "Background", text: `Let's start with you. Tell me about your background and why you're applying for this ${role} role.`, why: "Every interview starts with your background.",
+      points: [P("A clear path", ["then", "after", "before", "started", "studied", "since", "year", "currently"], "You gave a clear path, in order.", "Give a short path in order: what you studied or did first, what you did next, where you are now."), P("Links to this role", ["ai", "detail", "writing", "evaluat", "label", "accura", "quality", "this role"], "You linked your background to this role.", "Say why your background fits AI-training work: careful reading, clear writing, your field."), RESULT],
+      model: `I studied [your field] and worked as [your role], where I [main responsibility]. That taught me [2 skills: e.g. careful reading, clear writing]. I'm applying for ${role} work because [specific reason], and I've prepared by [courses, practice tasks, tests passed].` },
+    { kind: "story", cat: "Experience", text: "Tell me about a time you had to follow detailed instructions or guidelines exactly. What happened?", why: "Following guidelines is the core of every AI-training task.", points: [OWN, HOW, RESULT],
+      model: "At [where], I had to [task] following [the rules]. I first read the whole guideline and listed the parts I wasn't sure about, then I [checked an example / asked]. While doing it I [how you stayed consistent]. The result was [what went right, with a number if you can]." },
+    { kind: "story", cat: "Experience", text: "Describe a time you caught a mistake that other people had missed.", why: "Attention to detail is what reviewers score first.", points: [OWN, HOW, RESULT],
+      model: "At [where], I noticed [the mistake] while [doing what]. I checked it against [the source], confirmed it was wrong, and [fixed / reported it]. Because of that, [the result: money, time or errors saved]." },
+    { kind: "knowledge", cat: "Technical", text: "You see two AI answers to the same question. How do you decide which one is better?", why: "Side-by-side comparison is the most common AI-training task.",
+      points: [P("Instructions followed", ["instruction", "asked", "format", "length", "prompt"], "You check whether each answer did what was asked.", "Start with: did it do exactly what the prompt asked (format, length, constraints)?"), P("Accuracy / facts", ["accura", "fact", "correct", "true", "hallucin", "source"], "You check the facts.", "Mention checking facts against reliable sources; false facts are the biggest error."), P("Safety", ["safe", "harm", "bias"], "You consider safety and harm.", "Say you'd check for harmful or unsafe content."), P("A clear justification", ["justif", "reason", "explain", "because"], "You'd explain your choice.", "Say you'd write a short, specific reason for the choice.")],
+      model: "First I check which answer follows the instructions: format, length and every constraint. Then I check the facts against reliable sources, because a false fact is the most serious error. I also check for anything unsafe or biased, then clarity and tone. I pick the better one, say how much better, and write a specific justification, for example 'B gives the wrong date (1963, not 1960)'." },
+    { kind: "knowledge", cat: "Technical", text: "An AI answer says Nigeria gained independence in 1963. What do you do?", why: "Catching hallucinations is a core rater skill.",
+      points: [P("Check a reliable source", ["check", "source", "verify", "look up", "search"], "You verify against a reliable source.", "Say you'd verify it against a reliable source before judging."), P("Know or find the correct fact", ["1960"], "You gave the correct date (1 October 1960).", "The correct date is 1 October 1960 (1963 is when Nigeria became a republic)."), P("Mark it as a truthfulness error", ["truth", "error", "wrong", "incorrect", "false", "hallucin"], "You'd mark it as a factual error.", "Say you'd mark it as a major truthfulness error and lower the rating."), P("Explain it in the justification", ["justif", "explain", "comment", "note", "reason"], "You'd explain it for the reviewer.", "Mention writing the error and the correct fact in your justification.")],
+      model: "I'd verify it against a reliable source. Nigeria became independent on 1 October 1960; 1963 is when it became a republic. So I'd mark this as a major truthfulness error, lower the rating, and write in my justification: 'States independence was 1963; the correct date is 1 October 1960.'" },
+    scen && { kind: "scenario", cat: "Role scenario", text: scen.text, why: `Core situation for ${role} work.`, points: (scen.checks || []).map((c) => P(c.label || c.l, c.any, `You covered: ${(c.label || c.l || "").toLowerCase()}.`, `Missing: ${(c.label || c.l || "").toLowerCase()}.`)), model: scen.model || scen.tip || "" },
+    { kind: "story", cat: "Experience", text: "Tell me about a time you worked on your own to a deadline. How did you manage your time?", why: "Remote contract work needs self-management.", points: [OWN, HOW, RESULT],
+      model: "At [where], I had [task] due in [time] with no one checking daily. I split it into [steps], set myself [daily targets], and [how you tracked progress]. I finished [on time / early] and [the result]." },
+    { kind: "motivation", cat: "Motivation & logistics", text: "Last question. Why do you want to do AI-training work, and how many hours a week can you commit?", why: "Every recruiter checks motivation and availability.",
+      points: [P("A specific reason", ["because", "enjoy", "interest", "skill", "want", "fit"], "You gave a real reason.", "Give a specific reason linked to your skills, not just ‘it's flexible’."), P("Concrete hours", ["/\\d+/", "hours", "full-time", "part-time"], "You gave concrete hours.", "Give a number: e.g. 20 hours a week, mostly evenings.")],
+      model: "I enjoy careful, detailed work and writing clearly, and AI training uses exactly those skills. I can commit about [20] hours a week, mainly [evenings and weekends], and I'm available to start [date]." },
+  ].filter(Boolean);
+  while (qs.length > n) qs.splice(qs.length - 2, 1);
+  return { name: "", questions: qs.map((q, i) => ({ ...q, cvFacts: [], i })), outline: qs.reduce((a, q) => ({ ...a, [q.cat]: (a[q.cat] || 0) + 1 }), {}) };
 }

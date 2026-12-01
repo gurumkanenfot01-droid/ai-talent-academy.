@@ -7,7 +7,7 @@ import { Mic, MicOff, Video, VideoOff, PhoneOff, Check, RotateCcw, SkipForward, 
 import { ROLES } from "../../interview/roles.js";
 import { useInterview, addAttempt, setInterview } from "../../interview/storage.js";
 import { greeting, ack, liveFollowUp, transcriptText, cvReport, cvReportText, INTERVIEWER } from "../../interview/live.js";
-import { buildFromCv } from "../../interview/cvQuestions.js";
+import { buildFromCv, genericInterview } from "../../interview/cvQuestions.js";
 import { extractText } from "../../cvlab/extract.js";
 import { useCvLab } from "../../cvlab/storage.js";
 import { aiStatus, liveInterviewAi } from "../../ai/client.js";
@@ -78,9 +78,18 @@ function Setup({ start }) {
         {paste && <textarea className="input" rows={8} value={text} onChange={(e) => { setText(e.target.value); setFileName("Pasted CV"); }} placeholder="Paste your full CV text…" />}
         {busy && ocr && <div className="notice"><Loader2 size={14} className="spin" /> {ocr}</div>}
         {err && <div className="notice bad">{err}</div>}
-        {text && !plan && <div className="notice">That CV is too short to build an interview from. Upload the full CV.</div>}
+        {text && !plan && <div className="notice">That CV is too short to build an interview from. Upload the full CV, or practise a general interview below.</div>}
         <div className="row small muted" style={{ alignItems: "flex-start" }}><ShieldCheck size={16} style={{ flex: "none", marginTop: 2 }} /> Your CV is read on this device and never uploaded{fileName ? ` (${fileName})` : ""}.</div>
       </section>
+      {!plan && <section className="card stack li-nocv">
+        <div className="row"><Sparkles size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>No CV yet? Practise a general interview</h2></div>
+        <p className="muted small" style={{ margin: 0 }}>The questions every platform asks: your background, following guidelines, catching mistakes, comparing two AI answers, spotting a false fact, a guideline scenario, working to deadlines, and your availability. Graded the same way.</p>
+        <div className="grid g2">
+          <label className="stack" style={{ gap: 4 }}><span className="small faint">Role you're practising for</span><select className="input" value={tgt} onChange={(e) => setTarget(e.target.value)}>{TARGETS.map((r) => <option key={r}>{r}</option>)}</select></label>
+          <label className="stack" style={{ gap: 4 }}><span className="small faint">Your first name</span><input className="input" value={shownName} onChange={(e) => setName(e.target.value)} /></label>
+        </div>
+        <button className="btn" style={{ width: "fit-content" }} onClick={() => { const g = genericInterview(tgt, 8); start({ role: { id: "general", name: tgt }, target: tgt, n: g.questions.length, limit, handsFree, name: shownName.trim(), cv: "", questions: g.questions }); }}><Video size={16} /> Start a general interview</button>
+      </section>}
       {plan && <section className="card stack">
         <div className="row"><Sparkles size={20} color="var(--brand)" /><h2 className="grow" style={{ fontSize: "1.2rem" }}>Your interview, built from your CV</h2></div>
         <div className="li-found">
@@ -360,7 +369,7 @@ function Room({ cfg, stream, record, onEnd }) {
 }
 
 // ---------- report: graded point by point, with the reason for each ----------
-function Report({ cfg, result, onNew }) {
+function Report({ cfg, result, onNew, onRetry }) {
   const [rep, setRep] = useState(() => cvReport(result.turns, result));
   const [aiBusy, setAiBusy] = useState(false);
   const [open, setOpen] = useState(0);
@@ -424,7 +433,8 @@ function Report({ cfg, result, onNew }) {
       <div className="row wrap" style={{ gap: 8 }}>
         <button className="btn" onClick={() => saveBlob(new Blob([transcriptText(result.log, cfg.target, result)], { type: "text/plain" }), `${base}-transcript.txt`)}><FileText size={16} /> Download transcript</button>
         <button className="btn" onClick={async () => saveBlob(await toPdf(cvReportText(rep, cfg.target, result)), `${base}-report.pdf`)}><Download size={16} /> Download PDF report</button>
-        <button className="btn primary" onClick={onNew}><Play size={16} /> New interview</button>
+        {rep.items.some((x) => x.score < 70) && <button className="btn primary" onClick={() => onRetry(result.turns.filter((t, k) => (rep.items[k]?.score ?? 0) < 70).map((t) => t.q))}><RotateCcw size={16} /> Practise my {rep.items.filter((x) => x.score < 70).length} weak answers again</button>}
+        <button className={`btn${rep.items.some((x) => x.score < 70) ? "" : " primary"}`} onClick={onNew}><Play size={16} /> New interview</button>
         <a className="btn ghost" href="#/cvlab">Improve my CV</a>
       </div>
     </div>
@@ -440,11 +450,11 @@ export default function LiveInterview({ roleId }) {
   const start = (c) => { setCfg(c); setPhase("check"); window.scrollTo(0, 0); };
   return (
     <div className="page li-page">
-      {phase !== "room" && <div className="li-head"><div className="eyebrow">Interviews</div><h1>AI recruiter video interview</h1><p className="muted">Practise the AI recruiter interviews platforms like micro1 and Mercor use: upload your CV, an AI interviewer asks questions built from it out loud, you answer on camera, and every answer is graded with what was right, what was wrong, and why.</p></div>}
+      {phase !== "room" && <div className="li-head"><div className="eyebrow">Step 4 of 5 · Interview</div><h1>AI recruiter video interview</h1><p className="muted">Practise the AI recruiter interviews platforms like micro1 and Mercor use: upload your CV, an AI interviewer asks questions built from it out loud, you answer on camera, and every answer is graded with what was right, what was wrong, and why.</p></div>}
       {phase === "setup" && <Setup start={start} />}
       {phase === "check" && <DeviceCheck cfg={cfg} onBack={() => setPhase("setup")} onJoin={(s, rec) => { setMedia({ stream: s, record: rec }); setPhase("room"); }} />}
       {phase === "room" && <Room cfg={cfg} stream={media?.stream} record={media?.record} onEnd={(r) => { setResult(r); setPhase("report"); window.scrollTo(0, 0); }} />}
-      {phase === "report" && <Report cfg={cfg} result={result} onNew={() => { setResult(null); setPhase("setup"); }} />}
+      {phase === "report" && <Report cfg={cfg} result={result} onNew={() => { setResult(null); setPhase("setup"); }} onRetry={(qs) => { setResult(null); setCfg({ ...cfg, n: qs.length, questions: qs.map((q, i) => ({ ...q, i })) }); setPhase("check"); window.scrollTo(0, 0); }} />}
     </div>
   );
 }
