@@ -175,11 +175,7 @@ export default function App() {
           <a href="#/account" className={route[0] === "account" ? "on" : ""}><UserCircle size={18} />Account</a>
           {(isTeacher || !cloudEnabled) && <a href="#/teacher" className={route[0] === "teacher" ? "on" : ""} aria-current={route[0] === "teacher" ? "page" : undefined}><ShieldCheck size={18} />Teacher admin</a>}
         </div>
-        <div className="side-card">
-          <b>Study on your phone</b>
-          <span>Install the app for one-tap access and offline lessons.</span>
-          <InstallButton className="btn sm side-install" label="Install the app" />
-        </div>
+        <div className="side-foot"><InstallButton className="btn sm side-install" label="Install the app" /></div>
       </aside>
       <header className="topbar">
         <div className="topbar-in">

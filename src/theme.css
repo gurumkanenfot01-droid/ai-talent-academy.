@@ -770,3 +770,6 @@ ol.journey > li > .jstep { flex: 1; }
 .lvideo-big-kind { font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
 .lvideo-big-title { font-size: clamp(1.2rem, 3vw, 1.8rem); font-weight: 800; letter-spacing: -.01em; max-width: 90%; line-height: 1.2; margin-bottom: 6px; }
 .lvideo-big svg { background: #fff !important; color: #4B26E8; width: 66px !important; height: 66px !important; }
+.side-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+.side-foot .btn { width: 100%; justify-content: center; }
+.side-foot:empty, .side-foot:not(:has(*)) { display: none; }
