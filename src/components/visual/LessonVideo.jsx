@@ -17,7 +17,7 @@ function Scene({ s, i, shown, k, playing }) {
   return (
     <div className={`xp-stage k-${kind}`} key={i}>
       <div className="xp-board">
-        <div className="xp-board-h"><span className="xp-tag">{{ title: "Lesson", tip: "Pro tip", warn: "Careful!", code: "In code", example: "Example", recap: "Recap", steps: "The method", mistakes: "Mistakes → fixes", why: "Why it matters" }[kind] || `Part ${i}`}</span><h3>{s.title}</h3></div>
+        <div className="xp-board-h"><span className="xp-tag">{{ title: "Lesson", tip: "Pro tip", warn: "Careful!", code: "In code", example: "Example", recap: "Recap", steps: "The method", mistakes: "Mistakes → fixes", why: "Why it matters" }[kind] || `Part ${i}`}</span><p className="xp-h">{s.title}</p></div>
         {kind === "title" && <div className="xp-title-art"><ConceptArt theme={s.theme} compact pip={false} /><p>{s.points[0]}</p></div>}
         {kind === "code" && <pre className="lvideo-code"><code dangerouslySetInnerHTML={{ __html: highlight(s.code) }} /></pre>}
         {kind === "steps" && <ol className="xp-steps">{s.points.map((p, n) => { const [h, ...r] = strip(p).split(": "); return <li key={n} className={`${n < shown ? "in" : ""}${playing && n === k ? " now" : ""}`}><b>{(p.match(/^(\d+)\./) || [])[1] || n + 1}</b><span><strong>{h}</strong>{r.length ? <em>{r.join(": ")}</em> : null}</span></li>; })}</ol>}
