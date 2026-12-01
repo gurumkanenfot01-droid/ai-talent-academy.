@@ -1,22 +1,21 @@
-// AI Talent Academy logo: a glowing "talent" planet with an orbit ring and a teal moon, on a deep-indigo tile.
+// AI Talent Academy logo: a graduation cap drawn as a circuit (lines + hollow nodes) inside a double-line
+// rounded frame, on a royal-violet tile. Learning + AI in one line-art mark.
 import { useId } from "react";
 
-export default function LogoMark({ size = 20 }) {
+export default function LogoMark({ size = 20, tile = true }) {
   const id = useId().replace(/:/g, "");
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id={`d${id}`} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#1E1B4B" /><stop offset="1" stopColor="#3B1F8F" />
+        <linearGradient id={`t${id}`} x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#5230E6" /><stop offset="1" stopColor="#241066" />
         </linearGradient>
-        <radialGradient id={`p${id}`} cx="27" cy="27" r="16" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#FFD58A" /><stop offset=".6" stopColor="#FF7A59" /><stop offset="1" stopColor="#E0357B" />
-        </radialGradient>
+        <mask id={`m${id}`}><rect width="100" height="100" fill="#fff" /><circle cx="50" cy="30" r="1.6" fill="#000" /><circle cx="23" cy="42" r="1.6" fill="#000" /><circle cx="50" cy="54" r="1.6" fill="#000" /><circle cx="77" cy="60" r="1.7" fill="#000" /><circle cx="50" cy="42" r="1.2" fill="#000" /></mask>
       </defs>
-      <rect width="64" height="64" rx="16" fill={`url(#d${id})`} />
-      <circle cx="32" cy="32" r="12" fill={`url(#p${id})`} />
-      <ellipse cx="32" cy="32" rx="23" ry="8.5" fill="none" stroke="#fff" strokeWidth="2.6" transform="rotate(-28 32 32)" strokeDasharray="62 9" />
-      <circle cx="51.5" cy="21.6" r="3.4" fill="#5EEAD4" />
+      {tile && <rect width="100" height="100" rx="24" fill={`url(#t${id})`} />}
+      <g mask={`url(#m${id})`} fill="none" stroke={tile ? "#fff" : "currentColor"} strokeLinecap="round" strokeLinejoin="round">
+        <rect x="9" y="9" width="82" height="82" rx="22" strokeWidth="4.5" /><rect x="16" y="16" width="68" height="68" rx="16" strokeWidth="1.6" opacity=".7" /><path d="M50 30 77 42 50 54 23 42z" strokeWidth="3.6" /><path d="M33 49.5V61q17 9.5 34 0V49.5" strokeWidth="3.6" /><path d="M77 42v17" strokeWidth="2.6" /><path d="M50 30v12" strokeWidth="2.2" opacity=".85" /><circle cx="50" cy="30" r="4.2" fill={tile ? "#fff" : "currentColor"} stroke="none" /><circle cx="23" cy="42" r="4.2" fill={tile ? "#fff" : "currentColor"} stroke="none" /><circle cx="50" cy="54" r="4.2" fill={tile ? "#fff" : "currentColor"} stroke="none" /><circle cx="77" cy="60" r="4.4" fill={tile ? "#fff" : "currentColor"} stroke="none" /><circle cx="50" cy="42" r="3.4" fill={tile ? "#fff" : "currentColor"} stroke="none" />
+      </g>
     </svg>
   );
 }
