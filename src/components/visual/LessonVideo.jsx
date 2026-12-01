@@ -65,7 +65,7 @@ export default function LessonVideo({ slides, title = "Video lesson" }) {
         </div>
         {cc && (playing || started) && caption && <div className="lvideo-cc">{caption}</div>}
         {!started && (
-          <button className="lvideo-big" onClick={toggle} aria-label="Play the video lesson"><Play size={34} /><span>Watch the video lesson</span></button>
+          <button className="lvideo-big" onClick={toggle} aria-label="Play the video lesson"><span className="lvideo-big-kind">Video lesson · {slides.length} parts</span><strong className="lvideo-big-title">{(title || "").replace(/^Video lesson:\s*/, "")}</strong><Play size={34} /><span>Watch now</span></button>
         )}
       </div>
       <div className="walk-controls">

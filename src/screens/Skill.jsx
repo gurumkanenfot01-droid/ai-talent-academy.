@@ -20,7 +20,7 @@ import { ContinueCard } from "./Program.jsx";
 import Locked, { NextStep } from "../components/Locked.jsx";
 import LessonPlayer from "../components/lesson/LessonPlayer.jsx";
 import { lessonDeck } from "../lesson/decks.js";
-import { Lock } from "lucide-react";
+import { Lock, Layers } from "lucide-react";
 import { openExplain } from "../components/ai/bus.js";
 import LectureVideos from "../components/LectureVideos.jsx";
 import DeepLesson from "../components/DeepLesson.jsx";
@@ -86,7 +86,7 @@ function Block({ b }) {
   return null;
 }
 
-function LessonStart({ skill, list, i, playing, setPlaying, labelAnswers, onResult, next, lessonOpen }) {
+function LessonStart({ skill, list, i, playing, setPlaying, labelAnswers, onResult, next, lessonOpen, onPracticeTab }) {
   const deck = useMemo(() => lessonDeck(skill, i, list.length), [skill, i, list.length]);
   const cardsN = deck.cards.filter((c) => !["intro", "result", "quiz-intro"].includes(c.kind)).length;
   const extra = skill.tasks.some((t) => !["choice", "label"].includes(t.type));
@@ -103,13 +103,13 @@ function LessonStart({ skill, list, i, playing, setPlaying, labelAnswers, onResu
   return (
     <>
       <div className="lesson-start">
-        <span style={{ fontSize: "2rem" }} aria-hidden="true">📖</span>
-        <div className="grow"><b>Start the lesson</b><div className="small">{cardsN} short cards{deck.quiz.length ? ` · quiz of ${deck.quiz.length}` : ""} · about {skill.minutes || 5} min</div></div>
+        <span className="lz-cards-ico" aria-hidden="true"><Layers size={22} /></span>
+        <div className="grow"><b>Quick cards</b><div className="small">{cardsN} short cards{deck.quiz.length ? ` · quiz of ${deck.quiz.length}` : ""} · about {skill.minutes || 5} min</div></div>
         <button className="btn" onClick={() => setPlaying(true)}><Play size={16} /> Start</button>
       </div>
       {playing && <LessonPlayer deck={deck} onClose={() => setPlaying(false)} onAnswer={onAnswer}
         nextHref={!extra && next && lessonOpen(next) ? `#/skill/${next.id}` : null} nextLabel={next ? `Next lesson: ${next.title}` : null}
-        onPractice={extra ? () => setTimeout(() => document.getElementById("lesson-practice")?.scrollIntoView({ behavior: "smooth" }), 50) : null} />}
+        onPractice={extra ? () => { setPlaying(false); onPracticeTab?.(); } : null} />}
     </>
   );
 }
@@ -136,6 +136,8 @@ export default function Skill({ id }) {
   const locks = useLocks();
   const [toast, setToast] = useState(null);
   const [playing, setPlaying] = useState(false);
+  const [tab, setTabState] = useState(() => { try { return sessionStorage.getItem(`ata-lz-${id}`) || "watch"; } catch { return "watch"; } });
+  const setTab = (t) => { setTabState(t); try { sessionStorage.setItem(`ata-lz-${id}`, t); } catch { /* ignore */ } document.querySelector(".lz-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const labelAnswers = useRef({});
   const wasPassed = useRef(skill ? skillResult(skill, st).passed : false);
 
@@ -184,42 +186,53 @@ export default function Skill({ id }) {
         <Briefcase size={15} /> Used by: {skill.roles.map((role) => <span key={role} className="chip">{role}</span>)}
       </div>
 
-      <LessonStart skill={skill} list={list} i={i} playing={playing} setPlaying={setPlaying} labelAnswers={labelAnswers} onResult={onResult} next={next} lessonOpen={locks.lessonOpen} />
-      <div style={{ marginTop: 22 }}>
-        <LectureVideos lectureKey={`skill:${skill.id}`} />
+      <div className="lz-tabs" role="tablist" aria-label="Lesson parts">
+        {[["watch", "1", "Watch", `${skill.minutes || 5}-min video + quick cards`], ["read", "2", "Read the lesson", DEEP[skill.id] ? "Method, worked example, mistakes" : "The full notes"], ["practice", "3", "Practice & pass", `${r.attempted}/${r.total} tasks · ${Math.round(r.score * 100)}%`]].map(([k, n, t, d]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>
+            <b className={k === "practice" && r.passed ? "ok" : ""}>{k === "practice" && r.passed ? <CheckCircle2 size={15} /> : n}</b><span><strong>{t}</strong><span className="small">{d}</span></span>
+          </button>
+        ))}
+      </div>
+
+      {tab === "watch" && <section className="lz-pane">
         <LessonVideo key={skill.id} title={`Video lesson: ${skill.title}`} slides={DEEP[skill.id] ? deepSlides(skill.title, skill.summary, DEEP[skill.id]) : lessonSlides({ title: skill.title, summary: skill.summary, blocks: skill.blocks })} />
-      </div>
+        <LectureVideos lectureKey={`skill:${skill.id}`} />
+        <LessonStart skill={skill} list={list} i={i} playing={playing} setPlaying={setPlaying} labelAnswers={labelAnswers} onResult={onResult} next={next} lessonOpen={locks.lessonOpen} onPracticeTab={() => setTab("practice")} />
+        <button className="btn primary lz-next" onClick={() => setTab("read")}>Next: read the lesson <ArrowRight size={16} /></button>
+      </section>}
 
-      {DEEP[skill.id] ? (
-        <>
-          <DeepLesson lesson={DEEP[skill.id]} diagram={DIAGRAMS[skill.id]} />
-          <details className="dl-extra" open={skill.blocks.some((b) => b.t === "code" || b.t === "flow")}>
-            <summary>{skill.blocks.some((b) => b.t === "code") ? "Runnable examples and extra notes" : "Extra notes (the short version)"}</summary>
-            <div className="lesson-body"><Sections skill={skill} plain /></div>
-          </details>
-        </>
-      ) : (
-        <div className="lesson-body" style={{ marginTop: 24 }}>
-          <Sections skill={skill} />
+      {tab === "read" && <section className="lz-pane">
+        {DEEP[skill.id] ? (
+          <>
+            <DeepLesson lesson={DEEP[skill.id]} diagram={DIAGRAMS[skill.id]} />
+            <details className="dl-extra" open={skill.blocks.some((b) => b.t === "code" || b.t === "flow")}>
+              <summary>{skill.blocks.some((b) => b.t === "code") ? "Runnable examples and extra notes" : "Extra notes (the short version)"}</summary>
+              <div className="lesson-body"><Sections skill={skill} plain /></div>
+            </details>
+          </>
+        ) : (
+          <div className="lesson-body" style={{ marginTop: 8 }}>
+            <Sections skill={skill} />
+          </div>
+        )}
+        <button className="btn primary lz-next" onClick={() => setTab("practice")}>Next: practise and pass <ArrowRight size={16} /></button>
+      </section>}
+
+      {tab === "practice" && <section className="lz-pane">
+        <div id="lesson-practice">
+          <h2 style={{ marginTop: 0 }}>{skill.tasks.length} tasks · pass mark {Math.round(PASS_MARK * 100)}%</h2>
+          {skill.tasks.map((t, k) => <Task key={t.id} task={t} index={k} saved={st.tasks[t.id]} onResult={(score) => onResult(t.id, score)} />)}
         </div>
-      )}
-
-      <div className="section" id="lesson-practice">
-        <div className="eyebrow">Practice</div>
-        <h2>{skill.tasks.length} tasks · pass mark {Math.round(PASS_MARK * 100)}%</h2>
-        {skill.tasks.map((t, k) => <Task key={t.id} task={t} index={k} saved={st.tasks[t.id]} onResult={(score) => onResult(t.id, score)} />)}
-      </div>
-
-      {DEEP[skill.id] && <ExtraPractice skill={skill} />}
-
-      <div className="card result-card row wrap" style={{ marginTop: 24 }}>
-        <div className="grow">
-          <strong>{r.passed ? "Module passed" : `${r.attempted} of ${r.total} tasks done`}</strong>
-          <div className="bar" style={{ marginTop: 8 }}><i style={{ width: `${r.score * 100}%`, background: r.passed ? "var(--ok)" : "var(--brand)" }} /></div>
+        <div className="card result-card row wrap" style={{ marginTop: 24 }}>
+          <div className="grow">
+            <strong>{r.passed ? "Module passed" : `${r.attempted} of ${r.total} tasks done`}</strong>
+            <div className="bar" style={{ marginTop: 8 }}><i style={{ width: `${r.score * 100}%`, background: r.passed ? "var(--ok)" : "var(--brand)" }} /></div>
+          </div>
+          <span className="display" style={{ fontSize: "1.4rem", fontWeight: 700 }}>{Math.round(r.score * 100)}%</span>
+          {r.done && !r.passed && <span className="muted small">Retry tasks to reach 70%</span>}
         </div>
-        <span className="display" style={{ fontSize: "1.4rem", fontWeight: 700 }}>{Math.round(r.score * 100)}%</span>
-        {r.done && !r.passed && <span className="muted small">Retry tasks to reach 70%</span>}
-      </div>
+        {DEEP[skill.id] && <details className="dl-extra" style={{ marginTop: 20 }}><summary>More practice from this lesson (optional)</summary><ExtraPractice skill={skill} /></details>}
+      </section>}
 
       <nav className="row" style={{ marginTop: 24, justifyContent: "space-between", gap: 12 }}>
         {prev ? <a className="btn" href={`#/skill/${prev.id}`}><ArrowLeft size={16} /> Previous</a> : <span />}
