@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Sparkles, Rocket, Route, ListChecks, Mic, LayoutGrid, Terminal, Target, FileSearch, Plus, Pencil, Trash2, CheckCircle2, Circle, ArrowLeft, ArrowRight, Loader2, ExternalLink, Lock, EyeOff } from "lucide-react";
+import { introProgress } from "../../data/intro.js";
 import NextStep from "../../components/NextStep.jsx";
 import { HubTabs, DemoNote, Banner, Modal, RichText, COLORS } from "./shared.jsx";
 import { useData, listCourses, saveCourse, deleteCourse, saveLesson, deleteLesson, uploadImage, isTeacher } from "../../community/api.js";
@@ -236,9 +237,9 @@ function Grid({ courses }) {
   const cv = useCvLab();
   return (
     <>
-      <Sec eyebrow="Begin here" title="Foundations" text="New to AI-training work? Start here: how the academy works, then the 30 core skills every platform checks.">
+      <Sec eyebrow="Begin here" title="Foundations" text="Start with the Introduction, then the 30 core skills every platform checks.">
         <div className="grid g2">
-          <CourseCard href={`#/classroom/${START_HERE.id}`} image={photoUrl("prompt", 1) || photoUrl("prompt")} title={START_HERE.title} text={START_HERE.description} color="orange" icon={Rocket} pct={done(st, START_HERE.lessons)} />
+          <CourseCard href="#/intro" image={photoUrl("prompt", 1) || photoUrl("prompt")} title="Introduction: AI and AI-training work" text="What AI is, how it is trained, why it needs people, the jobs, the tasks, the skills to learn and how platforms hire. 8 short chapters." color="orange" icon={Rocket} pct={introProgress(st).pct} />
           <CourseCard href="#/core" image={photoUrl("rubric", 1) || photoUrl("rubric")} title="30 Core Skills Checklist" text="The skills AI and data platforms look for: learn each one line by line, self-rate, and pass a quick check." color="amber" icon={ListChecks} pct={CORE.filter((c) => (st.path?.[c.id]?.best ?? 0) >= 1).length / CORE.length} />
         </div>
       </Sec>

@@ -6,6 +6,7 @@ import { partResult } from "../lib/store.js";
 import { tierStats } from "../practice/index.js";
 import { pathwayProgress } from "../pathway/progress.js";
 import { START_HERE } from "../community/starthere.js";
+import { INTRO, introProgress } from "../data/intro.js";
 
 const partById = Object.fromEntries([...PARTS, ...PY_PARTS].map((p) => [p.id, p]));
 const partDone = (id) => ({ st }) => { const p = partById[id]; return !!p && partResult(p, st).complete; };
@@ -22,7 +23,7 @@ export const STAGES = [
   {
     id: "start", title: "Get started", blurb: "How the academy works and the core skills every platform checks first.",
     steps: [
-      { id: "start-here", title: "Start Here: how this academy works", meta: "6 short lessons · 15 min", href: `#/classroom/${START_HERE.id}`, done: ({ st }) => START_HERE.lessons.every((l) => st.classroom?.[l.id]) },
+      { id: "intro", title: "Introduction: AI and AI-training work", meta: "8 short chapters · about 45 min", href: "#/intro", done: ({ st }) => introProgress(st).done === INTRO.length, pct: ({ st }) => introProgress(st).pct },
       { id: "core-a", title: "Core skills 1–10: the foundations", meta: "Reading, instructions, detail, quality · 40 min", href: "#/core", done: coreDone(1, 10), pct: corePct(1, 10) },
       { id: "guides-1", title: "How to do the 3 most common tasks", meta: "Side-by-side, rubric grading, text labelling", href: "#/practice/how-to/side-by-side", done: seen("guide-side-by-side", "guide-rubric-grading", "guide-text-labelling") },
       { id: "test-foundations", title: "Test: Foundations screening", meta: "15 questions · 12 min · pass 70%", href: "#/assessments", done: test("foundations") },

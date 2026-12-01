@@ -9,7 +9,7 @@ import { canGoBack, goBack } from "../lib/history.js";
 import { useLocks } from "../lib/useLocks.js";
 
 const SECTION = {
-  classroom: ["#/", "Home"], modules: ["#/classroom", "Learn"], python: ["#/classroom", "Learn"], core: ["#/classroom", "Learn"],
+  classroom: ["#/", "Home"], intro: ["#/classroom", "Learn"], modules: ["#/classroom", "Learn"], python: ["#/classroom", "Learn"], core: ["#/classroom", "Learn"],
   practice: ["#/", "Home"], interviews: ["#/", "Home"], interview: ["#/interviews", "Interviews"], assessments: ["#/", "Home"], pathway: ["#/hired", "Get hired"],
   community: ["#/", "Home"], calendar: ["#/community", "Community"], members: ["#/community", "Community"], career: ["#/", "Home"],
   cvlab: ["#/career", "Career"], cv: ["#/career", "Career"], certificates: ["#/career", "Career"], account: ["#/", "Home"], teacher: ["#/", "Home"],

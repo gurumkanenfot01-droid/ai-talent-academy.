@@ -10,6 +10,7 @@ import Cv from "./screens/Cv.jsx";
 import Certificates from "./screens/Certificates.jsx";
 import Account from "./screens/Account.jsx";
 import Teacher, { SystemCheck } from "./screens/Teacher.jsx";
+import Intro from "./screens/Intro.jsx";
 import Hired from "./screens/Hired.jsx";
 import Welcome from "./screens/Welcome.jsx";
 import Verify from "./screens/Verify.jsx";
@@ -72,11 +73,11 @@ function useTheme() {
 
 const CAREER = ["career", "cv", "certificates", "pictures", "cvlab", "credits", "hired", "linkedin", "setup", "pathway", "profile", "earnings"];
 // Which step of the journey a page belongs to (sets its colour)
-const STEP_OF = { classroom: "learn", modules: "learn", python: "learn", skill: "learn", core: "learn", practice: "practice", assessments: "tests",
+const STEP_OF = { intro: "learn", classroom: "learn", modules: "learn", python: "learn", skill: "learn", core: "learn", practice: "practice", assessments: "tests",
   interviews: "interview", interview: "interview", hired: "hired", cvlab: "hired", cv: "hired", linkedin: "hired", pathway: "hired", setup: "hired",
   certificates: "hired", career: "hired", profile: "hired", earnings: "hired", bootcamp: "mission", program: "mission" };
 const INTERVIEWS = ["interviews", "interview"];
-const CLASSROOM = ["classroom", "modules", "python", "skill", "core"];
+const CLASSROOM = ["intro", "classroom", "modules", "python", "skill", "core"];
 const COMMUNITY = ["community", "calendar", "members", "groups", "ask", "leaderboard"];
 
 function GoHome() { useEffect(() => { location.replace("#/"); }, []); return null; }
@@ -142,6 +143,7 @@ export default function App() {
     case "assessments": page = <Assessments route={route} />; break;
     case "community": page = <Community route={route} />; break;
     case "classroom": page = <Classroom route={route} />; break;
+    case "intro": page = <Intro route={route} />; break;
     case "calendar": page = <Calendar />; break;
     case "members": page = <Members />; break;
     default: page = <Home />;
