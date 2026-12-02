@@ -1,3 +1,5 @@
+import Project from "./Project.jsx";
+import { MERCOR_PROJECTS } from "../pathway/projects/mercor.js";
 import { useMemo, useState } from "react";
 import { Lock, CheckCircle2, Circle, ArrowRight, ArrowLeft, Volume2, BookOpen, Dumbbell, PlayCircle, Flag, ExternalLink, Star, Search, Timer, AlertTriangle } from "lucide-react";
 import Pip from "../components/Pip.jsx";
@@ -159,6 +161,29 @@ export function HowLive({ open = false }) {
   );
 }
 
+function MercorProjects({ st }) {
+  return (
+    <section className="pj-list">
+      <div className="eyebrow">Real project work</div>
+      <h3 style={{ margin: "4px 0 2px" }}>Mercor-style projects: do the actual work</h3>
+      <p className="small muted" style={{ margin: "0 0 10px" }}>This is what tasking means: a project brief, guidelines and source files, then the work itself in steps, checked by a QA reviewer who approves it or sends it back. Start with a generalist project; the expert project is the full prompt → golden output → rubric → grading workflow.</p>
+      <div className="pj-cards">
+        {MERCOR_PROJECTS.map((p) => { const b = st.path?.[`proj:${p.id}`]?.best; return (
+          <a key={p.id} href={`#/pathway/mercor/project/${p.id}`} className="card pj-card">
+            <span className="pj-role">{p.role}</span>
+            <b>{p.title}</b>
+            <span className="small muted">{p.summary}</span>
+            <span className="small faint">{p.steps.length} steps · ~{p.minutes} min · {p.pay}</span>
+            <span className="pj-go">{b != null ? `Best ${Math.round(b * 100)}% · Open` : "Start project"} <ArrowRight size={14} /></span>
+          </a>
+        ); })}
+      </div>
+      <h3 style={{ marginTop: 22 }}>Single-skill tasks</h3>
+      <p className="small muted" style={{ margin: 0 }}>Short tasks that drill one part of the work (rubric grading, expert comparisons, multimodal checks).</p>
+    </section>
+  );
+}
+
 function Live({ step, row, st, gates }) {
   const tasks = row.live;
   const nextTask = tasks.find((t, i) => gates.taskOpen(i) && (st.path?.[t.id]?.best ?? 0) < PASS) || tasks[0];
@@ -168,6 +193,7 @@ function Live({ step, row, st, gates }) {
   return (
     <div className="live-layout">
       <div>
+        {step.id === "mercor" && <MercorProjects st={st} />}
         <HowLive />
         {!gates.liveFull && <div className="notice" style={{ marginTop: 14 }}><b>Try the sample task now.</b> Task 1 is open for everyone. The other {tasks.length - 1} tasks open one by one after you finish Practise skills ({row.itemsDone} of {row.items.length} done).</div>}
         <h3 style={{ marginTop: 16 }}>Your projects</h3>
@@ -296,6 +322,7 @@ export default function Pathway({ route }) {
   if (!step) return <Roadmap prog={prog} next={locks.next()} />;
   const row = prog.steps.find((s) => s.step.id === step.id);
   const gates = locks.stepGates(step.id);
+  if (route[2] === "project" && route[3]) return <Project id={route[3]} back={`#/pathway/${step.id}/live`} />;
   if (route[2] === "task") {
     const task = liveById[route[3]];
     const list = LIVE[step.id];

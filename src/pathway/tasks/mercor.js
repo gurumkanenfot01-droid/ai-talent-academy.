@@ -268,4 +268,5 @@ const EXTRA = [
   }),
 ];
 
-export default [...BASE, ...MORE, ...EXTRA, ...MM, ...MM2];
+// Interview questions (mc-ai-interview) are practised in Step 4 Interview, not here: live tasks are project work.
+export default [...BASE, ...MORE, ...EXTRA, ...MM, ...MM2].filter((t) => t.type !== "mc-ai-interview");
