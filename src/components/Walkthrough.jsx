@@ -50,6 +50,7 @@ function deviceSpeak(text, onEnd, rate, voiceIdx) {
   const en = bestVoice();
   if (en) u.voice = en;
   if (voiceIdx === "b") u.pitch = 0.8;
+  if (voiceIdx === "m") u.pitch = 0.82;
   u.onend = () => onEnd?.();
   u.onerror = () => onEnd?.();
   window.speechSynthesis.speak(u);

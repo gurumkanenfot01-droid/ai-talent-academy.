@@ -1,9 +1,9 @@
 // Narrated video lesson: colour slides built from the lesson, points appearing as they're
 // spoken, captions, speed control and full screen. Uses the device's voice (works offline).
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Play, Pause, SkipBack, ChevronLeft, ChevronRight, Volume2, VolumeX, Maximize, Captions, Film, X, Check, Lightbulb, AlertTriangle, Star, Sparkles } from "lucide-react";
+import { Play, Pause, SkipBack, ChevronLeft, ChevronRight, Volume2, VolumeX, Maximize, Captions, Film, X, Check, Lightbulb, AlertTriangle, Star, Sparkles, UserRound } from "lucide-react";
 import ConceptArt from "./ConceptArt.jsx";
-import Teacher from "./Teacher.jsx";
+import Teacher, { PRESENTERS } from "./Teacher.jsx";
 import { speak, stopSpeaking, preloadSpeech, speechLevel, isSpeaking } from "../Walkthrough.jsx";
 import { highlight } from "../../lib/highlight.js";
 
@@ -48,6 +48,9 @@ export default function LessonVideo({ slides, title = "Video lesson" }) {
   const [started, setStarted] = useState(false);
   const box = useRef(null);
   const presenter = useRef(null);
+  const [who, setWho] = useState(() => { try { return localStorage.getItem("ata-presenter") || "ada"; } catch { return "ada"; } });
+  const P = PRESENTERS.find((x) => x.id === who) || PRESENTERS[0];
+  const switchWho = () => { const n = PRESENTERS[(PRESENTERS.indexOf(P) + 1) % PRESENTERS.length].id; setWho(n); try { localStorage.setItem("ata-presenter", n); } catch { /* ignore */ } stopSpeaking(); };
   // Mouth follows the real voice loudness (cloud voice) or a natural talking rhythm (device voice).
   useEffect(() => {
     let raf, m = 0;
@@ -78,11 +81,11 @@ export default function LessonVideo({ slides, title = "Video lesson" }) {
       else { setPlaying(false); setK(queue.length - 2); }
     };
     const wait = Math.max(1800, line.length * 75) / speed;
-    preloadSpeech([...queue.slice(k + 2), ...(slides[i + 1] ? [slides[i + 1].sayTitle || slides[i + 1].title] : [])]);
-    if (voice) { speak(line, () => setTimeout(next, 250), 0.95 * speed); timer.current = setTimeout(next, wait + 4000); }
+    preloadSpeech([...queue.slice(k + 2), ...(slides[i + 1] ? [slides[i + 1].sayTitle || slides[i + 1].title] : [])], P.voice);
+    if (voice) { speak(line, () => setTimeout(next, 250), 0.95 * speed, P.voice); timer.current = setTimeout(next, wait + 4000); }
     else timer.current = setTimeout(next, wait);
     return () => { clearTimeout(timer.current); done = true; };
-  }, [playing, i, k, voice, speed]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [playing, i, k, voice, speed, who]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { clearTimeout(timer.current); stopSpeaking(); }, []);
   // keep the item being explained in view on the board
   useEffect(() => {
@@ -104,7 +107,7 @@ export default function LessonVideo({ slides, title = "Video lesson" }) {
         <Scene s={s} i={i} shown={shown} k={k} playing={playing} />
         <div ref={presenter} className={`xp-presenter${playing ? " talking" : ""}`} aria-hidden="true">
           {cc && (playing || started) && caption && <div className="xp-bubble" key={`${i}-${k}`}>{caption}</div>}
-          <Teacher size={150} />
+          <Teacher size={150} variant={P.id} />
           <span className="xp-shadow" />
         </div>
 
@@ -118,6 +121,7 @@ export default function LessonVideo({ slides, title = "Video lesson" }) {
         <button className="btn primary play-btn" onClick={toggle}>{playing ? <><Pause size={16} /> Pause</> : <><Play size={16} /> {started ? "Continue" : "Play"}</>}</button>
         <button className="icon-btn" onClick={() => goto(i + 1)} aria-label="Next slide"><ChevronRight size={18} /></button>
         <span className="faint small grow"><Film size={13} style={{ verticalAlign: -2 }} /> {i + 1} / {slides.length}</span>
+        <button className="btn sm ghost lv-who" onClick={switchWho} aria-label={`Teacher: ${P.name}. Switch teacher`} title="Switch teacher"><UserRound size={15} /> {P.name}</button>
         <button className="btn sm ghost" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} aria-label="Change speed">{speed}×</button>
         <button className={`icon-btn ${cc ? "on" : ""}`} onClick={() => setCc(!cc)} aria-label={cc ? "Hide captions" : "Show captions"}><Captions size={17} /></button>
         <button className={`icon-btn ${voice ? "on" : ""}`} onClick={() => { setVoice(!voice); stopSpeaking(); }} aria-label={voice ? "Turn voice off" : "Turn voice on"}>{voice ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>

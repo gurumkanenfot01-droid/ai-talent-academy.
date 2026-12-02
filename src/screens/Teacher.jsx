@@ -553,7 +553,7 @@ export function SystemCheck() {
 function VoicePrep() {
   const [st, setSt] = useState({ on: null, done: 0, total: 0, fail: 0, running: false });
   useEffect(() => { fetch("/api/tts?status=1").then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : { enabled: false })).then((j) => setSt((x) => ({ ...x, on: !!j.enabled }))).catch(() => setSt((x) => ({ ...x, on: false }))); }, []);
-  const run = async () => {
+  const run = async (v = "a") => {
     const { teachSlides } = await import("../visual/slides.js");
     const { DEEP } = await import("../data/deep/index.js");
     const { SKILLS } = await import("../data/catalog.js");
@@ -562,7 +562,7 @@ function VoicePrep() {
     const list = [...lines];
     setSt((x) => ({ ...x, running: true, done: 0, fail: 0, total: list.length }));
     let i = 0, fail = 0;
-    const worker = async () => { while (i < list.length) { const t = list[i++]; try { const r = await fetch(`/api/tts?v=a&text=${encodeURIComponent(t)}`); if (!r.ok) fail++; } catch { fail++; } setSt((x) => ({ ...x, done: x.done + 1, fail })); } };
+    const worker = async () => { while (i < list.length) { const t = list[i++]; try { const r = await fetch(`/api/tts?v=${v}&text=${encodeURIComponent(t)}`); if (!r.ok) fail++; } catch { fail++; } setSt((x) => ({ ...x, done: x.done + 1, fail })); } };
     await Promise.all([worker(), worker(), worker()]);
     setSt((x) => ({ ...x, running: false }));
   };
@@ -572,7 +572,11 @@ function VoicePrep() {
       {st.on === false && <p className="small muted" style={{ margin: 0 }}>Videos use each device's own voice. To switch on a natural voice, add <code>OPENAI_API_KEY</code> (about $5–10 to voice the whole course) or <code>ELEVENLABS_API_KEY</code> in Vercel → Settings → Environment Variables, then Redeploy.</p>}
       {st.on && <>
         <p className="small muted" style={{ margin: 0 }}>Prepare the voice for all {SKILLS_COUNT} lesson videos now, so students hear it instantly. Each line is generated once and cached; running this again costs nothing for lines already made.</p>
-        <button className="btn sm primary" style={{ width: "fit-content" }} disabled={st.running} onClick={run}>{st.running ? <><Loader2 size={15} className="spin" /> Preparing {st.done}/{st.total}…</> : st.total && st.done === st.total ? "Prepare again" : "Prepare voice for all lessons"}</button>
+        <div className="row wrap" style={{ gap: 8 }}>
+          <button className="btn sm primary" disabled={st.running} onClick={() => run("a")}>{st.running ? <><Loader2 size={15} className="spin" /> Preparing {st.done}/{st.total}…</> : "Prepare Ms Ada's voice (female)"}</button>
+          <button className="btn sm" disabled={st.running} onClick={() => run("m")}>Prepare Mr Tunde's voice (male)</button>
+        </div>
+        <p className="small faint" style={{ margin: 0 }}>Students can switch teacher in any video. Each teacher's voice costs about the same to prepare; lines not prepared are made the first time a student plays them.</p>
         {st.total > 0 && <div className="bar"><i style={{ width: `${(st.done / st.total) * 100}%` }} /></div>}
         {!st.running && st.total > 0 && <p className="small" style={{ margin: 0 }}>{st.fail ? `${st.done - st.fail} of ${st.total} lines ready; ${st.fail} failed (check your voice-service credit), then press Prepare again.` : `All ${st.total} lines are ready.`}</p>}
       </>}
