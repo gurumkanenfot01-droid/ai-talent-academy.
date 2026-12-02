@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, Pause, SkipBack, ChevronLeft, ChevronRight, Volume2, VolumeX, Maximize, Captions, Film, X, Check, Lightbulb, AlertTriangle, Star, Sparkles } from "lucide-react";
 import ConceptArt from "./ConceptArt.jsx";
 import Pip from "../Pip.jsx";
-import { speak, stopSpeaking } from "../Walkthrough.jsx";
+import { speak, stopSpeaking, preloadSpeech } from "../Walkthrough.jsx";
 import { highlight } from "../../lib/highlight.js";
 
 const SPEEDS = [0.75, 1, 1.25];
@@ -64,6 +64,7 @@ export default function LessonVideo({ slides, title = "Video lesson" }) {
       else { setPlaying(false); setK(queue.length - 2); }
     };
     const wait = Math.max(1800, line.length * 75) / speed;
+    preloadSpeech([...queue.slice(k + 2), ...(slides[i + 1] ? [slides[i + 1].sayTitle || slides[i + 1].title] : [])]);
     if (voice) { speak(line, () => setTimeout(next, 250), 0.95 * speed); timer.current = setTimeout(next, wait + 4000); }
     else timer.current = setTimeout(next, wait);
     return () => { clearTimeout(timer.current); done = true; };

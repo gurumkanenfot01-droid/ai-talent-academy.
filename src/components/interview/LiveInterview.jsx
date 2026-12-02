@@ -4,6 +4,7 @@
 // Camera, microphone and the optional recording stay on this device.
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Mic, MicOff, Video, VideoOff, PhoneOff, Check, RotateCcw, SkipForward, MessageSquareText, Captions, Loader2, CheckCircle2, XCircle, AlertTriangle, Download, FileText, Play, Keyboard, Clock, Sparkles, ShieldCheck, Volume2, ChevronDown, Star, Building2, FileUp, Briefcase } from "lucide-react";
+import { speak, cloudVoice, stopSpeaking as stopVoice } from "../Walkthrough.jsx";
 import { ROLES } from "../../interview/roles.js";
 import { useInterview, addAttempt, setInterview } from "../../interview/storage.js";
 import { greeting, ack, liveFollowUp, transcriptText, cvReport, cvReportText, INTERVIEWER } from "../../interview/live.js";
@@ -184,6 +185,7 @@ function Room({ cfg, stream, record, onEnd }) {
   const set = (p) => { Object.assign(S, p); render(); };
   const say = (text) => new Promise((resolve) => {
     S.log.push({ who: "ai", text, t: Date.now() }); set({ phase: "speaking", caption: text, lastAi: text });
+    if (cloudVoice()) { let fired = false; const f = () => { if (!fired) { fired = true; resolve(); } }; const pulse = setInterval(() => { S.pulse = 0.6 + Math.random() * 0.4; }, 180); speak(text, () => { clearInterval(pulse); f(); }, 1); setTimeout(() => { clearInterval(pulse); f(); }, 4000 + text.split(/\s+/).length * 450); return; }
     if (!("speechSynthesis" in window)) { setTimeout(resolve, 900 + text.length * 45); return; }
     const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 1; u.pitch = 1;
     const v = pickVoice();
@@ -304,7 +306,7 @@ function Room({ cfg, stream, record, onEnd }) {
       await say(greeting(cfg.name, cfg.role.name, qs.length, qs.length * 3));
       if (tok === S.token) ask("");
     })();
-    return () => { document.removeEventListener("visibilitychange", vis); cancelAnimationFrame(raf); ctx?.close(); clearInterval(timer); S.token++; stopListen(); speechSynthesis?.cancel(); try { recRef.current?.state !== "inactive" && recRef.current?.stop(); } catch { /* ignore */ } };
+    return () => { document.removeEventListener("visibilitychange", vis); cancelAnimationFrame(raf); ctx?.close(); clearInterval(timer); S.token++; stopListen(); speechSynthesis?.cancel(); stopVoice(); try { recRef.current?.state !== "inactive" && recRef.current?.stop(); } catch { /* ignore */ } };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleMic = () => { const on = !S.mic; stream?.getAudioTracks().forEach((t) => (t.enabled = on)); set({ mic: on }); if (!on) stopListen(); else if (S.phase === "listening") { const keep = S.final; listen(); S.final = keep; } };

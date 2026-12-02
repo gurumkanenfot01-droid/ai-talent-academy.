@@ -82,3 +82,16 @@ If you set up Supabase before these features existed, run `supabase/features.sql
 
 ## Learners
 Share the link. They create an account to save progress online, or just start learning (progress is then kept on that device only).
+
+## Human-quality voice for videos, lessons and the AI interviewer (optional)
+
+Without this, the app uses the voice built into each phone or computer (free, but robotic on many devices).
+To switch on a natural, human-sounding voice, add ONE key in Vercel → Project → Settings → Environment Variables, then redeploy:
+
+- `ELEVENLABS_API_KEY`: most natural voices. Get it at elevenlabs.io → your profile → API keys.
+  Optional: `ELEVENLABS_VOICE_A` (teacher voice id) and `ELEVENLABS_VOICE_B` (second speaker).
+- or `OPENAI_API_KEY`: OpenAI text-to-speech. Get it at platform.openai.com → API keys.
+  Optional: `OPENAI_TTS_VOICE_A` (default `nova`), `OPENAI_TTS_VOICE_B` (default `onyx`).
+
+Each sentence is generated once and then cached by Vercel for a year, so repeat plays cost nothing.
+If the service fails or runs out of credit, the app falls back to the device voice automatically.

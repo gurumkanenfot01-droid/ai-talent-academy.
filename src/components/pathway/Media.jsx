@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Volume2, Play, Pause, RotateCcw, Square } from "lucide-react";
 import EmojiScene from "../practice/EmojiScene.jsx";
 import { itemEmoji } from "../../practice/images.js";
-import { speak, stopSpeaking } from "../Walkthrough.jsx";
+import { speak, stopSpeaking, cloudVoice } from "../Walkthrough.jsx";
 
 function Chart({ c }) {
   const max = Math.max(...c.values) * 1.15 || 1;
@@ -37,6 +37,12 @@ function Doc({ d }) {
 
 // Two (or more) speakers: each line is spoken in turn with a different voice/pitch.
 function speakLines(lines, rate, onLine, onEnd) {
+  if (cloudVoice()) {
+    const who = [...new Set(lines.map((l) => l.who))];
+    let k = 0;
+    const next = () => { if (k >= lines.length) { onLine(-1); onEnd(); return; } onLine(k); const l = lines[k]; k += 1; speak(l.text, next, rate, who.indexOf(l.who) % 2 ? "b" : "a"); };
+    next(); return;
+  }
   if (!("speechSynthesis" in window)) { onEnd(); return; }
   const synth = window.speechSynthesis; synth.cancel();
   const en = synth.getVoices().filter((v) => /^en/i.test(v.lang));

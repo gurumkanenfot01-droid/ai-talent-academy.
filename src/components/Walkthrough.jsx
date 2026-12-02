@@ -16,18 +16,53 @@ export function bestVoice() {
     + (/aria|jenny|ava|emma|sonia|libby|michelle|samantha|serena|karen|guy|ryan/i.test(x.name) ? 12 : 0) + (/en[-_](US|GB)/i.test(x.lang) ? 3 : 0) - (/compact|espeak|robot/i.test(x.name) ? 50 : 0);
   return en.sort((a, b) => rank(b) - rank(a))[0] || vs.find((x) => /^en/i.test(x.lang)) || null;
 }
-export function speak(text, onEnd, rate = 0.95) {
+// ---- Human-quality voice (/api/tts: ElevenLabs or OpenAI) when the site has one switched on ----
+let cloud = null; // null = unknown yet, true / false once checked
+if (typeof window !== "undefined") {
+  fetch("/api/tts?status=1").then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : { enabled: false }))
+    .then((j) => { cloud = !!j.enabled; }).catch(() => { cloud = false; });
+}
+export const cloudVoice = () => cloud === true;
+let audio = null, token = 0;
+const cache = new Map();
+function deviceSpeak(text, onEnd, rate, voiceIdx) {
   if (!("speechSynthesis" in window)) { onEnd?.(); return; }
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(plain(text));
   u.rate = rate;
   const en = bestVoice();
   if (en) u.voice = en;
+  if (voiceIdx === "b") u.pitch = 0.8;
   u.onend = () => onEnd?.();
   u.onerror = () => onEnd?.();
   window.speechSynthesis.speak(u);
 }
-export function stopSpeaking() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }
+// speak(text, onEnd, rate, voice "a" | "b"): the cloud voice if available, otherwise the device's best voice.
+export function speak(text, onEnd, rate = 0.95, voice = "a") {
+  stopSpeaking();
+  const my = ++token;
+  if (!cloudVoice()) return deviceSpeak(text, onEnd, rate, voice);
+  const url = `/api/tts?v=${voice}&text=${encodeURIComponent(plain(text).slice(0, 700))}`;
+  const a = cache.get(url) || new Audio(url);
+  cache.set(url, a);
+  if (cache.size > 60) cache.delete(cache.keys().next().value);
+  audio = a; a.currentTime = 0; a.playbackRate = Math.max(0.6, Math.min(1.6, rate / 0.95));
+  let done = false;
+  const fin = () => { if (done || my !== token) return; done = true; onEnd?.(); };
+  a.onended = fin;
+  a.onerror = () => { if (my === token && !done) { done = true; deviceSpeak(text, onEnd, rate, voice); } };
+  a.play().catch(() => { if (my === token && !done) { done = true; deviceSpeak(text, onEnd, rate, voice); } });
+}
+// Fetch the next lines in the background so the voice starts instantly.
+export function preloadSpeech(lines, voice = "a") {
+  if (!cloudVoice()) return;
+  for (const t of lines.slice(0, 4)) { const url = `/api/tts?v=${voice}&text=${encodeURIComponent(plain(String(t)).slice(0, 700))}`; if (!cache.has(url)) { const a = new Audio(); a.preload = "auto"; a.src = url; cache.set(url, a); } }
+}
+export function stopSpeaking() {
+  token++;
+  if (audio) { try { audio.pause(); } catch { /* ignore */ } audio = null; }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
 export function SpeakButton({ text }) {
   return <button className="icon-btn sm" aria-label="Read aloud" title="Read aloud" onClick={() => speak(text)}><Volume2 size={15} /></button>;
 }
