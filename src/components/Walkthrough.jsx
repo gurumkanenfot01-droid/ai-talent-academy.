@@ -24,6 +24,23 @@ if (typeof window !== "undefined") {
 }
 export const cloudVoice = () => cloud === true;
 let audio = null, token = 0;
+// Lip-sync: route the cloud voice through an analyser so the presenter's mouth can follow its loudness.
+let actx = null, analyser = null, abuf = null;
+function hookAnalyser(a) {
+  try {
+    if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; actx = new C(); analyser = actx.createAnalyser(); analyser.fftSize = 512; abuf = new Uint8Array(analyser.fftSize); analyser.connect(actx.destination); }
+    if (actx.state !== "running") { actx.resume().catch(() => {}); return; } // route from the next line on, never risk a silent line
+    if (!a.__src) { a.__src = actx.createMediaElementSource(a); a.__src.connect(analyser); }
+  } catch { /* no lip-sync, audio still plays normally */ }
+}
+// 0..1 loudness of the voice right now; -1 when it can't be measured (device voice).
+export function speechLevel() {
+  if (!analyser || !audio || audio.paused || !audio.__src) return -1;
+  analyser.getByteTimeDomainData(abuf);
+  let sum = 0; for (const v of abuf) { const x = (v - 128) / 128; sum += x * x; }
+  return Math.min(1, Math.sqrt(sum / abuf.length) * 5);
+}
+export const isSpeaking = () => !!(audio && !audio.paused) || ("speechSynthesis" in window && window.speechSynthesis.speaking);
 const cache = new Map();
 function deviceSpeak(text, onEnd, rate, voiceIdx) {
   if (!("speechSynthesis" in window)) { onEnd?.(); return; }
@@ -46,6 +63,7 @@ export function speak(text, onEnd, rate = 0.95, voice = "a") {
   const a = cache.get(url) || new Audio(url);
   cache.set(url, a);
   if (cache.size > 60) cache.delete(cache.keys().next().value);
+  hookAnalyser(a);
   audio = a; a.currentTime = 0; a.playbackRate = Math.max(0.6, Math.min(1.6, rate / 0.95));
   let done = false;
   const fin = () => { if (done || my !== token) return; done = true; onEnd?.(); };

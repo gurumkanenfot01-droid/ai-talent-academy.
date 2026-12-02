@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, Pause, SkipBack, ChevronLeft, ChevronRight, Volume2, VolumeX, Maximize, Captions, Film, X, Check, Lightbulb, AlertTriangle, Star, Sparkles } from "lucide-react";
 import ConceptArt from "./ConceptArt.jsx";
-import Pip from "../Pip.jsx";
-import { speak, stopSpeaking, preloadSpeech } from "../Walkthrough.jsx";
+import Teacher from "./Teacher.jsx";
+import { speak, stopSpeaking, preloadSpeech, speechLevel, isSpeaking } from "../Walkthrough.jsx";
 import { highlight } from "../../lib/highlight.js";
 
 const SPEEDS = [0.75, 1, 1.25];
@@ -47,6 +47,20 @@ export default function LessonVideo({ slides, title = "Video lesson" }) {
   const [speed, setSpeed] = useState(1);
   const [started, setStarted] = useState(false);
   const box = useRef(null);
+  const presenter = useRef(null);
+  // Mouth follows the real voice loudness (cloud voice) or a natural talking rhythm (device voice).
+  useEffect(() => {
+    let raf, m = 0;
+    const tick = () => {
+      const lvl = speechLevel();
+      const target = lvl >= 0 ? lvl : isSpeaking() ? 0.25 + 0.45 * Math.abs(Math.sin(performance.now() / 85)) * (0.6 + 0.4 * Math.sin(performance.now() / 410)) : 0;
+      m += (target - m) * 0.45;
+      presenter.current?.style.setProperty("--mouth", Math.max(0, m).toFixed(3));
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, []);
   const timer = useRef(null);
   const s = slides[i];
   const queue = useMemo(() => [s.sayTitle || s.title, ...(s.say || s.points)], [s]);
@@ -88,9 +102,9 @@ export default function LessonVideo({ slides, title = "Video lesson" }) {
       <div className="lvideo-screen" style={{ "--c1": c1, "--c2": c2 }}>
         <div className="xvideo-progress">{slides.map((_, n) => <i key={n} className={n < i ? "done" : n === i ? "on" : ""} />)}</div>
         <Scene s={s} i={i} shown={shown} k={k} playing={playing} />
-        <div className={`xp-presenter${playing ? " talking" : ""}`} aria-hidden="true">
+        <div ref={presenter} className={`xp-presenter${playing ? " talking" : ""}`} aria-hidden="true">
           {cc && (playing || started) && caption && <div className="xp-bubble" key={`${i}-${k}`}>{caption}</div>}
-          <Pip size={150} mood={s.pip} />
+          <Teacher size={150} />
           <span className="xp-shadow" />
         </div>
 

@@ -958,3 +958,20 @@ ol.journey > li > .jstep { flex: 1; }
 .pj-drow { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px; border-radius: 12px; border: 1px solid var(--line); }
 .pj-pf button.m.on { background: #D97706; border-color: #D97706; color: #fff; }
 @media (max-width: 700px) { .pj-lrow { grid-template-columns: 26px minmax(0, 1fr); } .pj-lrow select { grid-column: 2; } }
+
+/* ---------- Ms Ada, the presenter ---------- */
+.xp-presenter .tchr { width: min(160px, 100%); height: auto; filter: drop-shadow(0 12px 14px rgba(0,0,0,.2)); transform-origin: 50% 100%; overflow: visible; }
+.xp-presenter.talking .tchr { animation: xpSway 3.2s ease-in-out infinite; }
+@keyframes xpSway { 0%, 100% { transform: rotate(-1deg) translateY(0); } 50% { transform: rotate(1deg) translateY(-3px); } }
+.tchr-open, .tchr-tongue { transform-box: fill-box; transform-origin: 50% 20%; transform: scaleY(calc(.08 + var(--mouth, 0) * 1.5)) scaleX(calc(.75 + var(--mouth, 0) * .35)); transition: transform .06s linear; }
+.tchr-tongue { opacity: calc(var(--mouth, 0) * 1.4); }
+.tchr-lids rect { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: tchrBlink 4.6s infinite; }
+@keyframes tchrBlink { 0%, 94%, 100% { transform: scaleY(0); } 96% { transform: scaleY(1); } }
+.tchr-brows { transition: transform .3s; }
+.xp-presenter.talking .tchr-brows { animation: tchrBrow 2.4s ease-in-out infinite; }
+@keyframes tchrBrow { 0%, 60%, 100% { transform: translateY(0); } 70% { transform: translateY(-3px); } }
+.tchr-arm { transform-box: view-box; transform-origin: 150px 168px; transform: rotate(18deg); transition: transform .5s ease; }
+.xp-presenter.talking .tchr-arm { transform: rotate(0deg); animation: tchrPoint 2.8s ease-in-out infinite; }
+@keyframes tchrPoint { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .xp-presenter.talking .tchr, .tchr-lids rect, .xp-presenter.talking .tchr-brows, .xp-presenter.talking .tchr-arm { animation: none; } }
+@media (max-width: 640px) { .xp-presenter .tchr { width: 70px; order: -1; } }
