@@ -143,4 +143,5 @@ const MORE = [
     lesson: ["WHERE filters rows; HAVING filters groups after GROUP BY.", "Think about near-duplicates (capitals, spaces).", "Always show the count so the result is useful."],
   }),
 ];
-export default [...BASE, ...MORE];
+// Interview questions are practised in Step 4 Interview; live tasks are real work.
+export default [...BASE, ...MORE].filter((t) => t.type !== "m1-ai-interview");

@@ -487,6 +487,10 @@ function LectureEditor({ lec }) {
 async function runChecks(auth) {
   const out = [];
   const add = (name, state, detail, fix) => out.push({ name, state, detail, fix });
+  try {
+    const v = await fetch("/api/tts?status=1").then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : { enabled: false }));
+    add("Human-quality voice", v.enabled ? "ok" : "warn", v.enabled ? `On (${v.provider === "elevenlabs" ? "ElevenLabs" : "OpenAI"}). Videos, lessons and the interviewer use it.` : "Off: videos use each device's own voice.", "Add OPENAI_API_KEY (about $5–10 to voice the whole course) or ELEVENLABS_API_KEY in Vercel → Settings → Environment Variables, then Redeploy. See HOW_TO_GO_LIVE.md.");
+  } catch { /* ignore */ }
   if (DEMO) { add("Database", "warn", "This preview has no database (demo mode). Run the check on your live site.", null); return out; }
   add("Signed in", auth.session ? "ok" : "bad", auth.session ? auth.session.user.email : "Not signed in.", "Open Account and sign in.");
   add("Teacher account", auth.profile?.role === "teacher" ? "ok" : "bad", auth.profile?.role === "teacher" ? "You are a teacher." : "This account is a student.", "In Supabase SQL Editor run: update public.profiles set role = 'teacher' where email = 'your email';");
@@ -545,6 +549,38 @@ export function SystemCheck() {
   );
 }
 
+// Generate the human voice for every lesson video in advance, so students never wait for it.
+function VoicePrep() {
+  const [st, setSt] = useState({ on: null, done: 0, total: 0, fail: 0, running: false });
+  useEffect(() => { fetch("/api/tts?status=1").then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : { enabled: false })).then((j) => setSt((x) => ({ ...x, on: !!j.enabled }))).catch(() => setSt((x) => ({ ...x, on: false }))); }, []);
+  const run = async () => {
+    const { teachSlides } = await import("../visual/slides.js");
+    const { DEEP } = await import("../data/deep/index.js");
+    const { SKILLS } = await import("../data/catalog.js");
+    const lines = new Set();
+    for (const sk of SKILLS) if (DEEP[sk.id]) for (const sl of teachSlides(sk.title, sk.summary, DEEP[sk.id])) [sl.sayTitle || sl.title, ...(sl.say || sl.points)].forEach((l) => l && lines.add(String(l).replace(/`/g, "").replace(/\*\*/g, "").replace(/[“”]/g, "\"").slice(0, 700)));
+    const list = [...lines];
+    setSt((x) => ({ ...x, running: true, done: 0, fail: 0, total: list.length }));
+    let i = 0, fail = 0;
+    const worker = async () => { while (i < list.length) { const t = list[i++]; try { const r = await fetch(`/api/tts?v=a&text=${encodeURIComponent(t)}`); if (!r.ok) fail++; } catch { fail++; } setSt((x) => ({ ...x, done: x.done + 1, fail })); } };
+    await Promise.all([worker(), worker(), worker()]);
+    setSt((x) => ({ ...x, running: false }));
+  };
+  return (
+    <div className="card stack">
+      <div className="row"><Megaphone size={20} color="var(--brand)" /><h2 className="h3like grow">Human-quality voice</h2>{st.on === true && <span className="chip ok">On</span>}{st.on === false && <span className="chip">Off</span>}</div>
+      {st.on === false && <p className="small muted" style={{ margin: 0 }}>Videos use each device's own voice. To switch on a natural voice, add <code>OPENAI_API_KEY</code> (about $5–10 to voice the whole course) or <code>ELEVENLABS_API_KEY</code> in Vercel → Settings → Environment Variables, then Redeploy.</p>}
+      {st.on && <>
+        <p className="small muted" style={{ margin: 0 }}>Prepare the voice for all {SKILLS_COUNT} lesson videos now, so students hear it instantly. Each line is generated once and cached; running this again costs nothing for lines already made.</p>
+        <button className="btn sm primary" style={{ width: "fit-content" }} disabled={st.running} onClick={run}>{st.running ? <><Loader2 size={15} className="spin" /> Preparing {st.done}/{st.total}…</> : st.total && st.done === st.total ? "Prepare again" : "Prepare voice for all lessons"}</button>
+        {st.total > 0 && <div className="bar"><i style={{ width: `${(st.done / st.total) * 100}%` }} /></div>}
+        {!st.running && st.total > 0 && <p className="small" style={{ margin: 0 }}>{st.fail ? `${st.done - st.fail} of ${st.total} lines ready; ${st.fail} failed (check your voice-service credit), then press Prepare again.` : `All ${st.total} lines are ready.`}</p>}
+      </>}
+    </div>
+  );
+}
+const SKILLS_COUNT = 40;
+
 function SettingsTab({ settings }) {
   const ann = settings.announcement || { text: "", on: false };
   const [text, setText] = useState(ann.text || "");
@@ -553,6 +589,7 @@ function SettingsTab({ settings }) {
   return (
     <div className="stack" style={{ marginTop: 4 }}>
       <SystemCheck />
+      <VoicePrep />
       <div className="card stack">
         <div className="row"><Lock size={20} color="var(--brand)" /><h2 className="h3like grow">Who can sign up</h2></div>
         <label className="check"><input type="checkbox" checked={settings.invite_only === true} disabled={busy} onChange={(e) => run(() => setSetting("invite_only", e.target.checked), e.target.checked ? "Invite-only is on: only emails on your class list can create an account." : "Anyone with the link can sign up again.")} />

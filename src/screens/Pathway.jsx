@@ -1,5 +1,5 @@
 import Project from "./Project.jsx";
-import { MERCOR_PROJECTS } from "../pathway/projects/mercor.js";
+import { PROJECTS } from "../pathway/projects/index.js";
 import { useMemo, useState } from "react";
 import { Lock, CheckCircle2, Circle, ArrowRight, ArrowLeft, Volume2, BookOpen, Dumbbell, PlayCircle, Flag, ExternalLink, Star, Search, Timer, AlertTriangle } from "lucide-react";
 import Pip from "../components/Pip.jsx";
@@ -161,15 +161,17 @@ export function HowLive({ open = false }) {
   );
 }
 
-function MercorProjects({ st }) {
+function PlatformProjects({ st, step }) {
+  const list = PROJECTS[step.id] || [];
+  if (!list.length) return null;
   return (
     <section className="pj-list">
       <div className="eyebrow">Real project work</div>
-      <h2 className="h3like" style={{ margin: "4px 0 2px" }}>Mercor-style projects: do the actual work</h2>
-      <p className="small muted" style={{ margin: "0 0 10px" }}>This is what tasking means: a project brief, guidelines and source files, then the work itself in steps, checked by a QA reviewer who approves it or sends it back. Start with a generalist project; the expert project is the full prompt → golden output → rubric → grading workflow.</p>
+      <h2 className="h3like" style={{ margin: "4px 0 2px" }}>{step.name}-style projects: do the actual work</h2>
+      <p className="small muted" style={{ margin: "0 0 10px" }}>This is what tasking means: a project brief, guidelines and source files, then the work itself in steps, checked by a QA reviewer who approves it or sends it back. Each project follows the workflow this platform is known for.</p>
       <div className="pj-cards">
-        {MERCOR_PROJECTS.map((p) => { const b = st.path?.[`proj:${p.id}`]?.best; return (
-          <a key={p.id} href={`#/pathway/mercor/project/${p.id}`} className="card pj-card">
+        {list.map((p) => { const b = st.path?.[`proj:${p.id}`]?.best; return (
+          <a key={p.id} href={`#/pathway/${step.id}/project/${p.id}`} className="card pj-card">
             <span className="pj-role">{p.role}</span>
             <b>{p.title}</b>
             <span className="small muted">{p.summary}</span>
@@ -193,7 +195,7 @@ function Live({ step, row, st, gates }) {
   return (
     <div className="live-layout">
       <div>
-        {step.id === "mercor" && <MercorProjects st={st} />}
+        <PlatformProjects st={st} step={step} />
         <HowLive />
         {!gates.liveFull && <div className="notice" style={{ marginTop: 14 }}><b>Try the sample task now.</b> Task 1 is open for everyone. The other {tasks.length - 1} tasks open one by one after you finish Practise skills ({row.itemsDone} of {row.items.length} done).</div>}
         <h3 style={{ marginTop: 16 }}>Your projects</h3>

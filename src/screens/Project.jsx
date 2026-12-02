@@ -3,7 +3,7 @@
 // and the project ends with a verdict: Approved / Approved with notes / Sent back.
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, FileText, ListChecks, CheckCircle2, XCircle, Clock, Send, RotateCcw, ShieldCheck, Briefcase, AlertTriangle, User, Bot } from "lucide-react";
-import { projectById } from "../pathway/projects/mercor.js";
+import { projectById } from "../pathway/projects/index.js";
 import { useStore, savePath } from "../lib/store.js";
 
 const words = (s) => (String(s || "").trim() ? String(s).trim().split(/\s+/).length : 0);
@@ -52,13 +52,36 @@ function grade(step, a = {}) {
     if (words(a.just) < 15) notes.push({ ok: false, text: `Justification is ${words(a.just)} words; write 2–3 sentences.` });
     return { score: (ok ? 0.6 : side ? 0.3 : 0) + 0.4 * (must.filter((m) => m.ok).length / must.length) * (words(a.just) >= 15 ? 1 : 0.6), notes };
   }
+  if (step.type === "labels") {
+    let hit = 0;
+    step.items.forEach(([t, key, why], i) => { const got = a[`l${i}`]; if (got === key) hit++; else notes.push({ ok: false, text: `“${t.slice(0, 60)}${t.length > 60 ? "…" : ""}”: you chose ${got || "nothing"}, correct is ${key}. ${why}` }); });
+    if (hit === step.items.length) notes.push({ ok: true, text: "Every label matches the taxonomy ✓" });
+    return { score: hit / step.items.length, notes };
+  }
+  if (step.type === "findstep") {
+    const got = a.step === undefined ? null : +a.step, ok = got === step.key;
+    notes.push({ ok, text: ok ? (step.key ? `Step ${step.key} is the first error ✓` : "Correct: there's no error ✓") : `You chose ${got === null ? "nothing" : got ? `step ${got}` : "no error"}; the first error is ${step.key ? `step ${step.key}` : "nowhere (all steps are right)"}.` });
+    const t = String(a.why || "").toLowerCase();
+    const must = step.must.map((m) => ({ ...m, ok: has(t, m.any) }));
+    must.forEach((m) => notes.push({ ok: m.ok, text: `Explanation: ${m.label}${m.ok ? "" : " (missing)"}` }));
+    return { score: (ok ? 0.5 : 0) + 0.5 * (must.filter((m) => m.ok).length / must.length), notes };
+  }
+  if (step.type === "dims") {
+    let hit = 0;
+    step.dims.forEach(([d, key, why], i) => { const got = a[`d${i}`]; if (got === key) hit++; notes.push({ ok: got === key, text: got === key ? `${d}: ${key} ✓` : `${d}: you said ${got || "nothing"}, the reviewer says ${key}. ${why}` }); });
+    const ov = +a.overall, okOv = ov && Math.abs(ov - step.overall) <= (step.overallTol ?? 0);
+    notes.push({ ok: okOv, text: okOv ? `Overall ${ov}/5 ✓` : `Overall: you gave ${ov || "—"}/5; the reviewer gave ${step.overall}/5 (major issues cap the score).` });
+    return { score: 0.8 * (hit / step.dims.length) + 0.2 * (okOv ? 1 : 0), notes };
+  }
   if (step.type === "write") {
     const t = String(a.text || "").toLowerCase();
     const res = step.checks.map((c) => ({ ...c, ok: has(t, c.any) }));
     res.forEach((c) => notes.push({ ok: c.ok, text: `${c.label}${c.ok ? "" : " (missing)"}` }));
     const w = words(a.text);
     if (w < step.min) notes.push({ ok: false, text: `${w} words; the project asks for at least ${step.min}.` });
-    return { score: 0.85 * (res.filter((c) => c.ok).length / res.length) + 0.15 * Math.min(1, w / step.min), notes };
+    let sOk = 1;
+    if (step.sentences) { const n = String(a.text || "").split(/(?<=[.!?])\s+/).filter((x) => x.trim().length > 2).length; sOk = n === step.sentences ? 1 : 0; notes.push({ ok: !!sOk, text: sOk ? `Exactly ${step.sentences} sentences ✓` : `${n} sentences; the prompt requires exactly ${step.sentences}.` }); }
+    return { score: (step.sentences ? 0.7 : 0.85) * (res.filter((c) => c.ok).length / res.length) + 0.15 * Math.min(1, w / step.min) + (step.sentences ? 0.15 * sOk : 0), notes };
   }
   if (step.type === "rubric") {
     const lines = String(a.text || "").split("\n").map((l) => l.replace(/^[\s\-*•\d.)]+/, "").trim()).filter((l) => l.length > 3);
@@ -110,6 +133,35 @@ function StepWork({ step, a, set, locked }) {
       ))}
       <div className="pj-overall"><span>Overall rating</span>{[1, 2, 3, 4, 5].map((n) => <button key={n} disabled={locked} className={+a.overall === n ? "on" : ""} onClick={() => field("overall")(n)}>{n}</button>)}</div>
       <label className="pj-label">Comment for the client (2–4 sentences, cite turn numbers)<textarea className="input" rows={4} disabled={locked} value={a.comment || ""} onChange={(e) => field("comment")(e.target.value)} placeholder="Turn 1 …" /></label>
+    </div>
+  );
+  if (step.type === "labels") return (
+    <div className="pj-crit">
+      {step.items.map(([t], i) => (
+        <div key={i} className="pj-lrow"><span className="pj-cn">{i + 1}</span><span className="grow">{t}</span>
+          <select className="input" disabled={locked} value={a[`l${i}`] || ""} onChange={(e) => field(`l${i}`)(e.target.value)} aria-label={`Label for item ${i + 1}`}><option value="">Choose a label…</option>{step.options.map((o) => <option key={o}>{o}</option>)}</select>
+        </div>
+      ))}
+    </div>
+  );
+  if (step.type === "findstep") return (
+    <div>
+      <div className="pj-prompt"><b>Problem</b><p>{step.problem}</p></div>
+      <div className="pj-response"><div className="pj-response-h">Model's solution</div>
+        <ol className="pj-sol">{step.steps.map((x, i) => <li key={i}><label><input type="radio" name="fs" disabled={locked} checked={a.step !== undefined && +a.step === i + 1} onChange={() => field("step")(i + 1)} /> <b>Step {i + 1}.</b> {x}</label></li>)}
+          <li className="none"><label><input type="radio" name="fs" disabled={locked} checked={a.step !== undefined && +a.step === 0} onChange={() => field("step")(0)} /> <b>No error</b>: every step is correct</label></li></ol>
+      </div>
+      <label className="pj-label">Explanation: what's wrong, the correct working and the correct answer<textarea className="input" rows={4} disabled={locked} value={a.why || ""} onChange={(e) => field("why")(e.target.value)} /></label>
+    </div>
+  );
+  if (step.type === "dims") return (
+    <div>
+      <div className="pj-prompt"><b>Prompt</b><p>{step.prompt}</p></div>
+      <div className="pj-response"><div className="pj-response-h">Response A</div><pre>{step.response}</pre></div>
+      <div className="pj-dims">{step.dims.map(([d], i) => (
+        <div key={i} className="pj-drow"><b>{d}</b><div className="pj-pf">{["No issues", "Minor issues", "Major issues"].map((x) => <button key={x} disabled={locked} className={`${a[`d${i}`] === x ? "on" : ""} ${x === "No issues" ? "p" : x === "Major issues" ? "f" : "m"}`} onClick={() => field(`d${i}`)(x)}>{x}</button>)}</div></div>
+      ))}</div>
+      <div className="pj-overall"><span>Overall</span>{[1, 2, 3, 4, 5].map((n) => <button key={n} disabled={locked} className={+a.overall === n ? "on" : ""} onClick={() => field("overall")(n)}>{n}</button>)}</div>
     </div>
   );
   if (step.type === "criteria") return (
@@ -174,7 +226,7 @@ export default function Project({ id, back }) {
   return (
     <div className="page pj">
       <header className="pj-head">
-        <div className="grow"><div className="eyebrow">Mercor-style project · {p.role}</div><h1>{p.title}</h1><p className="muted" style={{ margin: 0 }}>{p.summary}</p></div>
+        <div className="grow"><div className="eyebrow">{p.platform}-style project · {p.role}</div><h1>{p.title}</h1><p className="muted" style={{ margin: 0 }}>{p.summary}</p></div>
         <div className="pj-meta"><span><Clock size={14} /> {mins}:{String(secs).padStart(2, "0")}</span><span className="small faint">~{p.minutes} min · {p.pay}</span>{best != null && <span className="small">Best {Math.round(best * 100)}%</span>}</div>
       </header>
       <ol className="pj-steps">{p.steps.map((s, i) => <li key={i} className={i < state.step ? "done" : i === state.step && !done ? "on" : ""}><b>{i < state.step ? <CheckCircle2 size={14} /> : i + 1}</b><span>{s.title}</span></li>)}<li className={done ? "on" : ""}><b>✓</b><span>QA review</span></li></ol>

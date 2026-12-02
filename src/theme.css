@@ -948,3 +948,13 @@ ol.journey > li > .jstep { flex: 1; }
 @keyframes xpPulse { 50% { transform: scale(1.05); } }
 .xp-part p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .xp-demo, .xp-cards, .xp-steps, .xp-mist, .xp-terms, .xp-chat { scrollbar-width: thin; }
+.pj-lrow { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(170px, 210px); gap: 10px; align-items: center; padding: 10px; border-radius: 12px; border: 1px solid var(--line); }
+.pj-sol { list-style: none; margin: 0; padding: 8px; display: grid; gap: 4px; }
+.pj-sol li label { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; cursor: pointer; line-height: 1.5; }
+.pj-sol li label:hover { background: var(--surface-2); }
+.pj-sol li input { margin-top: 5px; }
+.pj-sol li.none { border-top: 1px dashed var(--line); margin-top: 4px; padding-top: 4px; }
+.pj-dims { display: grid; gap: 8px; margin-top: 12px; }
+.pj-drow { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px; border-radius: 12px; border: 1px solid var(--line); }
+.pj-pf button.m.on { background: #D97706; border-color: #D97706; color: #fff; }
+@media (max-width: 700px) { .pj-lrow { grid-template-columns: 26px minmax(0, 1fr); } .pj-lrow select { grid-column: 2; } }
