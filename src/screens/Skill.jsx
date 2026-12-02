@@ -13,7 +13,7 @@ import Illustration from "../components/Illustrations.jsx";
 import LessonVideo from "../components/visual/LessonVideo.jsx";
 import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import SimpleExample from "../components/visual/SimpleExample.jsx";
-import { lessonSlides, deepSlides } from "../visual/slides.js";
+import { teachSlides, lessonSlides, deepSlides } from "../visual/slides.js";
 import { matchTheme } from "../visual/themes.js";
 import { useLocks } from "../lib/useLocks.js";
 import { ContinueCard } from "./Program.jsx";
@@ -196,7 +196,7 @@ export default function Skill({ id }) {
       </div>
 
       {tab === "watch" && <section className="lz-pane">
-        <LessonVideo key={skill.id} title={`Video lesson: ${skill.title}`} slides={DEEP[skill.id] ? deepSlides(skill.title, skill.summary, DEEP[skill.id]) : lessonSlides({ title: skill.title, summary: skill.summary, blocks: skill.blocks })} />
+        <LessonVideo key={skill.id} title={`Video lesson: ${skill.title}`} slides={DEEP[skill.id] ? teachSlides(skill.title, skill.summary, DEEP[skill.id]) : lessonSlides({ title: skill.title, summary: skill.summary, blocks: skill.blocks })} />
         <RealVideos id={skill.id} />
         <LectureVideos lectureKey={`skill:${skill.id}`} />
         <LessonStart skill={skill} list={list} i={i} playing={playing} setPlaying={setPlaying} labelAnswers={labelAnswers} onResult={onResult} next={next} lessonOpen={locks.lessonOpen} onPracticeTab={() => setTab("practice")} />

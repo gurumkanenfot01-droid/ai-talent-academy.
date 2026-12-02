@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Sparkles, Workflow, Users, Briefcase, ListChecks, Target, Building2, Route, ArrowRight, ArrowLeft, CheckCircle2, XCircle, BookOpen, Search, Lightbulb, UserRound, Clock, Volume2, Square } from "lucide-react";
 import LessonVideo from "../components/visual/LessonVideo.jsx";
-import { lessonSlides } from "../visual/slides.js";
+import { teachSlides } from "../visual/slides.js";
 import RealVideos from "../components/visual/RealVideos.jsx";
 import PageHero from "../components/PageHero.jsx";
 import { INTRO, GLOSSARY, introDone, introProgress } from "../data/intro.js";
@@ -72,7 +72,7 @@ function Chapter({ c }) {
       </header>
       <p className="in-lead">{c.lead}</p>
       {c.flow && <Flow items={c.flow} humanFrom={c.humanFrom} />}
-      <LessonVideo key={c.id} title={`Video lesson: ${c.title}`} slides={lessonSlides({ title: c.title, summary: c.lead, sections: [...(c.sections || []).map(([h, t]) => ({ title: h, blocks: [{ t: "p", x: t }] })), ...(c.example ? [{ title: `In real life: ${c.example[0]}`, blocks: [{ t: "tip", x: c.example[1] }] }] : [])] })} />
+      <LessonVideo key={c.id} title={`Video lesson: ${c.title}`} slides={teachSlides(c.title, c.lead, { what: c.lead, terms: c.terms, steps: (c.sections || []).slice(0, 6), tips: c.example ? [["", `In real life: ${c.example[1]}`]] : null, recap: (c.sections || []).map(([h]) => h.replace(/^\d+\.\s*/, "")).slice(0, 5), compare: null }, { sections: true, sectionsTitle: c.title, plan: (c.sections || []).slice(0, 3).map(([h]) => h.replace(/^\d+\.\s*/, "")) })} />
       <RealVideos id={`intro:${c.id}`} />
 
       {c.sections?.map(([h, t]) => <section key={h} className="in-sec"><h2>{h}</h2><p>{t}</p></section>)}

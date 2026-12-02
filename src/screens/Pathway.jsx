@@ -165,7 +165,7 @@ function MercorProjects({ st }) {
   return (
     <section className="pj-list">
       <div className="eyebrow">Real project work</div>
-      <h3 style={{ margin: "4px 0 2px" }}>Mercor-style projects: do the actual work</h3>
+      <h2 className="h3like" style={{ margin: "4px 0 2px" }}>Mercor-style projects: do the actual work</h2>
       <p className="small muted" style={{ margin: "0 0 10px" }}>This is what tasking means: a project brief, guidelines and source files, then the work itself in steps, checked by a QA reviewer who approves it or sends it back. Start with a generalist project; the expert project is the full prompt → golden output → rubric → grading workflow.</p>
       <div className="pj-cards">
         {MERCOR_PROJECTS.map((p) => { const b = st.path?.[`proj:${p.id}`]?.best; return (
@@ -178,7 +178,7 @@ function MercorProjects({ st }) {
           </a>
         ); })}
       </div>
-      <h3 style={{ marginTop: 22 }}>Single-skill tasks</h3>
+      <h2 className="h3like" style={{ marginTop: 22 }}>Single-skill tasks</h2>
       <p className="small muted" style={{ margin: 0 }}>Short tasks that drill one part of the work (rubric grading, expert comparisons, multimodal checks).</p>
     </section>
   );

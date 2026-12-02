@@ -914,3 +914,37 @@ ol.journey > li > .jstep { flex: 1; }
 .pj-sum { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 6px; }
 .pj-sum li { display: flex; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); }
 @media (max-width: 900px) { .pj-grid { grid-template-columns: 1fr; } .pj-side { position: static; max-height: none; } .pj-fields { grid-template-columns: 1fr; } .pj-ab { grid-template-columns: 1fr; } .pj-crow { grid-template-columns: 26px minmax(0, 1fr); grid-template-areas: "n t" "n pf" "n r"; } }
+
+/* ---------- Taught video scenes ---------- */
+.xp-hook { flex: 1; display: grid; gap: 10px; align-content: start; }
+.xp-hook-sum { margin: 0; font-size: clamp(.9rem, 1.8vw, 1.1rem); line-height: 1.5; color: #374151; }
+.xp-hook ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.xp-hook li { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; background: #F5F3FF; font-weight: 600; font-size: clamp(.8rem, 1.6vw, .98rem); }
+.xp-hook li b { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; background: color-mix(in srgb, var(--c1, #6D4AFF) 60%, #1F1147); font-size: .8rem; }
+.xp-terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; overflow: auto; }
+.xp-term { perspective: 600px; }
+.xp-term-in { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; background: #EEF2FF; border-left: 4px solid color-mix(in srgb, var(--c1, #6D4AFF) 60%, #1F1147); transform: rotateY(90deg); transition: transform .5s ease; transform-origin: left center; }
+.xp-term.flip .xp-term-in { transform: none; }
+.xp-board .xp-term { opacity: 1; transform: none; }
+.xp-term-in b { font-size: clamp(.82rem, 1.6vw, 1rem); color: #1E1B4B; }
+.xp-term-in span { font-size: clamp(.72rem, 1.35vw, .86rem); line-height: 1.35; color: #4B5563; }
+.xp-demo { display: grid; gap: 7px; overflow: auto; align-content: start; }
+.xp-part { border-radius: 12px; background: #F8FAFC; border: 1px solid #E5E7EB; padding: 7px 11px; }
+.xp-part span { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6B7280; }
+.xp-part p { margin: 2px 0 0; font-size: clamp(.74rem, 1.4vw, .9rem); line-height: 1.4; }
+.xp-score { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) auto; gap: 8px; align-items: center; font-size: clamp(.74rem, 1.4vw, .88rem); }
+.xp-score-bar { height: 10px; border-radius: 99px; background: #E5E7EB; overflow: hidden; }
+.xp-score-bar i { display: block; height: 100%; border-radius: 99px; transition: width 1s cubic-bezier(.2,.9,.3,1); }
+.xp-verdict { display: flex; gap: 6px; align-items: flex-start; padding: 8px 11px; border-radius: 12px; background: #DCFCE7; color: #14532D; font-size: clamp(.76rem, 1.4vw, .9rem); font-weight: 600; }
+.xp-quiz { display: grid; gap: 8px; align-content: start; position: relative; }
+.xp-opt { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 10px 40px 10px 12px; border-radius: 14px; border: 2px solid #E5E7EB; background: #fff; transition: border-color .3s, background .3s; }
+.xp-opt b { width: 28px; height: 28px; flex: none; border-radius: 8px; display: grid; place-items: center; background: #EEF2FF; color: #1E1B4B; }
+.xp-opt p { margin: 0; font-size: clamp(.76rem, 1.45vw, .92rem); line-height: 1.4; }
+.xp-opt.right { border-color: #16A34A; background: #F0FDF4; } .xp-opt.wrong { border-color: #FCA5A5; background: #FEF2F2; opacity: .8; }
+.xp-mark { position: absolute; right: 10px; top: 10px; } .xp-opt.right .xp-mark { color: #16A34A; } .xp-opt.wrong .xp-mark { color: #DC2626; }
+.xp-answer { display: flex; gap: 6px; align-items: flex-start; padding: 8px 12px; border-radius: 12px; background: #FEF3C7; color: #78350F; font-size: clamp(.76rem, 1.45vw, .92rem); font-weight: 600; }
+.xp-answer:empty { display: none; }
+.xp-think { justify-self: center; padding: 8px 16px; border-radius: 999px; background: #1F1147; color: #fff; font-weight: 700; animation: xpPop .4s ease both, xpPulse 1.4s ease-in-out infinite; }
+@keyframes xpPulse { 50% { transform: scale(1.05); } }
+.xp-part p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.xp-demo, .xp-cards, .xp-steps, .xp-mist, .xp-terms, .xp-chat { scrollbar-width: thin; }

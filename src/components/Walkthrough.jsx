@@ -8,12 +8,20 @@ import Rich from "./Rich.jsx";
 
 // ---- speaking (device voice, free and offline) ----
 const plain = (t) => t.replace(/`/g, "").replace(/\*\*/g, "").replace(/[“”]/g, "\"");
+// The most natural English voice on this device (Edge "Natural"/"Online", Google, Apple premium/enhanced voices).
+export function bestVoice() {
+  const vs = ("speechSynthesis" in window && window.speechSynthesis.getVoices()) || [];
+  const en = vs.filter((x) => /^en[-_]/i.test(x.lang));
+  const rank = (x) => (/natural|neural/i.test(x.name) ? 60 : 0) + (/online/i.test(x.name) ? 25 : 0) + (/premium|enhanced|siri/i.test(x.name) ? 30 : 0) + (/google (us|uk) english/i.test(x.name) ? 22 : 0)
+    + (/aria|jenny|ava|emma|sonia|libby|michelle|samantha|serena|karen|guy|ryan/i.test(x.name) ? 12 : 0) + (/en[-_](US|GB)/i.test(x.lang) ? 3 : 0) - (/compact|espeak|robot/i.test(x.name) ? 50 : 0);
+  return en.sort((a, b) => rank(b) - rank(a))[0] || vs.find((x) => /^en/i.test(x.lang)) || null;
+}
 export function speak(text, onEnd, rate = 0.95) {
   if (!("speechSynthesis" in window)) { onEnd?.(); return; }
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(plain(text));
   u.rate = rate;
-  const en = window.speechSynthesis.getVoices().find((v) => /^en/i.test(v.lang));
+  const en = bestVoice();
   if (en) u.voice = en;
   u.onend = () => onEnd?.();
   u.onerror = () => onEnd?.();

@@ -10,14 +10,20 @@ import { highlight } from "../../lib/highlight.js";
 const SPEEDS = [0.75, 1, 1.25];
 
 // One cartoon scene per slide: a whiteboard whose layout depends on what's being taught.
-const kindOf = (s) => s.kind === "points" ? (/method|step/i.test(s.title) ? "steps" : /mistake/i.test(s.title) ? "mistakes" : /cheat|recap/i.test(s.title) ? "recap" : /why/i.test(s.title) ? "why" : /example/i.test(s.title) ? "example" : "points") : s.kind;
+const kindOf = (s) => s.kind === "points" && s.points.some((p) => p.includes(" → ")) ? "mistakes" : s.kind === "points" ? (/method|step/i.test(s.title) ? "steps" : /mistake/i.test(s.title) ? "mistakes" : /cheat|recap/i.test(s.title) ? "recap" : /why/i.test(s.title) ? "why" : /example/i.test(s.title) ? "example" : "points") : s.kind;
 function Scene({ s, i, shown, k, playing }) {
   const kind = kindOf(s);
   const strip = (p) => p.replace(/^\d+\.\s*/, "").replace(/^✓\s*/, "");
   return (
     <div className={`xp-stage k-${kind}`} key={i}>
       <div className="xp-board">
-        <div className="xp-board-h"><span className="xp-tag">{{ title: "Lesson", tip: "Pro tip", warn: "Careful!", code: "In code", example: "Example", recap: "Recap", steps: "The method", mistakes: "Mistakes → fixes", why: "Why it matters" }[kind] || `Part ${i}`}</span><p className="xp-h">{s.title}</p></div>
+        <div className="xp-board-h"><span className="xp-tag">{{ title: "Lesson", hook: "Today\u2019s lesson", terms: "Key words", demo: "Worked example", quiz: "Quick check", tip: "Pro tip", warn: "Careful!", code: "In code", example: "Example", recap: "Recap", steps: "The method", mistakes: "Mistakes → fixes", why: "Why it matters" }[kind] || "The big idea"}</span><p className="xp-h">{s.title}</p></div>
+        {kind === "hook" && <div className="xp-hook"><p className="xp-hook-sum">{s.points[0]}</p><ol>{s.points.slice(1).map((p, n) => <li key={n} className={`${n + 1 < shown ? "in" : ""}${playing && n + 1 === k ? " now" : ""}`}><b>{n + 1}</b>{p}</li>)}</ol></div>}
+        {kind === "terms" && <div className="xp-terms">{s.items.map(([t, d], n) => <div key={n} className={`xp-term${n < shown ? " in flip" : ""}${playing && n === k ? " now" : ""}`}><div className="xp-term-in"><b>{t}</b><span>{d}</span></div></div>)}</div>}
+        {kind === "demo" && <div className="xp-demo">{s.items.map((x, n) => x.t === "part" ? <div key={n} className={`xp-part${n < shown ? " in" : ""}${playing && n === k ? " now" : ""}`}><span>{x.l}</span><p>{x.x}</p></div>
+          : x.t === "score" ? <div key={n} className={`xp-score${n < shown ? " in" : ""}${playing && n === k ? " now" : ""}`}><span className="xp-score-l">{x.l}</span><span className="xp-score-bar"><i style={{ width: n < shown ? `${(x.n / 5) * 100}%` : 0, background: x.n >= 4 ? "#16A34A" : x.n >= 3 ? "#F59E0B" : "#DC2626" }} /></span><b>{x.n}/5</b></div>
+          : <div key={n} className={`xp-verdict${n < shown ? " in" : ""}`}><Check size={16} /> {x.x}</div>)}</div>}
+        {kind === "quiz" && <div className="xp-quiz">{s.items.map((x, n) => n < 2 ? <div key={n} className={`xp-opt${n < shown ? " in" : ""}${n === 1 && shown > 2 ? " right" : ""}${n === 0 && shown > 2 ? " wrong" : ""}`}><b>{x.l}</b><p>{x.x}</p>{n === 1 && shown > 2 && <Check size={20} className="xp-mark" />}{n === 0 && shown > 2 && <X size={20} className="xp-mark" />}</div> : <div key={n} className={`xp-answer${n < shown ? " in" : ""}`}>{playing && shown === 2 ? null : <><Lightbulb size={16} /> {x.x}</>}</div>)}{playing && shown === 2 && <div className="xp-think">🤔 Pause and think…</div>}</div>}
         {kind === "title" && <div className="xp-title-art"><ConceptArt theme={s.theme} compact pip={false} /><p>{s.points[0]}</p></div>}
         {kind === "code" && <pre className="lvideo-code"><code dangerouslySetInnerHTML={{ __html: highlight(s.code) }} /></pre>}
         {kind === "steps" && <ol className="xp-steps">{s.points.map((p, n) => { const [h, ...r] = strip(p).split(": "); return <li key={n} className={`${n < shown ? "in" : ""}${playing && n === k ? " now" : ""}`}><b>{(p.match(/^(\d+)\./) || [])[1] || n + 1}</b><span><strong>{h}</strong>{r.length ? <em>{r.join(": ")}</em> : null}</span></li>; })}</ol>}
@@ -43,7 +49,7 @@ export default function LessonVideo({ slides, title = "Video lesson" }) {
   const box = useRef(null);
   const timer = useRef(null);
   const s = slides[i];
-  const queue = useMemo(() => [s.title, ...s.points], [s]);
+  const queue = useMemo(() => [s.sayTitle || s.title, ...(s.say || s.points)], [s]);
 
   useEffect(() => {
     clearTimeout(timer.current);
@@ -63,11 +69,17 @@ export default function LessonVideo({ slides, title = "Video lesson" }) {
     return () => { clearTimeout(timer.current); done = true; };
   }, [playing, i, k, voice, speed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { clearTimeout(timer.current); stopSpeaking(); }, []);
+  // keep the item being explained in view on the board
+  useEffect(() => {
+    const el = box.current?.querySelector(".xp-board .now") || [...(box.current?.querySelectorAll(".xp-board .in") || [])].pop();
+    const sc = el?.closest(".xp-demo, .xp-cards, .xp-steps, .xp-mist, .xp-terms, .xp-chat, .xp-quiz");
+    if (el && sc && sc.scrollHeight > sc.clientHeight) sc.scrollTo({ top: Math.max(0, el.offsetTop - sc.offsetTop - sc.clientHeight / 3), behavior: "smooth" });
+  }, [i, k]);
 
   const goto = (n) => { stopSpeaking(); setI(Math.max(0, Math.min(slides.length - 1, n))); setK(-1); };
   const toggle = () => { if (playing) { stopSpeaking(); setPlaying(false); } else { setStarted(true); if (k >= queue.length - 2 && i === slides.length - 1) { setI(0); setK(-1); } setPlaying(true); } };
   const shown = playing ? Math.max(0, k + 1) : s.points.length; // points visible so far (all of them when paused)
-  const caption = k < 0 ? s.title : s.points[k];
+  const caption = k < 0 ? (s.sayTitle || s.title) : (s.say?.[k] ?? s.points[k]);
   const [c1, c2] = s.theme.colors;
 
   return (

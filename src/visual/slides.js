@@ -76,3 +76,45 @@ export function deepSlides(title, summary, L) {
   ].filter(Boolean);
   return lessonSlides({ title, summary, sections });
 }
+
+// ---- A TAUGHT video lesson from a deep lesson: a teacher's script (what Pip says) separate from what the
+// board shows. Hook → big idea → why → key words → method → worked example (scored live) → quick check →
+// mistakes → tip → recap. `say` lines line up one-to-one with the board items they reveal.
+const ORD = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
+const sentences = (t) => String(t || "").replace(/\s+/g, " ").split(/(?<=[.!?])\s+(?=[A-Z"'(])/).filter(Boolean);
+const short = (s, n = 140) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s);
+export function teachSlides(title, summary, L, o = {}) {
+  const main = matchTheme(title, summary);
+  const T = (k) => matchTheme(`${title} ${k}`, summary) || main;
+  const S = [];
+  S.push({ kind: "hook", title, theme: main, pip: "happy", sayTitle: `Hi, I'm Pip, and this is your lesson on ${title}.`,
+    points: o.plan ? [summary, ...o.plan] : [summary, "What it is, in plain English", "How professionals do it, step by step", "A worked example, a quick check, and the mistakes to avoid"],
+    say: o.plan ? [summary, ...o.plan.map((x, i) => `${i === 0 ? "Here's what we'll cover. " : i === o.plan.length - 1 ? "And " : ""}${x}.`)] : [summary, "Here's what we'll cover. First, what it is, in plain English.", "Then how professionals actually do it, step by step.", "And finally a worked example, a quick check, and the mistakes that cost people their projects. Let's go!"] });
+  const big = sentences(L.what).slice(0, 3);
+  if (big.length) S.push({ kind: "points", title: "The big idea", theme: T("idea"), pip: "point", sayTitle: "Let's start with the big idea.", points: big, say: big });
+  if (L.why?.length) S.push({ kind: "why", title: "Why platforms pay for this", theme: T("why"), pip: "wow", sayTitle: "So why would a company pay you to do this?", points: L.why.slice(0, 3).map((w) => short(w)), say: L.why.slice(0, 3).map((w, i) => `${i === 0 ? "" : i === 1 ? "Also, " : "And "}${w}`) });
+  if (L.terms?.length) { const t = L.terms.slice(0, 6); S.push({ kind: "terms", title: "Words you'll see on projects", theme: T("terms"), pip: "think", sayTitle: "Before we go further, let's learn the words you'll meet on real projects.", points: t.map(([a]) => a), items: t, say: t.map(([a, d]) => `${a}. ${d}`) }); }
+  if (L.steps?.length) {
+    const st = L.steps.slice(0, 7);
+    S.push(o.sections
+      ? { kind: "steps", title: o.sectionsTitle || "Step by step", theme: T("method"), pip: "point", sayTitle: o.sectionsSay || "Let's go through it, one part at a time.", points: st.map(([t, d], i) => `${i + 1}. ${t}: ${short(d, 110)}`), say: st.map(([t, d]) => `${t}. ${d}`) }
+      : { kind: "steps", title: "The method, step by step", theme: T("method"), pip: "point", sayTitle: "Now, here's exactly how a professional does it.", points: st.map(([t, d], i) => `${i + 1}. ${t}: ${short(d, 110)}`), say: st.map(([t, d], i) => `Step ${ORD[i] || i + 1}: ${t}. ${d}`) });
+  }
+  if (L.example?.parts?.length) {
+    const ex = L.example, parts = ex.parts.slice(0, 3), sc = (ex.scores || []).slice(0, 4);
+    const items = [...parts.map(([l, x]) => ({ t: "part", l, x: short(x.replace(/\n/g, " · "), 220) })), ...sc.map(([d, n, w]) => ({ t: "score", l: d, n, x: w })), ...(ex.verdict ? [{ t: "verdict", x: ex.verdict }] : [])];
+    S.push({ kind: "demo", title: `Let's do one together: ${ex.title}`, theme: T("example"), pip: "wow", sayTitle: `Now let's do one together. ${ex.task ? `Here's the task: ${ex.task}` : ""}`, items, points: items.map((x) => x.x),
+      say: items.map((x, i) => x.t === "part" ? `${i === 0 ? "First, read the" : "Now the"} ${x.l.toLowerCase()}. ${x.x}` : x.t === "score" ? `${i === parts.length ? "Here's how an expert scores it. " : ""}${x.l}: ${x.n} out of 5. ${x.x}` : `The verdict: ${x.x}`) });
+  }
+  if (L.compare?.weak && L.compare?.strong) {
+    const c = L.compare;
+    S.push({ kind: "quiz", title: c.title || "Quick check: which is better?", theme: T("compare"), pip: "think", sayTitle: "Quick check. I'll show you two versions. Decide which one a reviewer would accept.",
+      items: [{ l: "A", x: c.weak }, { l: "B", x: c.strong }, { l: "Answer", x: `B. ${c.why || ""}` }], points: [c.weak, c.strong, `B. ${c.why || ""}`],
+      say: [`Here's A. ${c.weak}`, `And here's B. ${c.strong} Which one is better? Pause the video and think about it.`, `It's B. ${c.why || "It names the exact reason, with evidence."}`] });
+  }
+  if (L.mistakes?.length) { const m = L.mistakes.slice(0, 4); S.push({ kind: "points", title: "Common mistakes", theme: T("mistakes"), pip: "oops", sayTitle: "Now, the mistakes that get people removed from projects.", points: m.map(([a, f]) => `${short(a, 80)} → ${short(f, 90)}`), say: m.map(([a, f], i) => `${i === 0 ? "Mistake number one" : `Mistake ${ORD[i]}`}: ${a} Instead, ${f.charAt(0).toLowerCase()}${f.slice(1)}`) }); }
+  if (L.tips?.length) S.push({ kind: "tip", title: "Pro tip", theme: T("tip"), pip: "point", sayTitle: "Here's a pro tip from people who do this every day.", points: L.tips.slice(0, 2).map(([, t]) => t), say: L.tips.slice(0, 2).map(([, t], i) => `${i ? "And one more: " : ""}${t}`) });
+  const rec = (L.recap?.length ? L.recap : L.cheat || []).slice(0, 5);
+  if (rec.length) S.push({ kind: "recap", title: "Let's recap", theme: main, pip: "happy", sayTitle: "Let's recap what you learned.", points: rec.map((r) => `✓ ${r}`), say: [...rec.slice(0, -1), `${rec[rec.length - 1]} Great work! Next, open Read the lesson for the full notes, then try the practice tasks.`] });
+  return S;
+}
