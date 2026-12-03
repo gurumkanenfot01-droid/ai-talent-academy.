@@ -31,13 +31,14 @@ export function useAuth() {
 }
 
 export async function signUp(email, password, fullName) {
-  return supa.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+  // emailRedirectTo: the confirmation link brings people back to THIS site (not the Supabase project's default Site URL).
+  return supa.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: `${location.origin}/` } });
 }
 export async function signIn(email, password) {
   return supa.auth.signInWithPassword({ email, password });
 }
 export async function resetPassword(email) {
-  return supa.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+  return supa.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/` });
 }
 export async function signOut() {
   await supa.auth.signOut();

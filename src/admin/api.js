@@ -146,7 +146,7 @@ export async function removeFromRoster(email) {
 }
 export async function sendInvites(people) {
   if (DEMO) throw new Error("Invite emails work on the live site once SUPABASE_SERVICE_ROLE_KEY is set.");
-  const j = await server({ action: "invite", people, redirectTo: location.origin + "/#/account" });
+  const j = await server({ action: "invite", people, redirectTo: `${location.origin}/` });
   return j.results;
 }
 
