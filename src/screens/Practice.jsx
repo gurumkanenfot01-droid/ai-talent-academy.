@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import NextStep from "../components/NextStep.jsx";
+import { CodePractice, CodeSet, SkillPractice } from "./CodeGym.jsx";
 import PageHero from "../components/PageHero.jsx";
 import { ArrowLeft, ArrowRight, Play, Lock, CheckCircle2, BookOpen, Target, RotateCcw, Lightbulb, Scale, Tags, Image as ImageIcon, ScanText, Volume2 } from "lucide-react";
 import { TYPES, TIERS, SESSION_SIZE, PASS_SCORE, UNLOCK_DISTINCT, taskById, tierStats, tierUnlocked, pickSession, overallPractice } from "../practice/index.js";
@@ -58,7 +59,7 @@ function Hub() {
   return (
     <div className="page">
       <PageHero eyebrow="Step 2 of 5 · Practice" title="Practise real AI-training tasks" photo="annotation" accent="teal"
-        text="Practise each task type in order: short drills with instant feedback, a how-to guide for each task, then live timed tasks like the real job."
+        text="Drills with instant feedback, how-to guides, live timed tasks, Python and coding exercises with automatic tests, and practice for every skill."
         stats={[[o.completed, "tasks done"], [o.accuracy === null ? "–" : `${Math.round(o.accuracy * 100)}%`, "accuracy"], [o.correct, "mastered"]]} />
       {cur && (
         <div className="card row wrap" style={{ marginTop: 14, borderColor: "var(--brand)" }}>
@@ -75,6 +76,8 @@ function Hub() {
         <li><button type="button" onClick={() => document.getElementById("pr-drills")?.scrollIntoView({ behavior: "smooth" })}><b>1</b> Drills: easy → medium → hard</button></li>
         <li><button type="button" onClick={() => document.getElementById("pr-guides")?.scrollIntoView({ behavior: "smooth" })}><b>2</b> How-to guides for each task</button></li>
         <li><button type="button" onClick={() => document.getElementById("pr-live")?.scrollIntoView({ behavior: "smooth" })}><b>3</b> Live timed tasks, like the real job</button></li>
+        <li><button type="button" onClick={() => document.getElementById("pr-code")?.scrollIntoView({ behavior: "smooth" })}><b>4</b> Python &amp; coding</button></li>
+        <li><button type="button" onClick={() => document.getElementById("pr-skills")?.scrollIntoView({ behavior: "smooth" })}><b>5</b> Practise any skill</button></li>
       </ol>
       <section id="pr-drills" className="section">
         <h2 className="pr-h"><span>1</span> Drills</h2>
@@ -121,6 +124,14 @@ function Hub() {
             })}
           </div>
           <div style={{ marginTop: 12 }}><HowLive /></div>
+      </section>
+      <section id="pr-code" className="section">
+        <h2 className="pr-h"><span>4</span> Python &amp; coding practice</h2>
+        <CodePractice />
+      </section>
+      <section id="pr-skills" className="section">
+        <h2 className="pr-h"><span>5</span> Practise any skill</h2>
+        <SkillPractice />
       </section>
       <div className="section"><NextStep n={3} /></div>
     </div>
@@ -313,6 +324,7 @@ function Session({ type, tier }) {
 
 export default function Practice({ route }) {
   if (route[1] === "how-to") return route[2] ? <GuidePage key={route[2]} id={route[2]} /> : <div className="page"><a href="#/practice" className="btn sm ghost" style={{ paddingLeft: 0 }}><ArrowLeft size={16} /> Practice</a><div className="eyebrow" style={{ marginTop: 12 }}>How to do tasks</div><h1 style={{ marginTop: 6 }}>Step-by-step task guides</h1><div style={{ marginTop: 18 }}><GuideGrid /></div></div>;
+  if (route[1] === "code" && route[2]) return <CodeSet key={route[2]} id={route[2]} />;
   const type = typeById[route[1]];
   if (!type) return <Hub />;
   if (route[2] && TIERS.some((t) => t.id === route[2])) return <Session key={`${type.id}-${route[2]}`} type={type} tier={route[2]} />;

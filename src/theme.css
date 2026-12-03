@@ -977,3 +977,16 @@ ol.journey > li > .jstep { flex: 1; }
 @keyframes tchrPoint { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) { .xp-presenter.talking .tchr, .tchr-lids > *, .xp-presenter.talking .tchr-brows, .xp-presenter.talking .tchr-arm { animation: none; } }
 @media (max-width: 640px) { .xp-presenter .tchr { width: 70px; order: -1; } }
+
+/* ---------- Coding practice + practice by skill ---------- */
+.cg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.cg-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: var(--text); text-decoration: none; }
+.cg-card .grow { display: grid; gap: 3px; min-width: 0; }
+.cg-card b { font-size: .95rem; }
+.cg-ico { width: 38px; height: 38px; flex: none; border-radius: 11px; display: grid; place-items: center; color: #fff; background: var(--practice-grad); }
+.cg-task { margin-bottom: 6px; }
+.cg-from { margin: 18px 0 -4px; }
+.sp-part { display: grid; gap: 8px; padding: 14px 16px; }
+.sp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px 14px; }
+.sp-item { display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 10px; color: var(--text); text-decoration: none; }
+.sp-item:hover { background: var(--surface-2); }
