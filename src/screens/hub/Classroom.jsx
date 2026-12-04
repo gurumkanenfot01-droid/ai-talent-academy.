@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Sparkles, Rocket, Route, ListChecks, Mic, LayoutGrid, Terminal, Target, FileSearch, Plus, Pencil, Trash2, CheckCircle2, Circle, ArrowLeft, ArrowRight, Loader2, ExternalLink, Lock, EyeOff } from "lucide-react";
 import { introProgress } from "../../data/intro.js";
-import LearnLibrary, { SUBJECTS } from "./LearnLibrary.jsx";
+import LearnLibrary, { SUBJECTS, CourseView } from "./LearnLibrary.jsx";
 import NextStep from "../../components/NextStep.jsx";
 import { HubTabs, DemoNote, Banner, Modal, RichText, COLORS } from "./shared.jsx";
 import { useData, listCourses, saveCourse, deleteCourse, saveLesson, deleteLesson, uploadImage, isTeacher } from "../../community/api.js";
@@ -229,12 +229,12 @@ const Sec = ({ eyebrow, title, text, children, right }) => (
   </section>
 );
 
-function Grid({ courses, tab, focus }) {
+function Grid({ courses, tab }) {
   const st = useStore();
   const [creating, setCreating] = useState(false);
   return (
     <>
-      <div className="section ll-wrap"><LearnLibrary st={st} tab={tab} focus={focus} /></div>
+      <div className="section ll-wrap"><LearnLibrary st={st} tab={tab} /></div>
       {(courses.length > 0 || isTeacher()) && <Sec eyebrow="From your teachers" title="Teacher courses" right={isTeacher() && <button className="btn primary sm" onClick={() => setCreating(true)}><Plus size={15} /> New course</button>}>
         <div className="grid g3">{courses.map((c) => <CourseCard key={c.id} href={`#/classroom/${c.id}`} title={c.title} text={c.description || `${c.lessons.length} lessons`} color={c.color} image={c.image_url} seed={c.id} pct={done(st, c.lessons)} badge={!c.published ? <span className="chip"><EyeOff size={12} /> Draft</span> : c.bootDay ? <span className="chip">Bootcamp Day {c.bootDay}</span> : null} />)}</div>
       </Sec>}
@@ -250,11 +250,13 @@ export default function Classroom({ route, focusPart }) {
   const courses = data || [];
   const id = route[1];
   let body;
-  const isTab = !id || SUBJECTS.some((s) => s.id === id);
+  const st = useStore();
+  const isTab = !focusPart && (!id || SUBJECTS.some((s) => s.id === id));
   let tab = id;
   if (!id) { try { tab = localStorage.getItem("ata-learn-tab") || "start"; } catch { tab = "start"; } }
   if (isTab && id) { try { localStorage.setItem("ata-learn-tab", id); } catch { /* ignore */ } }
-  if (isTab) body = <Grid courses={courses} tab={tab} focus={focusPart} />;
+  if (focusPart || id === "c") body = <CourseView id={focusPart || route[2]} st={st} />;
+  else if (isTab) body = <Grid courses={courses} tab={tab} />;
   else if (id === "role") body = <RoleTrack id={route[2]} />;
   else if (id === START_HERE.id) body = <CoursePlayer course={{ ...START_HERE, published: true }} lessonId={route[2]} builtIn />;
   else {
@@ -266,8 +268,10 @@ export default function Classroom({ route, focusPart }) {
   return (
     <div className="page">
       {error && <div className="notice bad" style={{ marginTop: 14 }}>{error}</div>}
-      {isTab && <div style={{ marginTop: 16 }}><PageHero eyebrow="Step 1 of 5 · Learn" title="Learn the skills" photo="dict" accent="teal" text="Choose a subject, open a course, and work through its lessons. Every lesson has a video, pictures, examples and a short quiz." /></div>}
-      {isTab && <div style={{ marginTop: 12 }}><SearchBox placeholder="Search all courses and lessons…" /></div>}
+      {isTab && <header className="ll-top">
+        <div><div className="eyebrow">Step 1 of 5 · Learn</div><h1>What do you want to learn?</h1></div>
+        <div className="ll-search"><SearchBox placeholder="Search courses and lessons…" /></div>
+      </header>}
       {body}
     </div>
   );
