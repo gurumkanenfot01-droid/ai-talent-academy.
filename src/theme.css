@@ -1237,3 +1237,84 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -20px rgba(3
   .mc-how { grid-template-columns: 1fr 1fr; }
   .mc-card { flex-wrap: wrap; padding: 16px; } .mc-card-btn { width: 100%; justify-content: center; }
 }
+
+/* ---- Study my CV v3: 4 step tabs, role lessons, skill course, practice drill ---- */
+.cs-tabs.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cs-tabs.four button { flex-direction: column; align-items: flex-start; gap: 2px; }
+.cs-tabs.four button > span { display: flex; }
+.cs-step { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.cs-tabs button.on .cs-step { color: var(--brand); }
+.cs-tl { align-items: center; gap: 6px; }
+.cs-lead { margin: 0; }
+.cs-blk.warn { background: color-mix(in srgb, #F59E0B 12%, var(--card)); border-color: transparent; }
+.cs-blk.warn h5 { color: #B45309; }
+.cs-qa { border-top: 1px solid color-mix(in srgb, var(--brand) 18%, transparent); }
+.cs-qa:first-of-type { border-top: 0; }
+.cs-qa summary { list-style: none; cursor: pointer; display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; font-weight: 600; }
+.cs-qa summary::-webkit-details-marker, .cs-bline summary::-webkit-details-marker { display: none; }
+.cs-qa[open] summary svg { transform: rotate(180deg); }
+.cs-qn { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 800; background: var(--brand); color: #fff; }
+.cs-how { margin: 0 0 10px 30px; padding: 8px 10px; border-radius: 10px; background: var(--card); font-size: .92rem; line-height: 1.55; }
+.cs-bline { border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; }
+.cs-bline summary { list-style: none; cursor: pointer; display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; font-weight: 600; }
+.cs-bline summary > svg:first-child { flex: none; margin-top: 3px; color: var(--brand); }
+.cs-bline[open] { background: var(--surface); }
+.cs-bline[open] > .cs-lesson { padding: 0 10px 10px; }
+.cs-nums { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.cs-nums span { background: var(--brand-soft); color: var(--brand); font-weight: 800; font-size: .85rem; padding: 3px 10px; border-radius: 999px; }
+.cs-chipbtn { cursor: pointer; border: 0; display: inline-flex; align-items: center; gap: 4px; font: inherit; }
+.cs-body { display: grid; gap: 10px; }
+.sk-wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 14px; align-items: start; scroll-margin-top: 80px; }
+.sk-nav { position: sticky; top: 76px; display: grid; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px; max-height: calc(100vh - 96px); overflow: auto; }
+.sk-grp { display: grid; gap: 2px; }
+.sk-grp-t { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 4px 8px; }
+.sk-item { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 10px; font-size: .9rem; font-weight: 600; }
+.sk-item:hover { background: var(--surface); }
+.sk-item.on { background: var(--brand-soft); color: var(--brand); }
+.sk-item:focus-visible { outline: 3px solid var(--brand); }
+.sk-warn { color: #D97706; flex: none; }
+.sk-lesson { display: grid; gap: 10px; }
+.sk-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.sk-badge { font-size: .75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+.sk-badge.ok { background: color-mix(in srgb, #10B981 16%, transparent); color: #047857; }
+.sk-badge.warn { background: color-mix(in srgb, #F59E0B 18%, transparent); color: #B45309; }
+.sk-ev { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sk-ev li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
+.sk-ev svg { flex: none; margin-top: 4px; color: #10B981; }
+.cs-quiz { padding: 8px 0; border-top: 1px solid var(--line); }
+.cs-quiz:first-of-type { border-top: 0; padding-top: 0; }
+.cs-opts { display: grid; gap: 6px; margin-top: 6px; }
+.cs-opt { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: .9rem; }
+.cs-opt:not(:disabled):hover { border-color: var(--brand); }
+.cs-opt:disabled { cursor: default; }
+.cs-opt.right { border-color: #10B981; background: color-mix(in srgb, #10B981 14%, var(--card)); }
+.cs-opt.wrong { border-color: #EF4444; background: color-mix(in srgb, #EF4444 12%, var(--card)); }
+.cs-good { color: #047857; } .cs-bad { color: #B91C1C; }
+.cs-x { color: #EF4444 !important; }
+.pr-top .pr-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pr-dots button { all: unset; cursor: pointer; width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
+.pr-dots button.on { outline: 3px solid var(--brand); outline-offset: 1px; }
+.pr-dots button.good { background: #10B981; } .pr-dots button.again { background: #F59E0B; }
+.pr-card { display: grid; gap: 12px; }
+.pr-q { margin: 0; font-size: 1.35rem; line-height: 1.35; }
+.pr-ta { width: 100%; box-sizing: border-box; font: inherit; padding: 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--text); resize: vertical; }
+.pr-ta:focus { outline: none; border-color: var(--brand); }
+.pr-score { padding: 10px 12px; border-radius: 12px; font-weight: 600; }
+.pr-score b { font-size: 1.2rem; margin-right: 6px; }
+.pr-score.s3 { background: color-mix(in srgb, #10B981 16%, var(--card)); color: #047857; }
+.pr-score.s2 { background: color-mix(in srgb, #3B82F6 14%, var(--card)); color: #1D4ED8; }
+.pr-score.s1, .pr-score.s0 { background: color-mix(in srgb, #F59E0B 16%, var(--card)); color: #B45309; }
+.btn.danger { background: #EF4444; color: #fff; border-color: #EF4444; }
+@media (max-width: 899px) {
+  .sk-wrap { grid-template-columns: 1fr; }
+  .sk-nav { position: static; max-height: none; display: flex; overflow-x: auto; gap: 6px; padding: 8px; }
+  .sk-grp { display: contents; }
+  .sk-grp-t { display: none; }
+  .sk-item { flex: none; border: 1px solid var(--line); white-space: nowrap; }
+}
+@media (max-width: 640px) {
+  .cs-tabs.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-tabs.four button { align-items: flex-start; text-align: left; padding: 8px 10px; }
+  .cs-how { margin-left: 0; }
+  .pr-q { font-size: 1.15rem; }
+}

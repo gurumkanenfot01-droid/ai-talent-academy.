@@ -3,6 +3,9 @@
 // Works fully offline (rules + guides below); the "Explain with AI" buttons add a deeper AI explanation.
 import { analyseCv } from "../cvlab/analyse.js";
 import { termsIn, teachExperienceLine } from "./lineTeacher.js";
+import { SKILL_DEEP } from "./skillDeep.js";
+const nm = (s) => (/[A-Z]{2}|^(Python|Git)/.test(s) ? s : s.toLowerCase());
+const lc = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 const strip = (s) => s.replace(/\.\s*$/, "").trim();
 const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
@@ -151,30 +154,66 @@ export function buildStudy(cv) {
     .flatMap((x) => x.lines.map((l) => ({ t: l.text, exp: x.key !== "summary" })))
     .filter((l) => !(DATED.test(l.t) && l.t.length < 140) && l.t.split(/\s+/).length > 5)
     .sort((a, b) => (b.exp - a.exp) || (num(b.t) - num(a.t))).map((l) => l.t);
+  const split = (title) => { const [r, o] = title.split(/\s*[·|]\s*|,\s+/); return [r?.trim(), o && !/\d{4}/.test(o) ? o.trim() : null]; };
+  const sorted = [...st.jobs].sort((a, b) => (b.start ?? 0) - (a.start ?? 0));
   const roles = st.jobs.map((j, k) => {
     const g0 = roleGuide(j.title.split(/\s*[·|]\s*|,\s+/)[0]);
     const g = g0 === GENERIC_ROLE ? roleGuide(`${j.title} ${j.bullets.join(" ")}`) : g0;
-    const [roleName, org] = j.title.split(/\s*[·|]\s*|,\s+/);
+    const [roleName, org] = split(j.title);
     const usedSkills = SKILL_GUIDES.filter((sg) => sg.re.test(`${j.title} ${j.bullets.join(" ")}`)).slice(0, 6).map((sg) => sg.name);
-    const best = j.bullets.find((b) => /\d/.test(b.replace(/\b(19|20)\d{2}\b/g, ""))) || j.bullets[0];
-    const pitch = `In my role as ${roleName}${org ? ` at ${org}` : ""}, I ${g.day[0].charAt(0).toLowerCase() + g.day[0].slice(1)}${g.day[1] ? ` and ${g.day[1].charAt(0).toLowerCase() + g.day[1].slice(1)}` : ""}.${best ? ` For example: ${best.replace(/\.$/, "")}.` : ""} It taught me ${usedSkills.slice(0, 2).join(" and ") || "how to work carefully and reliably"}, which is exactly what this role needs.`;
+    const b = j.bullets.map((x) => strip(x.replace(/^[•●▪◦\-*–·>]\s*/, "")));
+    const numeric = b.filter((x) => /\d/.test(x.replace(/\b(19|20)\d{2}\b/g, "")));
+    const best = numeric[0] || b[0];
+    const others = b.filter((x) => x !== best).slice(0, 2);
+    const yrs = j.months >= 12 ? `about ${Math.round(j.months / 6) / 2} year${Math.round(j.months / 6) / 2 === 1 ? "" : "s"}` : j.months ? `${j.months} months` : null;
+    const art = /^[aeiou]/i.test(roleName || "") ? "an" : "a";
+    const pitch = [
+      j.current ? `I've been ${art} ${roleName}${org ? ` at ${org}` : ""}${yrs ? ` for ${yrs}` : ""}.` : `I worked as ${art} ${roleName}${org ? ` at ${org}` : ""}${yrs ? ` for ${yrs}` : ""}.`,
+      others.length ? `There, I ${others.map(lc).join(", and I ")}.` : `${g.what.replace(/^You /, "I ")}`,
+      best ? `My strongest result: I ${lc(best)}.` : "",
+      usedSkills.length ? `That's where I built my ${list(usedSkills.slice(0, 3).map(nm))} skills, which I'd bring to this job.` : "",
+    ].join(" ").replace(/\s+/g, " ").trim();
+    // Questions: the role's standard questions, plus the tricky ones this CV invites (gaps, changes, leaving, short stays)
+    const asks = g.asks.map((q) => ({ q, how: g.prove }));
+    for (const x of b.slice(0, 2)) asks.push({ q: `You wrote “${x.length > 90 ? `${x.slice(0, 87)}…` : x}”. Tell me more about that.`, how: "Answer in 4 parts: the situation, what YOU did, how you did it, and the result (with a number)." });
+    const pos = sorted.indexOf(j); const prev = sorted[pos + 1]; const nextJob = sorted[pos - 1];
+    if (j.current) asks.push({ q: "Why are you looking for a new role?", how: "Stay positive: what you want to grow into (more responsibility, a specialist project, stable hours). Never criticise your current employer." });
+    else if (nextJob && roleGuide(split(nextJob.title)[0] || "") === g) asks.push({ q: `Why did you move from ${org || "this job"} to ${split(nextJob.title)[1] || "your next role"}?`, how: "Say what you were moving towards (new skills, a better fit), not what you were running from." });
+    if (prev && prev.end != null && j.start != null && j.start - prev.end > 3) asks.push({ q: `There's a gap of about ${j.start - prev.end} months before this role. What were you doing?`, how: "Be honest and brief, then show you stayed active: courses, freelance work, caring responsibilities, job search. End on why you're ready now." });
+    if (prev && roleGuide(prev.title) !== g && roleGuide(split(prev.title)[0] || "") !== g) asks.push({ q: `You moved from ${split(prev.title)[0]} to ${roleName}. Why the change?`, how: "Connect the two: what from your earlier work makes you better at this one (e.g. clinical knowledge → judging medical AI answers)." });
+    if (j.months && j.months < 12 && !j.current) asks.push({ q: `You were there for ${j.months} months. Why so short?`, how: "Give the real reason simply (contract ended, project finished, relocation) and what you achieved in that time." });
     return {
-      key: `role-${k}`, title: j.title, roleName, org, dates: `${monthName(j.start)}${j.start != null ? " – " : ""}${j.current ? "Present" : monthName(j.end)}`, months: j.months,
-      guide: g, bullets: j.bullets.map((b) => teachLine(b, "experience", { role: roleName?.trim(), org: org?.trim(), months: j.months })), skills: usedSkills, pitch,
-      asks: [...g.asks, ...j.bullets.slice(0, 2).map((b) => `You wrote “${b.length > 90 ? `${b.slice(0, 87)}…` : b}”. Tell me more about that.`)],
+      key: `role-${k}`, title: j.title, roleName, org, current: j.current, dates: `${monthName(j.start)}${j.start != null ? " – " : ""}${j.current ? "Present" : monthName(j.end)}`, months: j.months,
+      guide: g, bullets: j.bullets.map((x) => teachLine(x, "experience", { role: roleName, org, months: j.months })), skills: usedSkills, pitch, asks,
+      numbers: numeric.map((x) => x.match(/\d[\d,.]*\s?%?\+?(\s+[a-z-]+){0,2}/i)?.[0]).filter(Boolean),
     };
   });
-  // skills on the CV: listed in the Skills section + found in the experience (with the line that proves it)
-  const names = [...(st.skillItems || []), ...(report.aiSkills || []).map((s) => s.name), ...(report.technical || []).map((s) => s.name), ...(report.transferable || []).map((s) => s.name)];
-  const seen = new Map();
+  // skills on the CV: listed in the Skills section + found in the experience, with every line that proves it
+  const evidence = st.jobs.flatMap((j) => j.bullets.map((x) => ({ text: strip(x.replace(/^[•●▪◦\-*–·>]\s*/, "")), role: split(j.title)[0], org: split(j.title)[1] })))
+    .concat(all.filter((t) => !st.jobs.some((j) => j.bullets.some((x) => x.includes(t) || t.includes(strip(x))))).map((t) => ({ text: strip(t), role: null })));
+  const names = [...(st.skillItems || []), ...(report.aiSkills || []).map((x) => x.name), ...(report.technical || []).map((x) => x.name), ...(report.transferable || []).map((x) => x.name)];
+  const seen = new Map(); const usedProof = new Map();
   for (const n of names) {
     const g = skillGuide(n);
     const key = (g?.name || n).toLowerCase();
     if (seen.has(key)) continue;
-    const proof = all.find((l) => (g ? g.re : new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")).test(l));
-    seen.set(key, { key: `skill-${key.replace(/\W+/g, "-")}`, name: g?.name || n, listedAs: n, guide: g, proof, listed: (st.skillItems || []).includes(n) });
+    const re = g ? g.re : new RegExp(n.replace(/\s*\(.*\)/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    const ev = evidence.filter((e) => re.test(e.text));
+    seen.set(key, { key: `skill-${key.replace(/\W+/g, "-")}`, name: g?.name || n.replace(/\s*\(.*\)/, ""), listedAs: n, level: (n.match(/\((basic|beginner|intermediate|advanced|expert)\)/i) || [])[1], guide: g, deep: g ? SKILL_DEEP[g.name] : null, evidence: ev, listed: (st.skillItems || []).includes(n) });
   }
-  const skills = [...seen.values()].sort((a, b) => (!!b.guide - !!a.guide) || (!!b.proof - !!a.proof));
+  const CAT = { domain: /Medical|Legal|Finance|STEM/, ai: /annotation|RLHF|AI response|Prompt|Rubric|Fact|hallucination|Bias|guidelines|Quality assurance|Transcription|Translation|Summarising/, tech: /Python|SQL|Spreadsheets|Statistics|Data analysis|Data quality|Git|Coding|Debugging|RAG|AI tools/ };
+  const skills = [...seen.values()].map((x) => ({ ...x, cat: Object.keys(CAT).find((c) => CAT[c].test(x.name)) || "work" }))
+    .sort((a, b) => (!!b.evidence.length - !!a.evidence.length) || (!!b.deep - !!a.deep));
+  // the main proof for each skill: prefer a line no other skill has used yet, so answers aren't all the same story
+  for (const x of skills) {
+    const pick = x.evidence.find((e) => !usedProof.has(e.text)) || x.evidence[0];
+    x.proof = pick || null; if (pick) usedProof.set(pick.text, x.name);
+    const latest = roles.find((r) => r.current) || roles[0];
+    x.answer = pick && pick.role ? `As ${/^[aeiou]/i.test(pick.role) ? "an" : "a"} ${pick.role}${pick.org ? ` at ${pick.org}` : ""}, I ${lc(pick.text)}. That's where I used ${nm(x.name)}: I [say what you did, step by step]. The result was [the outcome, with the number if there is one].`
+      : pick ? `My CV says: “${pick.text}.” A real example of ${nm(x.name)}: [one situation], where I [what you did], and [the result].`
+      : x.cat === "work" && latest ? `In my work as ${/^[aeiou]/i.test(latest.roleName) ? "an" : "a"} ${latest.roleName}, I [describe one situation where ${nm(x.name)} mattered]. I [what you did]. The result was [what happened because of it].`
+      : `I haven't used ${nm(x.name)} in a job yet, but I [a course, project or personal task where you used it]. For example, I [one specific thing you did] and [the result].`;
+  }
   const clean = (x) => x.replace(/^[•●▪◦\-*–·>]\s*/, "").trim();
   const ctxOf = (text) => { const r = roles.find((x) => x.bullets.some((b) => b.text === clean(text))); return r ? { role: r.roleName?.trim(), org: r.org?.trim(), months: r.months } : {}; };
   const lines = st.sections.map((s) => ({ key: s.key, title: s.title, note: SECTION_NOTES[s.key] || null, lines: s.lines.map((l, k) => ({ key: `line-${s.key}-${k}`, ...teachLine(l.text, s.key, ctxOf(l.text)) })) }));
