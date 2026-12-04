@@ -35,7 +35,7 @@ function Stepper({ at, can, go }) {
 }
 
 // ---------- 1. CV
-function CvStep({ iv, next }) {
+export function CvStep({ iv, next }) {
   const lab = useCvLab();
   const [mode, setMode] = useState(iv.cv ? "have" : "upload");
   const [text, setText] = useState("");
@@ -307,7 +307,7 @@ function ReportStep({ iv, again }) {
 
 export default function Interview() {
   const iv = useInterview();
-  const [at, setAt] = useState(() => (iv.cv ? (iv.role ? 3 : 1) : 0));
+  const [at, setAt] = useState(() => (iv.cv ? (iv.role ? 3 : iv.studied ? 2 : 1) : 0));
   const plan = useMemo(() => (iv.role ? buildPlan(iv.cv?.report || null, iv.role, iv.length) : null), [iv.cv, iv.role, iv.length]);
   const can = (k) => k === 0 || ((k === 1 || k === 2) && !!iv.cv) || (k === 3 && !!iv.cv && !!iv.role) || (k === 4 && !!plan) || (k === 5 && iv.attempts.length > 0);
   const go = (k) => { stopSpeaking(); setAt(k); window.scrollTo(0, 0); };

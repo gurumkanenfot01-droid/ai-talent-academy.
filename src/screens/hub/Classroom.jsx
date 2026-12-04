@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Sparkles, Rocket, Route, ListChecks, Mic, LayoutGrid, Terminal, Target, FileSearch, Plus, Pencil, Trash2, CheckCircle2, Circle, ArrowLeft, ArrowRight, Loader2, ExternalLink, Lock, EyeOff } from "lucide-react";
 import { introProgress } from "../../data/intro.js";
 import LearnLibrary, { SUBJECTS, CourseView } from "./LearnLibrary.jsx";
+import { MyCvCard } from "../MyCv.jsx";
 import NextStep from "../../components/NextStep.jsx";
 import { HubTabs, DemoNote, Banner, Modal, RichText, COLORS } from "./shared.jsx";
 import { useData, listCourses, saveCourse, deleteCourse, saveLesson, deleteLesson, uploadImage, isTeacher } from "../../community/api.js";
@@ -234,7 +235,8 @@ function Grid({ courses, tab }) {
   const [creating, setCreating] = useState(false);
   return (
     <>
-      <div className="section ll-wrap"><LearnLibrary st={st} tab={tab} /></div>
+      <MyCvCard compact />
+      <div className="section ll-wrap" style={{ marginTop: 18 }}><LearnLibrary st={st} tab={tab} /></div>
       {(courses.length > 0 || isTeacher()) && <Sec eyebrow="From your teachers" title="Teacher courses" right={isTeacher() && <button className="btn primary sm" onClick={() => setCreating(true)}><Plus size={15} /> New course</button>}>
         <div className="grid g3">{courses.map((c) => <CourseCard key={c.id} href={`#/classroom/${c.id}`} title={c.title} text={c.description || `${c.lessons.length} lessons`} color={c.color} image={c.image_url} seed={c.id} pct={done(st, c.lessons)} badge={!c.published ? <span className="chip"><EyeOff size={12} /> Draft</span> : c.bootDay ? <span className="chip">Bootcamp Day {c.bootDay}</span> : null} />)}</div>
       </Sec>}

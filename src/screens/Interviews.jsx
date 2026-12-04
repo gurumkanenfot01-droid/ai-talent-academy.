@@ -15,6 +15,7 @@ import { matchTheme } from "../visual/themes.js";
 import LiveInterview from "../components/interview/LiveInterview.jsx";
 import { Playbook } from "./CareerKit.jsx";
 import { Video } from "lucide-react";
+import { MyCvCard } from "./MyCv.jsx";
 
 const ICONS = { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3 };
 const KIND = { intro: "Introduction", story: "Experience (STAR)", knowledge: "Knowledge", scenario: "Scenario", motivation: "Motivation" };
@@ -68,6 +69,7 @@ function Hub() {
         text="Practise the interviews AI-training platforms run: a live AI video interview from your CV, question banks for your field, and model answers."
         stats={[[DOMAINS.length, "domain interviews"], [PLATFORM_ROLES.length, "platform interviews"], [(iv.attempts || []).length, "mocks done"]]} />
 
+      <MyCvCard />
       <a className="card li-promo" href="#/interviews/live">
         <span className="li-promo-orb" aria-hidden="true"><i /></span>
         <span className="grow"><span className="eyebrow">New · most realistic</span><b>AI recruiter video interview, built from your CV</b><span className="small muted">Upload your CV; an AI interviewer asks about your roles and skills out loud, on camera. Every answer is graded with reasons.</span></span>

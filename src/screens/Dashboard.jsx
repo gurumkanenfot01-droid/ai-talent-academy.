@@ -1,4 +1,5 @@
 // Home dashboard: welcome, stats with weekly trends, continue learning, current step + next up,
+import { MyCvCard } from "./MyCv.jsx";
 // 7-day activity chart, recommended courses, and the founder section.
 import { useMemo, useState } from "react";
 import { BookOpen, Target, Flame, Star, ArrowRight, Play, ArrowUpRight, Lock, CheckCircle2, Mic, Terminal, FileSearch, ClipboardCheck, Route as RouteIcon, GraduationCap, Briefcase, Rocket } from "lucide-react";
@@ -154,6 +155,7 @@ export default function Dashboard() {
       </section>
 
       {/* 2. The 5 steps, in order */}
+      <div style={{ marginTop: 18 }}><MyCvCard /></div>
       <section className="section" aria-label="Your 5 steps">
         <div className="dash-head"><h2>Your 5 steps</h2><span className="small muted">Do them in order. Each step opens the next.</span></div>
         <ol className="journey">

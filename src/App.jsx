@@ -31,6 +31,7 @@ import Career from "./screens/Career.jsx";
 import CvLab from "./screens/CvLab.jsx";
 import Pathway from "./screens/Pathway.jsx";
 import Core from "./screens/Core.jsx";
+import MyCv from "./screens/MyCv.jsx";
 import Interview from "./screens/Interview.jsx";
 import Interviews from "./screens/Interviews.jsx";
 import Assessments from "./screens/Assessments.jsx";
@@ -73,9 +74,9 @@ function useTheme() {
 const CAREER = ["career", "cv", "certificates", "pictures", "cvlab", "credits", "hired", "linkedin", "setup", "pathway", "profile", "earnings"];
 // Which step of the journey a page belongs to (sets its colour)
 const STEP_OF = { intro: "learn", classroom: "learn", modules: "learn", python: "learn", skill: "learn", core: "learn", practice: "practice", assessments: "tests",
-  interviews: "interview", interview: "interview", hired: "hired", cvlab: "hired", cv: "hired", linkedin: "hired", pathway: "hired", setup: "hired",
+  interviews: "interview", interview: "interview", mycv: "interview", hired: "hired", cvlab: "hired", cv: "hired", linkedin: "hired", pathway: "hired", setup: "hired",
   certificates: "hired", career: "hired", profile: "hired", earnings: "hired", bootcamp: "mission", program: "mission" };
-const INTERVIEWS = ["interviews", "interview"];
+const INTERVIEWS = ["interviews", "interview", "mycv"];
 const CLASSROOM = ["intro", "classroom", "modules", "python", "skill", "core"];
 const COMMUNITY = ["community", "calendar", "members", "groups", "ask", "leaderboard"];
 
@@ -142,6 +143,7 @@ export default function App() {
     case "pathway": page = <Pathway route={route} />; break;
     case "core": page = <Core route={route} />; break;
     case "interview": page = <Interview />; break;
+    case "mycv": page = <MyCv />; break;
     case "interviews": page = <Interviews route={route} />; break;
     case "assessments": page = <Assessments route={route} />; break;
     case "community": page = <Community route={route} />; break;
@@ -163,6 +165,7 @@ export default function App() {
         </a>
         <div className="side-group">
           <a href="#/" className={top === "" ? "on" : ""} aria-current={top === "" ? "page" : undefined}><House size={18} />Home</a>
+          <a href="#/mycv" className={route[0] === "mycv" ? "on" : ""} aria-current={route[0] === "mycv" ? "page" : undefined}><FileText size={18} />Study my CV</a>
         </div>
         <div className="side-group">
           <div className="side-label">Your journey</div>
@@ -218,6 +221,7 @@ export default function App() {
         <div className="more-panel" onClick={(e) => e.stopPropagation()}>
           <div className="more-grid">
             <InstallButton className="more-install" label="Install app" />
+            <a href="#/mycv" onClick={() => setMore(false)}><span className="more-ico"><FileText size={22} /></span>Study my CV</a>
             <a href="#/hired" onClick={() => setMore(false)}><span className="more-ico"><Briefcase size={22} /></span>5 · Get hired</a>
             <a href="#/cvlab" onClick={() => setMore(false)}><span className="more-ico"><FileText size={22} /></span>CV Lab</a>
             <a href="#/linkedin" onClick={() => setMore(false)}><span className="more-ico"><Share2 size={22} /></span>LinkedIn</a>
