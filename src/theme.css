@@ -1154,3 +1154,48 @@ li.now > a { background: var(--brand-soft); }
   .ll-seg a { flex-direction: column; gap: 3px; padding: 8px 2px; border-radius: 14px; font-size: .72rem; white-space: normal; text-align: center; line-height: 1.15; }
   .ll-seg em { display: none; }
 }
+
+/* ==========================================================================
+   Modern layer (applies everywhere): compact headers, pill tabs, softer cards, tiles.
+   ========================================================================== */
+.mh { display: flex; align-items: flex-start; gap: 16px; margin: 22px 0 20px; }
+.mh-ico { width: 54px; height: 54px; flex: none; border-radius: 18px; display: grid; place-items: center; color: #fff; background: var(--hero-grad, var(--grad)); box-shadow: 0 12px 26px -14px var(--step, var(--brand)); margin-top: 4px; }
+.mh-in { min-width: 0; flex: 1; }
+.mh-eye { font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--step, var(--brand)); }
+.mh h1 { font-size: clamp(1.65rem, 3.4vw, 2.35rem); letter-spacing: -.03em; margin: 6px 0 0; }
+.mh p { margin: 8px 0 0; color: var(--muted); max-width: 720px; font-size: 1.02rem; }
+.mh-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.mh-stats span { font-size: .84rem; color: var(--muted); padding: 6px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+.mh-stats b { color: var(--text); }
+.mh-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+@media (max-width: 640px) { .mh { gap: 12px; margin: 14px 0 16px; } .mh-ico { width: 44px; height: 44px; border-radius: 14px; } .mh-ico svg { width: 22px; height: 22px; } .mh p { font-size: .95rem; } }
+
+/* pill tabs everywhere (same as the Learn subject switcher) */
+.hub-tabs, .seg-tabs { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px; gap: 4px; box-shadow: var(--shadow); width: fit-content; max-width: 100%; }
+.hub-tabs a, .seg-tabs > button, .seg-tabs > a { border-radius: 999px; padding: 9px 16px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.hub-tabs a:hover, .seg-tabs > button:hover { background: var(--surface-2); color: var(--text); }
+.hub-tabs a.on, .seg-tabs > button.on { background: var(--text); color: var(--surface); box-shadow: none; }
+.seg-tabs > button { flex: 0 0 auto; }
+
+/* softer, more modern cards and buttons */
+.card { border-radius: 20px; border-color: color-mix(in srgb, var(--line) 80%, transparent); box-shadow: 0 1px 2px rgba(26, 19, 54, .04), 0 10px 30px -18px rgba(26, 19, 54, .22); }
+a.card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+a.card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -20px rgba(37, 30, 90, .45); }
+.btn { border-radius: 12px; transition: transform .12s ease, filter .12s ease, background .12s ease; }
+.btn:active { transform: scale(.98); }
+.mini-stats > div { border-radius: 18px; box-shadow: var(--shadow); }
+.section-head h2 { letter-spacing: -.02em; }
+.pr-drills > .stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
+@media (max-width: 640px) { .pr-drills > .stack { grid-template-columns: 1fr; } }
+.ll-feat + .ll-seg, .mh + .ll-feat { margin-top: 0; }
+.hired-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 12px; }
+.hired-list > li { margin: 0; }
+.hired-list .hired-card { height: 100%; }
+.hired-ico { background: var(--hired-grad) !important; color: #fff !important; border-radius: 14px; }
+@media (max-width: 640px) { .hired-list { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .journey { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding: 4px 2px 10px; margin-left: -2px; scrollbar-width: none; }
+  .journey::-webkit-scrollbar { display: none; }
+  .journey > li { flex: 0 0 72%; scroll-snap-align: start; }
+  .journey .jstep { height: 100%; }
+}

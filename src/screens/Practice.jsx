@@ -1,8 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import NextStep from "../components/NextStep.jsx";
 import { CodePractice, CodeSet, SkillPractice } from "./CodeGym.jsx";
 import PageHero from "../components/PageHero.jsx";
-import { ArrowLeft, ArrowRight, Play, Lock, CheckCircle2, BookOpen, Target, RotateCcw, Lightbulb, Scale, Tags, Image as ImageIcon, ScanText, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Play, Lock, CheckCircle2, BookOpen, Target, RotateCcw, Lightbulb, Scale, Tags, Code2, ListChecks, Image as ImageIcon, ScanText, Volume2 } from "lucide-react";
 import { TYPES, TIERS, SESSION_SIZE, PASS_SCORE, UNLOCK_DISTINCT, taskById, tierStats, tierUnlocked, pickSession, overallPractice } from "../practice/index.js";
 import { typeById } from "../practice/types.js";
 import { useStore, practiceAnswer, setPracticeSession, finishPracticeSession } from "../lib/store.js";
@@ -16,7 +16,6 @@ import Rich from "../components/Rich.jsx";
 import { GuideGrid, GuidePage } from "./Guides.jsx";
 import { ContinueCard } from "./Program.jsx";
 import { BRIEFS, SESSION_FACTS } from "../practice/briefs.js";
-import { useState } from "react";
 import { openExplain } from "../components/ai/bus.js";
 import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import { matchTheme } from "../visual/themes.js";
@@ -46,7 +45,13 @@ function TierRows({ type, practice }) {
   );
 }
 
-const PR_TABS = [["drills", "Drills", Target], ["howto", "Guides", BookOpen], ["live", "Live tasks", Play]];
+const PR_SECTIONS = [
+  ["drills", "Drills", Target, "Pick a task type and a level. Each session is 10 short tasks with feedback on every answer. New to a type? Tap Learn first."],
+  ["guides", "How-to guides", BookOpen, "A clear method for each common task type: steps, do's and don'ts, and a video. Read one before you drill that task."],
+  ["live", "Live tasks", Play, "The real platform workflow: instructions, a timer, your answer, then full feedback."],
+  ["code", "Python & coding", Code2, "Real Python and SQL exercises with automatic tests that run in your browser."],
+  ["skills", "Any skill", ListChecks, "Every one of the 40 skills has its own practice tasks. Tap a skill to practise it."],
+];
 const savedTab = () => { try { return localStorage.getItem("ata-pr-tab") || "drills"; } catch { return "drills"; } };
 
 function Hub() {
@@ -54,6 +59,8 @@ function Hub() {
   const p = st.practice;
   const o = overallPractice(p);
   const cur = p.current;
+  const [tab, setTab] = useState(() => { const t = savedTab(); return PR_SECTIONS.some((x) => x[0] === t) ? t : "drills"; });
+  const pick = (t) => { setTab(t); try { localStorage.setItem("ata-pr-tab", t); } catch { /* ignore */ } };
   let next = null;
   for (const t of TYPES) { for (const tier of TIERS) { if (!tierStats(p, t.id, tier.id).passed && tierUnlocked(p, t.id, tier.id)) { next = { t, tier }; break; } } if (next) break; }
   return (
@@ -67,22 +74,24 @@ function Hub() {
           <a className="btn primary" href={`#/practice/${cur.type}/${cur.tier}`}>Resume</a>
         </div>
       )}
-      {next && !cur && <a className="card pr-next" href={`#/practice/${next.t.id}/${next.tier.id}`}>
-        <span className="pr-next-ico"><Play size={20} /></span>
-        <span className="grow"><span className="small faint">Do this next</span><b>{next.t.title} · {next.tier.name}</b><span className="small muted">{SESSION_SIZE} tasks with feedback on every answer · pass 8/10 to unlock the next level</span></span>
-        <ArrowRight size={18} />
-      </a>}
-      <ol className="pr-order" aria-label="How to practise">
-        <li><button type="button" onClick={() => document.getElementById("pr-drills")?.scrollIntoView({ behavior: "smooth" })}><b>1</b> Drills: easy → medium → hard</button></li>
-        <li><button type="button" onClick={() => document.getElementById("pr-guides")?.scrollIntoView({ behavior: "smooth" })}><b>2</b> How-to guides for each task</button></li>
-        <li><button type="button" onClick={() => document.getElementById("pr-live")?.scrollIntoView({ behavior: "smooth" })}><b>3</b> Live timed tasks, like the real job</button></li>
-        <li><button type="button" onClick={() => document.getElementById("pr-code")?.scrollIntoView({ behavior: "smooth" })}><b>4</b> Python &amp; coding</button></li>
-        <li><button type="button" onClick={() => document.getElementById("pr-skills")?.scrollIntoView({ behavior: "smooth" })}><b>5</b> Practise any skill</button></li>
-      </ol>
-      <section id="pr-drills" className="section">
-        <h2 className="pr-h"><span>1</span> Drills</h2>
+      {next && !cur && <section className="ll-feat" style={{ background: "var(--practice-grad)" }}>
+        <Target className="ll-feat-big" size={180} strokeWidth={1.2} aria-hidden="true" />
+        <div className="ll-feat-main">
+          <span className="ll-feat-eye">Do this next</span>
+          <h2>{next.t.title} · {next.tier.name}</h2>
+          <p>{SESSION_SIZE} tasks with feedback on every answer. Pass 8/10 to unlock the next level.</p>
+          <div className="row wrap" style={{ gap: 8, marginTop: 12 }}>
+            <a className="btn ll-feat-btn" href={`#/practice/${next.t.id}/${next.tier.id}`}><Play size={16} /> Start</a>
+            <a className="btn ll-feat-ghost" href={`#/practice/${next.t.id}`}>Learn it first</a>
+          </div>
+        </div>
+      </section>}
+      <nav className="ll-seg" aria-label="Practice sections" style={{ marginTop: 22 }}>
+        {PR_SECTIONS.map(([id, label, I]) => <a key={id} href="#/practice" className={tab === id ? "on" : ""} aria-current={tab === id ? "page" : undefined} onClick={(e) => { e.preventDefault(); pick(id); }}><I size={17} /><span>{label}</span></a>)}
+      </nav>
+      <p className="ll-lead">{PR_SECTIONS.find((x) => x[0] === tab)[3]}</p>
+      {tab === "drills" && <div className="pr-drills">
         <div className="stack">
-          <p className="muted small" style={{ margin: 0 }}>Pick a task type and a level. Each session is {SESSION_SIZE} short tasks with feedback on every answer. New to a type? Tap <b>Learn first</b>.</p>
           {TYPES.map((t) => {
             const I = ICONS[t.icon] || Tags;
             const mastered = TIERS.reduce((a, tier) => a + tierStats(p, t.id, tier.id).correct, 0);
@@ -100,15 +109,13 @@ function Hub() {
             );
           })}
         </div>
-      </section>
-      <section id="pr-guides" className="section">
-        <h2 className="pr-h"><span>2</span> How-to guides</h2>
-        <p className="muted small" style={{ margin: "0 0 12px" }}>A clear method for each common task type: steps, do's and don'ts, and a video. Read one before you drill that task.</p>
+      </div>}
+      {tab === "guides" && <div>
         <GuideGrid />
-      </section>
-      <section id="pr-live" className="section">
-        <h2 className="pr-h"><span>3</span> Live timed tasks</h2>
-          <p className="muted small" style={{ margin: "0 0 12px" }}>The real platform workflow: instructions, task type, a timer, your answer, then full feedback. One sample per platform; all {Object.values(LIVE).reduce((a, l) => a + l.length, 0)} are in the <a href="#/pathway">Platform pathway</a>.</p>
+
+      </div>}
+      {tab === "live" && <div>
+          <p className="muted small" style={{ margin: "0 0 12px" }}>One sample per platform; all {Object.values(LIVE).reduce((a, l) => a + l.length, 0)} are in the <a href="#/pathway">Platform pathway</a>.</p>
           <div className="grid g3">
             {STEPS.filter((s) => LIVE[s.id]?.length).map((s) => {
               const t = LIVE[s.id][0];
@@ -124,15 +131,16 @@ function Hub() {
             })}
           </div>
           <div style={{ marginTop: 12 }}><HowLive /></div>
-      </section>
-      <section id="pr-code" className="section">
-        <h2 className="pr-h"><span>4</span> Python &amp; coding practice</h2>
+
+      </div>}
+      {tab === "code" && <div>
         <CodePractice />
-      </section>
-      <section id="pr-skills" className="section">
-        <h2 className="pr-h"><span>5</span> Practise any skill</h2>
+
+      </div>}
+      {tab === "skills" && <div>
         <SkillPractice />
-      </section>
+
+      </div>}
       <div className="section"><NextStep n={3} /></div>
     </div>
   );

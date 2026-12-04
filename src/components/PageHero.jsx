@@ -22,25 +22,19 @@ const ARTS = [
   [/community|group|ask/i, Users, [MessageSquare, Star, Sparkles]],
 ];
 
-export default function PageHero({ eyebrow, title, text, stats, children, accent = "teal" }) {
-  const [, Main, chips] = ARTS.find(([re]) => re.test(eyebrow || "")) || ARTS.find(([re]) => re.test(title || "")) || [null, Sparkles, [Star, CheckCircle2, Lightbulb]];
+// Modern compact page header: a gradient icon tile in the step's colour, eyebrow, big title, short intro,
+// stats as pills and optional actions. Same props as before, so every page updates at once.
+export default function PageHero({ eyebrow, title, text, stats, children }) {
+  const [, Main] = ARTS.find(([re]) => re.test(eyebrow || "")) || ARTS.find(([re]) => re.test(title || "")) || [null, Sparkles];
   return (
-    <header className={`page-hero accent-${accent} with-art`}>
-      <div className="page-hero-in">
-        {eyebrow && <div className="page-hero-eyebrow">{eyebrow}</div>}
+    <header className="mh">
+      <span className="mh-ico" aria-hidden="true"><Main size={26} strokeWidth={1.9} /></span>
+      <div className="mh-in">
+        {eyebrow && <div className="mh-eye">{eyebrow}</div>}
         <h1>{title}</h1>
         {text && <p>{text}</p>}
-        {stats?.length > 0 && (
-          <div className="page-hero-stats">
-            {stats.map(([v, l]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}
-          </div>
-        )}
-        {children && <div className="page-hero-actions">{children}</div>}
-      </div>
-      <div className="ph-art" aria-hidden="true">
-        <span className="ph-ring r1" /><span className="ph-ring r2" />
-        <span className="ph-main"><Main size={54} strokeWidth={1.6} /></span>
-        {chips.map((C, i) => <span key={i} className={`ph-chip c${i}`}><C size={18} /></span>)}
+        {stats?.length > 0 && <div className="mh-stats">{stats.map(([v, l]) => <span key={l}><b>{v}</b> {l}</span>)}</div>}
+        {children && <div className="mh-actions">{children}</div>}
       </div>
     </header>
   );
