@@ -2,6 +2,9 @@
 // on it before the interview, and only then move on to new skills.
 // Works fully offline (rules + guides below); the "Explain with AI" buttons add a deeper AI explanation.
 import { analyseCv } from "../cvlab/analyse.js";
+import { termsIn, teachExperienceLine } from "./lineTeacher.js";
+const strip = (s) => s.replace(/\.\s*$/, "").trim();
+const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
 // ---------- role guides: what a role is, what interviewers expect, what they ask ----------
 const R = (re, name, what, day, asks, prove) => ({ re, name, what, day, asks, prove });
@@ -76,49 +79,6 @@ const SKILL_GUIDES = [
 ];
 export const skillGuide = (name = "") => SKILL_GUIDES.find((g) => g.re.test(name));
 
-// ---------- terms explained inside lines ----------
-const TERMS = [
-  [/\brlhf\b/i, "RLHF", "Reinforcement Learning from Human Feedback: people rank AI answers and the model learns from those choices."],
-  [/\bllms?\b/i, "LLM", "Large Language Model: an AI like ChatGPT, Claude or Gemini that reads and writes text."],
-  [/\bkpis?\b/i, "KPI", "Key Performance Indicator: a number used to measure success (like accuracy or speed)."],
-  [/\bsop\b/i, "SOP", "Standard Operating Procedure: the written steps for doing a task the same way every time."],
-  [/\bqa\b/i, "QA", "Quality Assurance: checking work meets the standard before it's delivered."],
-  [/\bsql\b/i, "SQL", "A language for asking questions of data stored in tables."],
-  [/\bapis?\b/i, "API", "A way for programs to talk to each other, for example your code asking an AI model for an answer."],
-  [/\bcrm\b/i, "CRM", "Customer Relationship Management software (like Salesforce or HubSpot) for tracking customers."],
-  [/\bstakeholders?\b/i, "Stakeholder", "Anyone affected by or interested in your work: managers, clients, other teams."],
-  [/\bstreamlin/i, "Streamlined", "Made a process faster or simpler. Be ready to say how, and by how much."],
-  [/\boptimi[sz]/i, "Optimised", "Made something work better. Interviewers will ask: better how, measured how?"],
-  [/\binter[- ]?annotator|agreement\b/i, "Agreement rate", "How often your labels match other annotators'. High agreement = reliable work."],
-  [/\bedge cases?\b/i, "Edge case", "An unusual item the rules don't clearly cover."],
-  [/\bhallucinat/i, "Hallucination", "When AI confidently states something false or made up."],
-  [/\brubrics?\b/i, "Rubric", "A fixed list of criteria used to score work fairly."],
-  [/\btaxonom/i, "Taxonomy", "The list of categories (labels) and how they relate."],
-  [/\bpivot tables?\b/i, "Pivot table", "A spreadsheet tool that summarises lots of rows into totals by group."],
-  [/\bdashboards?\b/i, "Dashboard", "A page of charts and numbers that shows how something is doing."],
-  [/\bagile|scrum|sprint/i, "Agile / Scrum", "A way of working in short cycles (sprints) with regular check-ins."],
-  [/\bgit(hub)?\b/i, "Git / GitHub", "Tools for saving versions of code and working on it together."],
-  [/\bmachine learning|\bml\b/i, "Machine learning", "Computers learning patterns from examples instead of following hand-written rules."],
-  [/\bnlp\b/i, "NLP", "Natural Language Processing: AI that works with human language."],
-  [/\bcomputer vision\b/i, "Computer vision", "AI that understands images and video."],
-  [/\bbounding box/i, "Bounding box", "A rectangle drawn around an object in an image to label it."],
-  [/\bsegmentation\b/i, "Segmentation", "Labelling every pixel of an object in an image, not just a box around it."],
-  [/\bsentiment\b/i, "Sentiment", "Whether text is positive, negative or neutral."],
-];
-const termsIn = (t) => TERMS.filter(([re]) => re.test(t)).map(([, n, d]) => [n, d]);
-
-// ---------- one line → a mini lesson ----------
-const VERB_Q = [
-  [/^(led|managed|supervised|oversaw|spearheaded|coordinated|headed)/i, "You led something. Expect: “How many people? What did you decide? What was the result?”"],
-  [/^(built|developed|created|designed|launched|implemented|established|automated)/i, "You made something. Expect: “Walk me through how you built it, step by step, and why you chose that way.”"],
-  [/^(improved|increased|reduced|optimi[sz]ed|streamlined|raised|cut|boosted)/i, "You changed a result. Expect: “From what to what? How did you measure it? What exactly did YOU do?”"],
-  [/^(evaluated|reviewed|rated|ranked|assessed|audited|graded|checked|verified|validated|tested)/i, "You judged work. Expect: “What criteria did you use? Give an example of something you marked down.”"],
-  [/^(labell?ed|annotated|classified|tagged|transcribed|categori[sz]ed)/i, "You labelled data. Expect: “What data, what labels, how accurate, how many per hour?”"],
-  [/^(wrote|drafted|authored|edited|proofread|translated|summari[sz]ed|documented)/i, "You wrote or edited. Expect: “Who was the reader? Show me an example of your writing choices.”"],
-  [/^(analy[sz]ed|researched|investigated|identified|interpreted|modell?ed)/i, "You analysed. Expect: “What question were you answering, what method, what did you find?”"],
-  [/^(trained|taught|mentored|tutored|guided|coached)/i, "You taught others. Expect: “How did you know they learned? Give an example.”"],
-  [/^(supported|assisted|helped|contributed|worked|served|handled|provided)/i, "This verb is soft. Expect: “What exactly was YOUR part?” Have a clear answer."],
-];
 const SECTION_NOTES = {
   top: "This is the first thing a recruiter reads. Your name, title and contact details must be correct and match LinkedIn.",
   summary: "Your summary is your 30-second pitch. Interviewers often start with “Tell me about yourself”: this is your answer, in more detail.",
@@ -130,33 +90,51 @@ const SECTION_NOTES = {
   projects: "Projects are great interview stories. Know the goal, your part, the tools and the result.",
   achievements: "Each achievement needs proof: the number, how it was measured, what you did.",
 };
-export function teachLine(text, section) {
+export function teachLine(text, section, ctx = {}) {
   const t = text.replace(/^[•●▪◦\-*–·>]\s*/, "");
-  const nums = t.match(/\d+(?:[.,]\d+)?\s?%|\b\d{1,3}(?:,\d{3})+\b|\b\d+\s?(?:k|m)\b|\b\d{2,}\b(?!\s*[-–]\s*\d{4})/gi)?.filter((n) => !/^(19|20)\d{2}$/.test(n.trim())) || [];
+  const terms = termsIn(t).map((x) => [x.name, x.def]);
+  const out = { text: t, terms, asks: [], prep: [] };
   const contact = /@|\+?\d[\d\s()-]{8,}\d|linkedin|github\.com/i.test(t) && section === "top";
-  const verb = VERB_Q.find(([re]) => re.test(t));
-  const out = { text: t, terms: termsIn(t), nums };
-  if (contact) { out.meaning = "Your contact details."; out.tip = "Check every character. A wrong email or phone number loses the job before the interview."; return out; }
+  if (contact) { out.meaning = "Your contact details: how a recruiter reaches you."; out.prep = ["Check every character. A wrong email or phone number loses the job before the interview.", "Use a professional email (your name, not a nickname) and make sure the LinkedIn link opens."]; return out; }
   const DATEY = /\b(19|20)\d{2}\b.*(present|current|now|\b(19|20)\d{2}\b)|\b(present|current)\b/i;
   if (section === "top") {
-    if (/\|/.test(t) || /trainer|annotator|analyst|engineer|nurse|teacher|writer|developer|specialist|evaluator|manager/i.test(t)) { out.meaning = "Your headline: the job titles you want to be seen as."; out.ask = "Expect: “Tell me about yourself.” Start from this headline."; out.tip = "Every title here must be backed up by a role or project further down."; }
-    else { out.meaning = "Your name, as it should appear everywhere (LinkedIn, platform profiles, emails)."; out.tip = "Use the same name on every platform so your profile and CV match."; }
+    if (/\|/.test(t) || /trainer|annotator|analyst|engineer|nurse|teacher|writer|developer|specialist|evaluator|manager/i.test(t)) {
+      const titles = t.split(/\s*[|·,/]\s*/).filter(Boolean);
+      out.meaning = `Your headline: the job title${titles.length > 1 ? "s" : ""} you want recruiters to see you as (${list(titles)}). It's the first thing they read.`;
+      out.asks = ["Tell me about yourself.", titles.length > 1 ? `You call yourself ${list(titles)}. How do those fit together?` : "Why this title?"];
+      out.prep = ["Every title here must be backed up by a role or project further down the CV.", "Prepare a 30-second answer that starts from this headline: who you are, what you've done, what you want next."];
+    } else { out.meaning = "Your name, as it should appear everywhere (LinkedIn, platform profiles, emails)."; out.prep = ["Use exactly the same name on every platform and on your ID, so verification checks pass."]; }
     return out;
   }
   if (section === "experience" && DATEY.test(t) && t.length < 140) {
     const [role, org] = t.replace(/\(?\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\.?\s*/gi, "").split(/\s*[|·]\s*|,\s+/);
-    out.meaning = `The job heading: your title (${role.trim()})${org && !/\d{4}/.test(org) ? `, the employer (${org.trim()})` : ""} and the dates.`;
-    out.ask = `Expect: “What does ${org && !/\d{4}/.test(org) ? org.trim() : "that organisation"} do, and what was your role there?” and “Why did you leave?”`;
-    out.tip = "Know the exact dates by heart: interviewers check them against LinkedIn.";
+    const o = org && !/\d{4}/.test(org) ? org.trim() : null;
+    out.meaning = `The job heading: your title (${role.trim()})${o ? `, the employer (${o})` : ""} and the dates you worked there.`;
+    out.asks = [`What does ${o || "that organisation"} do, and what was your role there?`, "Why did you leave (or why are you looking now)?"];
+    out.prep = ["Know the exact start and end months: interviewers compare them with LinkedIn.", `Be able to describe ${o || "the employer"} in one sentence: what they do and who for.`];
     return out;
   }
-  if (section === "skills") { out.meaning = "A list of skills you claim. Each one can be tested."; out.tip = "For each skill, prepare one sentence: “I used X to do Y, and the result was Z.” Open the Skills tab to learn each one."; return out; }
-  if (section === "education" || section === "certifications") { out.meaning = "A qualification you hold."; out.ask = "What did you study, and how does it help you in this job?"; out.tip = "Pick one course topic or project you can talk about for a minute."; return out; }
-  if (section === "languages") { out.meaning = "A language you speak, with your level."; out.ask = "Could you answer the next question in that language?"; out.tip = "Only write “fluent” if you'd pass a test in it today."; return out; }
-  out.meaning = verb ? `In plain words: you ${t.charAt(0).toLowerCase()}${t.slice(1).replace(/\.$/, "")}.` : section === "summary" ? `This tells the reader who you are: “${t.replace(/\.$/, "")}.”` : t.split(/\s+/).length <= 8 ? "A heading or job title line. Know the dates, the organisation and what it does." : `This line says: ${t.replace(/\.$/, "")}.`;
-  out.ask = verb ? verb[1] : section === "summary" ? "Expect: “Tell me about yourself” and “Why this job?”" : t.split(/\s+/).length > 8 ? `Expect: “Tell me more about this. What exactly did you do, and what happened because of it?”` : null;
-  out.tip = nums.length ? `Your proof is the number${nums.length > 1 ? "s" : ""} ${nums.slice(0, 3).join(", ")}. Know how ${nums.length > 1 ? "they were" : "it was"} measured, and what it was before you.` : t.split(/\s+/).length > 8 ? "There's no number here. Prepare one: how many, how often, how much faster, what % accuracy. Even an estimate (“about 200 items a day”) helps." : null;
-  return out;
+  if (section === "skills") {
+    const items = t.split(/\s*[,;|•·]\s*/).filter((x) => x.length > 1);
+    out.meaning = items.length > 1 ? `A list of ${items.length} skills you claim: ${list(items.slice(0, 8))}${items.length > 8 ? "…" : ""}. Any of them can be tested.` : `A skill you claim: ${t}. It can be tested.`;
+    out.asks = [`Give me an example of when you used ${items[0] || "this skill"}.`];
+    out.prep = ["For each skill, prepare one sentence: “I used X to do Y, and the result was Z.”", "Open the “Your skills” tab to learn each one, then remove any you can't back up."];
+    return out;
+  }
+  if (section === "education" || section === "certifications") {
+    out.meaning = section === "education" ? "A qualification you hold: what you studied and where." : "A certificate you earned: proof you learned a specific skill.";
+    out.asks = ["What did you study, and how does it help you in this job?", section === "certifications" ? "How have you used it since?" : "What was your favourite topic or project?"];
+    out.prep = ["Pick one course topic or project you can talk about for a minute, and link it to this job."]; return out;
+  }
+  if (section === "languages") { out.meaning = "A language you speak, with your level."; out.asks = ["Could you answer the next question in that language?"]; out.prep = ["Only write “fluent” or “native” if you'd pass a test in it today. Platforms often test every language listed."]; return out; }
+  if (section === "summary") {
+    out.meaning = `Part of your summary: how you introduce yourself in writing. Here you say: “${strip(t)}.”`;
+    out.asks = ["Tell me about yourself.", "Why do you want this job?"];
+    out.prep = ["Your spoken answer to “Tell me about yourself” should follow your summary: who you are, your strongest proof, what you want next.", ...(termsIn(t).filter((x) => x.prep).slice(0, 2).map((x) => x.prep))];
+    return out;
+  }
+  if (t.split(/\s+/).length <= 5) { out.meaning = "A short heading or title line."; out.prep = ["Know what it refers to and be ready to talk about it for a minute."]; return out; }
+  return { text: t, ...teachExperienceLine(t, ctx) };
 }
 
 // ---------- the whole study pack ----------
@@ -182,7 +160,7 @@ export function buildStudy(cv) {
     const pitch = `In my role as ${roleName}${org ? ` at ${org}` : ""}, I ${g.day[0].charAt(0).toLowerCase() + g.day[0].slice(1)}${g.day[1] ? ` and ${g.day[1].charAt(0).toLowerCase() + g.day[1].slice(1)}` : ""}.${best ? ` For example: ${best.replace(/\.$/, "")}.` : ""} It taught me ${usedSkills.slice(0, 2).join(" and ") || "how to work carefully and reliably"}, which is exactly what this role needs.`;
     return {
       key: `role-${k}`, title: j.title, roleName, org, dates: `${monthName(j.start)}${j.start != null ? " – " : ""}${j.current ? "Present" : monthName(j.end)}`, months: j.months,
-      guide: g, bullets: j.bullets.map((b) => teachLine(b, "experience")), skills: usedSkills, pitch,
+      guide: g, bullets: j.bullets.map((b) => teachLine(b, "experience", { role: roleName?.trim(), org: org?.trim(), months: j.months })), skills: usedSkills, pitch,
       asks: [...g.asks, ...j.bullets.slice(0, 2).map((b) => `You wrote “${b.length > 90 ? `${b.slice(0, 87)}…` : b}”. Tell me more about that.`)],
     };
   });
@@ -197,6 +175,8 @@ export function buildStudy(cv) {
     seen.set(key, { key: `skill-${key.replace(/\W+/g, "-")}`, name: g?.name || n, listedAs: n, guide: g, proof, listed: (st.skillItems || []).includes(n) });
   }
   const skills = [...seen.values()].sort((a, b) => (!!b.guide - !!a.guide) || (!!b.proof - !!a.proof));
-  const lines = st.sections.map((s) => ({ key: s.key, title: s.title, note: SECTION_NOTES[s.key] || null, lines: s.lines.map((l, k) => ({ key: `line-${s.key}-${k}`, ...teachLine(l.text, s.key) })) }));
+  const clean = (x) => x.replace(/^[•●▪◦\-*–·>]\s*/, "").trim();
+  const ctxOf = (text) => { const r = roles.find((x) => x.bullets.some((b) => b.text === clean(text))); return r ? { role: r.roleName?.trim(), org: r.org?.trim(), months: r.months } : {}; };
+  const lines = st.sections.map((s) => ({ key: s.key, title: s.title, note: SECTION_NOTES[s.key] || null, lines: s.lines.map((l, k) => ({ key: `line-${s.key}-${k}`, ...teachLine(l.text, s.key, ctxOf(l.text)) })) }));
   return { name: report.person?.name, roles, skills, lines, education: st.education || [], languages: st.languages || [] };
 }

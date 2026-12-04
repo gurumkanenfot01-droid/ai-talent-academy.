@@ -15,13 +15,16 @@ function Got({ iv, k, label = "I can explain this" }) {
 const Hear = ({ text }) => <button className="btn sm ghost" onClick={() => speak(text)}><Volume2 size={15} /> Hear it</button>;
 const AskAi = ({ text }) => <button className="btn sm ghost" onClick={() => openExplain(text)}><Lightbulb size={15} /> Explain with AI</button>;
 
+// Fill-in blanks like [your score] are highlighted so the learner sees what to prepare.
+const Blanks = ({ text }) => <>{text.split(/(\[[^\]]+\])/).map((p, i) => (p.startsWith("[") ? <mark key={i} className="cs-blank">{p.slice(1, -1)}</mark> : p))}</>;
 function LineLesson({ l }) {
   return (
     <div className="cs-lesson">
-      <p className="cs-mean">{l.meaning}</p>
-      {l.terms?.length > 0 && <dl className="cs-terms">{l.terms.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>}
-      {l.ask && <div className="cs-row ask"><MessageCircleQuestion size={16} /><span><b>They may ask:</b> {l.ask}</span></div>}
-      {l.tip && <div className="cs-row tip"><Target size={16} /><span><b>Prepare:</b> {l.tip}</span></div>}
+      <div className="cs-blk"><h5><BookOpen size={15} /> What it means</h5><p className="cs-mean">{l.meaning}</p></div>
+      {l.terms?.length > 0 && <div className="cs-blk"><h5><Lightbulb size={15} /> Words to know</h5><dl className="cs-terms">{l.terms.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div>}
+      {l.asks?.length > 0 && <div className="cs-blk ask"><h5><MessageCircleQuestion size={15} /> Questions they'll ask</h5><ol className="cs-list">{l.asks.map((q) => <li key={q}>{q}</li>)}</ol></div>}
+      {l.answer && <div className="cs-blk ans"><h5><Quote size={15} /> How to answer</h5><p>“<Blanks text={l.answer} />”</p><p className="small muted" style={{ margin: 0 }}>Replace the highlighted parts with your own real details, then say it out loud.</p></div>}
+      {l.prep?.length > 0 && <div className="cs-blk tip"><h5><Target size={15} /> Prepare before the interview</h5><ul className="cs-check">{l.prep.map((p) => <li key={p}><CheckCircle2 size={15} /><span>{p}</span></li>)}</ul></div>}
     </div>
   );
 }
@@ -139,7 +142,7 @@ export default function CvStudy({ iv, next }) {
               <li key={l.key}><details>
                 <summary>{isOk(iv, l.key) ? <CheckCircle2 size={16} className="lp-ok" /> : <Circle size={16} className="faint" />}<span className="grow">{l.text}</span><ChevronDown size={16} className="faint" /></summary>
                 <LineLesson l={l} />
-                <div className="row wrap cs-actions"><Got iv={iv} k={l.key} label="I understand this line" /><Hear text={`${l.meaning} ${l.ask || ""} ${l.tip || ""}`} /><AskAi text={`Explain this line from my CV simply, and how I should talk about it in an interview: "${l.text}"`} /></div>
+                <div className="row wrap cs-actions"><Got iv={iv} k={l.key} label="I understand this line" /><Hear text={`${l.meaning} ${(l.asks || []).join(" ")} ${l.answer ? `You could answer: ${l.answer.replace(/[[\]]/g, "")}` : ""}`} /><AskAi text={`Explain this line from my CV simply, and how I should talk about it in an interview: "${l.text}"`} /></div>
               </details></li>
             ))}</ol>
           </section>
