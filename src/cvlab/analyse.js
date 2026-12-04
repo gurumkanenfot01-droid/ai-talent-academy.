@@ -214,6 +214,7 @@ export function analyseCv(rawText) {
     const titleOnDateLine = clean(lines[r.line].replace(RANGE, "")).length > 3;
     r.text = lines.slice(Math.min(r.titleLine, titleOnDateLine ? r.line : Math.max(0, r.line - 1)), Math.max(r.line + 1, Math.min(nextRole, nextHead))).join(" ");
     r.months = r.start != null && r.end != null ? Math.max(1, r.end - r.start + 1) : 0;
+    r.bullets = lines.slice(r.line + 1, Math.max(r.line + 1, Math.min(nextRole, nextHead))).map(clean).filter((l) => l.length > 3 && !isDateLine(l) && !isHeading(l));
     const isEdu = DEGREES.test(r.title) && !/(analyst|officer|annotator|evaluator|manager|engineer|developer|assistant|intern|nurse|teacher)/i.test(r.title);
     r.education = isEdu || units.some((u) => u.line === r.line && u.section === "education");
   });
@@ -459,6 +460,23 @@ export function analyseCv(rawText) {
     version: 2, generatedAt: Date.now(), engine: "local",
     person: { name: nameLine || null, headline, email: !!email, phone: !!phone, linkedin: !!linkedin, github: !!github, location },
     jobs: jobs.map((j) => ({ title: j.title, current: j.current, start: j.start, end: j.end })),
+    // For "Study your CV": the CV line by line, grouped by section, plus each role's own bullets and the listed skills.
+    study: (() => {
+      const secs = []; let cur = { key: "top", title: "Top of your CV", lines: [] };
+      lines.forEach((line, i) => {
+        const bare = line.replace(/[:\s]+$/, "");
+        const key = Object.keys(HEADINGS).find((k) => HEADINGS[k].test(bare));
+        if (key && bare.length < 45) { if (cur.lines.length) secs.push(cur); cur = { key, title: bare, lines: [] }; return; }
+        const t = clean(line); if (t.length > 1) cur.lines.push({ i, text: t });
+      });
+      if (cur.lines.length) secs.push(cur);
+      const skillItems = [...new Set(secs.filter((x) => x.key === "skills").flatMap((x) => x.lines.flatMap((l) => l.text.replace(/^[^:]{2,30}:\s*/, "").split(/\s*[,;|•·]\s*|\s+and\s+/))).map((x) => x.replace(/[.()]+$/g, "").trim()).filter((x) => x.length >= 2 && x.length <= 40))];
+      return {
+        sections: secs,
+        jobs: jobs.map((j) => ({ title: j.title, current: j.current, start: j.start, end: j.end, months: j.months, bullets: j.bullets || [] })),
+        education: qualifications, skillItems, languages,
+      };
+    })(),
     stats: { roles: jobs.length, qualifications: qualifications.length, words: totalWords, years: totalMonths ? +(totalMonths / 12).toFixed(1) : null, languages },
     overview,
     strengths: capabilities.filter((c) => c.level !== "Not shown").map((c) => ({ name: c.name, text: `${c.level} evidence: ${c.evidence.join(" ")}` })),

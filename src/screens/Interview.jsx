@@ -15,9 +15,10 @@ import { useInterview, setInterview, saveNote, addAttempt } from "../interview/s
 import { aiStatus, interviewWithAi } from "../ai/client.js";
 import { useAuth } from "../lib/auth.js";
 import Recruiter from "../components/interview/Recruiter.jsx";
+import CvStudy from "../components/interview/CvStudy.jsx";
 import { Briefcase, GraduationCap } from "lucide-react";
 
-const STEPS = ["Your CV", "Choose interview", "Your plan", "Live interview", "Report"];
+const STEPS = ["Your CV", "Study your CV", "Choose interview", "Your plan", "Live interview", "Report"];
 
 function Stepper({ at, can, go }) {
   const ref = useRef(null);
@@ -55,7 +56,7 @@ function CvStep({ iv, next }) {
     <div className="stack">
       <div className="notice ok small"><ShieldCheck size={14} /> Your CV stays on this device. It's analysed in your browser and never shared with teachers or other members.</div>
       {iv.cv && <div className="card row wrap"><FileText size={20} /><span className="grow"><b>Using: {iv.cv.name}</b><br /><span className="small muted">Added {new Date(iv.cv.at).toLocaleDateString()}</span></span><button className="btn primary" onClick={next}>Continue <ArrowRight size={16} /></button></div>}
-      {primary && <div className="card row wrap"><Sparkles size={20} color="var(--brand)" /><span className="grow"><b>Use my CV from the CV Lab</b><br /><span className="small muted">{primary.name}</span></span><button className="btn" onClick={() => use(primary.name, primary.report)}>Use this CV</button></div>}
+      {primary && <div className="card row wrap"><Sparkles size={20} color="var(--brand)" /><span className="grow"><b>Use my CV from the CV Lab</b><br /><span className="small muted">{primary.name}</span></span><button className="btn" onClick={() => use(primary.name, primary.report, primary.text)}>Use this CV</button></div>}
       <div className="hub-tabs" style={{ width: "fit-content" }}>
         <a className={mode !== "paste" ? "on" : ""} onClick={() => setMode("upload")} role="button" tabIndex={0}><Upload size={16} /> Upload a file</a>
         <a className={mode === "paste" ? "on" : ""} onClick={() => setMode("paste")} role="button" tabIndex={0}><FileText size={16} /> Paste text</a>
@@ -306,9 +307,9 @@ function ReportStep({ iv, again }) {
 
 export default function Interview() {
   const iv = useInterview();
-  const [at, setAt] = useState(() => (iv.cv ? (iv.role ? 2 : 1) : 0));
+  const [at, setAt] = useState(() => (iv.cv ? (iv.role ? 3 : 1) : 0));
   const plan = useMemo(() => (iv.role ? buildPlan(iv.cv?.report || null, iv.role, iv.length) : null), [iv.cv, iv.role, iv.length]);
-  const can = (k) => k === 0 || (k === 1 && !!iv.cv) || (k === 2 && !!iv.cv && !!iv.role) || (k === 3 && !!plan) || (k === 4 && iv.attempts.length > 0);
+  const can = (k) => k === 0 || ((k === 1 || k === 2) && !!iv.cv) || (k === 3 && !!iv.cv && !!iv.role) || (k === 4 && !!plan) || (k === 5 && iv.attempts.length > 0);
   const go = (k) => { stopSpeaking(); setAt(k); window.scrollTo(0, 0); };
   const [mode, setMode] = useState(() => (location.hash.includes("recruiter") ? "recruiter" : iv.mode || "coach"));
   const pickMode = (m) => { stopSpeaking(); setMode(m); setInterview({ mode: m }); };
@@ -326,15 +327,16 @@ export default function Interview() {
         <p className="muted">Practise for a real job: paste the job ad and your CV, and a recruiter interviews you in character, with follow-ups and real pressure. Say "End the interview" for your debrief.</p>
         <Recruiter iv={iv} />
       </> : <>
-      <p className="muted">Add your CV, choose the interview, get a plan built from your experience, then answer questions live by voice or typing, with feedback after every answer.</p>
+      <p className="muted">Add your CV and study it line by line (your roles, your skills, every bullet), then practise a live interview built from it, by voice or typing, with feedback after every answer.</p>
       <Stepper at={at} can={can} go={go} />
       <div style={{ marginTop: 18 }}>
-        {at === 0 && <CvStep iv={iv} next={() => go(1)} />}
-        {at === 1 && <RoleStep iv={iv} next={() => go(2)} />}
-        {at === 2 && plan && <PlanStep iv={iv} plan={plan} next={() => go(3)} />}
-        {at === 3 && plan && <LiveStep key={iv.attempts.length} iv={iv} plan={plan} onDone={() => go(4)} />}
-        {at === 4 && <ReportStep iv={iv} again={() => go(3)} />}
-        {at > 0 && at < 4 && <button className="btn ghost sm" style={{ marginTop: 16 }} onClick={() => go(at - 1)}><ArrowLeft size={15} /> Back</button>}
+        {at === 0 && <CvStep iv={iv} next={() => go(iv.cv?.report === null ? 2 : 1)} />}
+        {at === 1 && <CvStudy iv={iv} next={() => go(2)} />}
+        {at === 2 && <RoleStep iv={iv} next={() => go(3)} />}
+        {at === 3 && plan && <PlanStep iv={iv} plan={plan} next={() => go(4)} />}
+        {at === 4 && plan && <LiveStep key={iv.attempts.length} iv={iv} plan={plan} onDone={() => go(5)} />}
+        {at === 5 && <ReportStep iv={iv} again={() => go(4)} />}
+        {at > 0 && at < 5 && <button className="btn ghost sm" style={{ marginTop: 16 }} onClick={() => go(at - 1)}><ArrowLeft size={15} /> Back</button>}
       </div>
       </>}
     </div>
