@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Sparkles, Rocket, Route, ListChecks, Mic, LayoutGrid, Terminal, Target, FileSearch, Plus, Pencil, Trash2, CheckCircle2, Circle, ArrowLeft, ArrowRight, Loader2, ExternalLink, Lock, EyeOff } from "lucide-react";
 import { introProgress } from "../../data/intro.js";
-import LearnPath from "./LearnPath.jsx";
+import LearnLibrary, { SUBJECTS } from "./LearnLibrary.jsx";
 import NextStep from "../../components/NextStep.jsx";
 import { HubTabs, DemoNote, Banner, Modal, RichText, COLORS } from "./shared.jsx";
 import { useData, listCourses, saveCourse, deleteCourse, saveLesson, deleteLesson, uploadImage, isTeacher } from "../../community/api.js";
@@ -229,37 +229,32 @@ const Sec = ({ eyebrow, title, text, children, right }) => (
   </section>
 );
 
-function Grid({ courses }) {
+function Grid({ courses, tab, focus }) {
   const st = useStore();
   const [creating, setCreating] = useState(false);
-  const pyOverall = overall(st, PY_MODULES);
-  const path = pathwayProgress(st);
-  const practiced = Object.keys(st.practice?.answers || {}).length;
-  const cv = useCvLab();
   return (
     <>
-      <Sec eyebrow="Your learning path" title="Learn in this order" text="Five levels, from zero to job-ready. Finish a level, then practise it in Step 2. Every lesson is open, so you can also jump ahead." right={<a className="btn sm" href="#/modules"><LayoutGrid size={14} /> All 40 skills by topic</a>}>
-        <LearnPath st={st} />
-      </Sec>
-      <Sec eyebrow="Prefer a shortcut?" title="Or learn only what your target role needs" text="Pick a role to see just its lessons. Lessons shared by several roles count for all of them.">
-        <div className="grid g2">{[...ROLE_TRACKS, ...CODING_TRACKS].map((t) => <TrackCard key={t.id} t={t} st={st} />)}</div>
-      </Sec>
-      <div className="section"><NextStep n={2} /></div>
+      <div className="section ll-wrap"><LearnLibrary st={st} tab={tab} focus={focus} /></div>
       {(courses.length > 0 || isTeacher()) && <Sec eyebrow="From your teachers" title="Teacher courses" right={isTeacher() && <button className="btn primary sm" onClick={() => setCreating(true)}><Plus size={15} /> New course</button>}>
         <div className="grid g3">{courses.map((c) => <CourseCard key={c.id} href={`#/classroom/${c.id}`} title={c.title} text={c.description || `${c.lessons.length} lessons`} color={c.color} image={c.image_url} seed={c.id} pct={done(st, c.lessons)} badge={!c.published ? <span className="chip"><EyeOff size={12} /> Draft</span> : c.bootDay ? <span className="chip">Bootcamp Day {c.bootDay}</span> : null} />)}</div>
       </Sec>}
       {creating && <CourseForm onClose={() => setCreating(false)} />}
+      <div className="section"><NextStep n={2} /></div>
     </>
   );
 }
 
-export default function Classroom({ route }) {
+export default function Classroom({ route, focusPart }) {
   const auth = useAuth();
   const { data, loading, error } = useData(listCourses, [auth.session?.user?.id]);
   const courses = data || [];
   const id = route[1];
   let body;
-  if (!id) body = <Grid courses={courses} />;
+  const isTab = !id || SUBJECTS.some((s) => s.id === id);
+  let tab = id;
+  if (!id) { try { tab = localStorage.getItem("ata-learn-tab") || "start"; } catch { tab = "start"; } }
+  if (isTab && id) { try { localStorage.setItem("ata-learn-tab", id); } catch { /* ignore */ } }
+  if (isTab) body = <Grid courses={courses} tab={tab} focus={focusPart} />;
   else if (id === "role") body = <RoleTrack id={route[2]} />;
   else if (id === START_HERE.id) body = <CoursePlayer course={{ ...START_HERE, published: true }} lessonId={route[2]} builtIn />;
   else {
@@ -271,8 +266,8 @@ export default function Classroom({ route }) {
   return (
     <div className="page">
       {error && <div className="notice bad" style={{ marginTop: 14 }}>{error}</div>}
-      {!id && <div style={{ marginTop: 16 }}><PageHero eyebrow="Step 1 of 5 · Learn" title="Learn the skills" photo="dict" accent="teal" text="Start with the foundations, then the skills for the role you want. Every lesson has pictures, a video, examples and a short quiz." /></div>}
-      {!id && <div style={{ marginTop: 12 }}><SearchBox placeholder="Search all courses and lessons…" /></div>}
+      {isTab && <div style={{ marginTop: 16 }}><PageHero eyebrow="Step 1 of 5 · Learn" title="Learn the skills" photo="dict" accent="teal" text="Choose a subject, open a course, and work through its lessons. Every lesson has a video, pictures, examples and a short quiz." /></div>}
+      {isTab && <div style={{ marginTop: 12 }}><SearchBox placeholder="Search all courses and lessons…" /></div>}
       {body}
     </div>
   );

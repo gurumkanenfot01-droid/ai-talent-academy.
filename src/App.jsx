@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered, Users, UserCircle, Info, Rocket, ShieldCheck, Share2, HelpCircle } from "lucide-react";
 import Search, { openSearch } from "./components/Search.jsx";
 import Home from "./screens/Dashboard.jsx";
-import Modules from "./screens/Modules.jsx";
 import Skill from "./screens/Skill.jsx";
 import Cv from "./screens/Cv.jsx";
 import Certificates from "./screens/Certificates.jsx";
@@ -110,8 +109,12 @@ export default function App() {
 
   let page;
   switch (route[0]) {
-    case "modules": page = <Modules key="skills" />; break;
-    case "python": page = <Modules key="python" course="python" />; break;
+    // The old course pages now open the matching subject on Learn (and the part named after #, if any).
+    case "modules": case "python": {
+      const part = location.hash.split("#")[2];
+      const tab = route[0] === "python" || ["coding", "data", "ai-dev"].includes(part) ? "coding" : "skills";
+      page = <Classroom key={`lib-${tab}`} route={["classroom", tab]} focusPart={part} />; break;
+    }
     case "skill": page = <Skill key={route[1]} id={route[1]} />; break;
     case "cv": page = <Cv />; break;
     case "certificates": page = <Certificates />; break;
