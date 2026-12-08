@@ -157,3 +157,11 @@ export async function chatWithAi(messages, ctx, onText, signal) {
   }
   return text;
 }
+
+// ---------- "Study my CV" personal guide
+export async function cvStudyWithAi(payload) {
+  const r = await fetch("/api/ai", { method: "POST", headers: await authHeaders(), body: JSON.stringify({ mode: "cvstudy", ...payload }) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data.error) { const e = new Error(data.error || "The AI is not available right now."); e.status = r.status; throw e; }
+  return data;
+}
