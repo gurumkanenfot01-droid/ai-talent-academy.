@@ -3,9 +3,11 @@
 //  Step 3 · Learn skills  → a short course for every skill on the CV, with your evidence, Q&A and a quick check
 //  Step 4 · Practise      → answer CV questions one by one and get instant feedback, then the full mock interview
 import { useMemo, useState, useRef, useEffect } from "react";
-import { Briefcase, Sparkles, ListOrdered, CheckCircle2, Circle, Volume2, Lightbulb, MessageCircleQuestion, Target, BookOpen, ArrowRight, ChevronDown, Quote, GraduationCap, Languages, Mic, MicOff, XCircle, RotateCcw, Dumbbell, ArrowLeft, AlertTriangle, FileText, Wand2, Loader2, Star, Eye } from "lucide-react";
+import { Briefcase, Sparkles, ListOrdered, CheckCircle2, Circle, Volume2, Lightbulb, MessageCircleQuestion, Target, BookOpen, ArrowRight, ChevronDown, Quote, GraduationCap, Languages, Mic, MicOff, XCircle, RotateCcw, Dumbbell, ArrowLeft, AlertTriangle, FileText, Wand2, Loader2, Star, Eye, CalendarDays, Clock, CalendarPlus, PlayCircle, PartyPopper } from "lucide-react";
 import { buildStudy } from "../../interview/cvStudy.js";
 import { useAiStudy } from "../../interview/aiStudy.js";
+import { buildTimetable, timetableIcs } from "../../interview/timetable.js";
+import { setInterview } from "../../interview/storage.js";
 import { interviewWithAi } from "../../ai/client.js";
 import { saveNote } from "../../interview/storage.js";
 import { speak } from "../Walkthrough.jsx";
@@ -297,7 +299,7 @@ function AiBanner({ ai }) {
     </div>
   );
 }
-function StoryCard({ study, guide }) {
+function StoryCard({ study, guide, iv }) {
   const o = guide?.overview;
   const latest = study.roles.find((r) => r.current) || study.roles[0];
   const tell = o?.tell_me || (latest ? `${latest.pitch} I'm now looking for [the kind of role you want] because [why it's the right next step for you].` : null);
@@ -308,7 +310,7 @@ function StoryCard({ study, guide }) {
       <div className="eyebrow">Start here · the first question in every interview</div>
       <h3 style={{ margin: "4px 0 8px" }}>“Tell me about yourself”</h3>
       <p className="cs-story-txt">“<Blanks text={tell} />”</p>
-      <div className="row wrap" style={{ gap: 6 }}><Hear text={tell.replace(/[[\]]/g, "")} label="Hear it" />{o?.pitch_30 && <Hear text={o.pitch_30} label="Hear the 30-second version" />}</div>
+      <div className="row wrap" style={{ gap: 6 }}><Got iv={iv} k="story" label="I can say this" /><Hear text={tell.replace(/[[\]]/g, "")} label="Hear it" />{o?.pitch_30 && <Hear text={o.pitch_30} label="Hear the 30-second version" />}</div>
       {o?.strengths?.length > 0 && <div className="cs-strengths">{o.strengths.map((x) => <div key={x.title}><Star size={15} /><span><b>{x.title}</b><span className="small muted"> — {x.proof}</span></span></div>)}</div>}
       {probes.length > 0 && <div className="cs-probes"><h5><AlertTriangle size={15} /> What they'll dig into on your CV</h5>
         {probes.map((p, i) => <QA key={p.q} n={i + 1} q={p.q} why={p.why} how={p.how} answer={p.answer} />)}</div>}
@@ -316,11 +318,87 @@ function StoryCard({ study, guide }) {
   );
 }
 
+// ---------------- My timetable: made instantly from the CV ----------------
+const KIND = { story: ["Your story", "#7C3AED"], role: ["Job", "#2563EB"], skill: ["Skill", "#0891B2"], lines: ["Lines", "#4F46E5"], practise: ["Practise", "#EA580C"], mock: ["Mock interview", "#DB2777"], explore: ["Next", "#059669"] };
+const dayName = (d, i) => (i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString(undefined, { weekday: "long" }));
+const dateStr = (d) => d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+function TaskRow({ t, onStart, iv, study }) {
+  const [label, color] = KIND[t.kind];
+  const canMark = ["story", "role", "skill", "explore", "lines"].includes(t.kind);
+  const mark = () => {
+    if (t.kind === "lines") { const sec = study.lines.find((x) => t.id.startsWith(`lines-${x.key}-`)); const k = Number(t.id.split("-").pop()); const ls = sec ? sec.lines.slice(k * 6, k * 6 + 6) : []; setInterview({ notes: { ...iv.notes, ...Object.fromEntries(ls.map((l) => [`study:${l.key}`, true])) } }); }
+    else saveNote(`study:${t.id}`, true);
+  };
+  return (
+    <li className={`tt-task${t.done ? " done" : ""}`}>
+      <span className="tt-dot" style={{ background: color }} />
+      <div className="grow"><div className="tt-kind" style={{ color }}>{label} · <Clock size={11} /> {t.mins} min</div><b>{t.label}</b><div className="small muted">{t.sub}</div></div>
+      <div className="tt-acts">
+        {t.done ? <span className="tt-done"><CheckCircle2 size={16} /> Done</span> : <>
+          <button className="btn sm primary" onClick={() => onStart(t)}><PlayCircle size={15} /> Start</button>
+          {canMark && <button className="btn sm ghost" onClick={mark} title="Mark as done">Done</button>}
+        </>}
+      </div>
+    </li>
+  );
+}
+function Timetable({ study, iv, onStart }) {
+  const plan = iv.plan || {};
+  const setPlan = (p) => setInterview({ plan: { ...plan, ...p } });
+  const tt = buildTimetable(study, iv, plan);
+  const [time, setTime] = useState(plan.time || "18:00");
+  const today = tt.days[0];
+  const pct = Math.round((tt.done / tt.total) * 100);
+  const ics = () => {
+    const blob = new Blob([timetableIcs(tt, time)], { type: "text/calendar" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "study-my-cv-timetable.ics"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    setPlan({ time });
+  };
+  return (
+    <div className="stack">
+      <section className="card tt-hero">
+        <div className="tt-hero-l">
+          <div className="eyebrow"><CalendarDays size={14} /> Your timetable, made from your CV</div>
+          <h3 style={{ margin: "4px 0" }}>{tt.days.length ? <>Finish in <b>{tt.days.length} day{tt.days.length > 1 ? "s" : ""}</b> — by {tt.finish.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</> : "You've finished your CV plan!"}</h3>
+          <p className="small muted" style={{ margin: 0 }}>{tt.total} tasks: your story, {study.roles.length} job{study.roles.length === 1 ? "" : "s"}, {study.skills.length} skills, every line, answer practice and a mock interview. About {tt.mins} minutes a day. Missed a day? It moves forward automatically.</p>
+          {tt.squeezed && <p className="small tt-warn"><AlertTriangle size={14} /> To be ready by your interview, you need about {tt.mins} minutes a day.</p>}
+          {tt.daysToDate != null && tt.daysToDate < 1 && <p className="small tt-warn"><AlertTriangle size={14} /> Your interview date is today or past — focus on your story, your jobs and the practice questions first.</p>}
+        </div>
+        <div className="tt-ring" style={{ "--p": pct }}><b>{pct}%</b><span className="small">{tt.done}/{tt.total} done</span></div>
+        <div className="tt-set">
+          <label>Time a day<select value={plan.mins || 45} onChange={(e) => setPlan({ mins: Number(e.target.value) })}>{[20, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m} min</option>)}</select></label>
+          <label>Interview date (optional)<input type="date" value={plan.by || ""} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setPlan({ by: e.target.value || null })} /></label>
+          <label>Study time<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
+          <button className="btn" onClick={ics} disabled={!tt.days.length}><CalendarPlus size={16} /> Add to my calendar</button>
+        </div>
+      </section>
+
+      {today ? <section className="card tt-today">
+        <div className="row" style={{ gap: 8 }}><span className="tt-badge">Today</span><b className="grow">{today.tasks.length} task{today.tasks.length > 1 ? "s" : ""} · {today.mins} min</b><span className="small muted">{dateStr(today.date)}</span></div>
+        <ul className="tt-list">{today.tasks.map((t) => <TaskRow key={t.id} t={t} onStart={onStart} iv={iv} study={study} />)}</ul>
+      </section> : <section className="card tt-today"><PartyPopper size={22} /> <b>All done.</b> <span className="muted">You know your CV. Keep practising, then explore new skills in <a href="#/classroom">Learn</a>.</span></section>}
+
+      {tt.days.length > 1 && <section className="card">
+        <h4 style={{ margin: "0 0 8px" }}>Coming up</h4>
+        <div className="tt-days">{tt.days.slice(1).map((d, i) => (
+          <details key={i} className="tt-day" open={i === 0}>
+            <summary><span className="tt-date"><b>{dayName(d.date, i + 1)}</b><span className="small muted">{dateStr(d.date)}</span></span><span className="grow tt-chips">{d.tasks.map((t) => <i key={t.id} style={{ background: KIND[t.kind][1] }} title={t.label} />)}</span><span className="small muted">{d.tasks.length} · {d.mins} min</span><ChevronDown size={16} className="faint" /></summary>
+            <ul className="tt-list">{d.tasks.map((t) => <TaskRow key={t.id} t={t} onStart={onStart} iv={iv} study={study} />)}</ul>
+          </details>
+        ))}</div>
+      </section>}
+
+      {tt.done > 0 && <details className="card tt-donebox"><summary><CheckCircle2 size={16} className="lp-ok" /> <b>Done so far ({tt.done})</b></summary>
+        <ul className="tt-list">{tt.tasks.filter((t) => t.done).map((t) => <TaskRow key={t.id} t={t} onStart={onStart} iv={iv} study={study} />)}</ul></details>}
+    </div>
+  );
+}
+
 // ---------------- the page ----------------
 const TAB_KEY = "ata-cvstudy-tab";
 export default function CvStudy({ iv, next }) {
   const study = useMemo(() => buildStudy(iv.cv), [iv.cv]);
-  const [tab, setTab0] = useState(() => { try { return localStorage.getItem(TAB_KEY) || "roles"; } catch { return "roles"; } });
+  const [tab, setTab0] = useState(() => { try { return localStorage.getItem(TAB_KEY) || "plan"; } catch { return "roles"; } });
   const setTab = (t) => { setTab0(t); try { localStorage.setItem(TAB_KEY, t); } catch { /* ignore */ } };
   const [openRole, setOpenRole] = useState(0);
   const [skill, setSkill] = useState(null);
@@ -338,13 +416,21 @@ export default function CvStudy({ iv, next }) {
   const cnt = (arr) => [arr.filter((x) => isOk(iv, x.key)).length, arr.length];
   const drills = Object.entries(iv.notes || {}).filter(([k, v]) => k.startsWith("drill:") && v === "good").length;
   const tabs = [
+    ["plan", "1", "My timetable", CalendarDays, [null, null]],
     ["roles", "2", "Study your roles", Briefcase, cnt(study.roles)],
     ["lines", "2", "Every line", ListOrdered, cnt(allLines)],
     ["skills", "3", "Learn your skills", Sparkles, cnt(study.skills)],
     ["practise", "4", "Practise answers", Dumbbell, [drills, null]],
   ];
   const total = study.roles.length + allLines.length + study.skills.length;
-  const got = tabs.slice(0, 3).reduce((a, t) => a + t[4][0], 0);
+  const got = tabs.slice(1, 4).reduce((a, t) => a + t[4][0], 0);
+  const onStart = (t) => {
+    if (t.go.href) { if (t.kind === "explore") saveNote("study:explore", true); location.hash = t.go.href; return; }
+    if (t.go.role != null) setOpenRole(t.go.role);
+    if (t.go.skill) setSkill(t.go.skill);
+    setTab(t.go.tab);
+    setTimeout(() => document.querySelector(".cs-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+  };
   const goSkill = (name) => { setSkill(name); setTab("skills"); window.scrollTo({ top: 0, behavior: "smooth" }); };
   return (
     <div className="stack">
@@ -357,17 +443,19 @@ export default function CvStudy({ iv, next }) {
         </div>
       </div>
       <AiBanner ai={ai} />
-      <div className="cs-tabs four" role="tablist">
+      <div className="cs-tabs five" role="tablist">
         {tabs.map(([id, step, label, I, [a, b]]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
-            <span className="cs-step">Step {step}</span>
-            <span className="cs-tl"><I size={17} /><b>{label}</b></span><span className="small">{b == null ? `${a} nailed` : `${a}/${b}`}</span>
+            <span className="cs-step">{id === "plan" ? "Start" : `Step ${step}`}</span>
+            <span className="cs-tl"><I size={17} /><b>{label}</b></span><span className="small">{a == null ? "Day by day" : b == null ? `${a} nailed` : `${a}/${b}`}</span>
           </button>
         ))}
       </div>
 
+      {tab === "plan" && <Timetable study={study} iv={iv} onStart={onStart} />}
+
       {tab === "roles" && <div className="stack">
-        <StoryCard study={study} guide={guide} />
+        <StoryCard study={study} guide={guide} iv={iv} />
         <p className="small muted cs-lead">Each job on your CV as a lesson: what the job is, your story, the questions you'll get with your answers, every line explained, and the skills it proves.</p>
         {study.roles.length ? study.roles.map((r, k) => <RoleCard key={r.key} r={r} iv={iv} goSkill={goSkill} ai={guide?.roles?.[r.key]} open={openRole === k} onToggle={() => setOpenRole(openRole === k ? -1 : k)} />)
           : <div className="card muted small">No dated roles were found on your CV. Add jobs, internships, volunteer or freelance work with dates, then upload it again.</div>}

@@ -12,16 +12,16 @@ export default function MyCv() {
   return (
     <div className="page narrow">
       <PageHero eyebrow="Step 4 of 5 · Interview" title="Study my CV"
-        text="Upload your CV. We teach you every role, every skill and every line on it: what it means, what interviewers will ask, and how to answer. Learn your own CV first, then explore other skills." />
+        text="Upload your CV and get your study timetable instantly. We teach you every role, every skill and every line on it: what it means, what interviewers will ask, and how to answer. Learn your own CV first, then explore other skills." />
       {!has ? <>
         <ol className="mc-how">
           <li><b>1</b><span><strong>Upload your CV</strong>PDF, Word or pasted text. It stays on your device.</span></li>
-          <li><b>2</b><span><strong>Study it</strong>Your roles, your skills, every line explained.</span></li>
-          <li><b>3</b><span><strong>Learn the skills on it</strong>Lessons for each skill your CV claims.</span></li>
+          <li><b>2</b><span><strong>Get your timetable instantly</strong>A day-by-day study plan made from your CV, ready the moment it's read.</span></li>
+          <li><b>3</b><span><strong>Study it, day by day</strong>Your story, your jobs, every line and every skill on your CV.</span></li>
           <li><b>4</b><span><strong>Practise the interview</strong>Questions built from your CV.</span></li>
         </ol>
         <div className="card mc-upload"><h2 className="h3like" style={{ marginTop: 0 }}><FileText size={20} /> Add your CV</h2>
-          <CvStep iv={iv} next={() => window.scrollTo(0, 0)} /></div>
+          <CvStep iv={iv} next={() => { try { localStorage.setItem("ata-cvstudy-tab", "plan"); } catch { /* ignore */ } window.scrollTo(0, 0); }} /></div>
       </> : <>
         <div className="card row wrap mc-using">
           <FileText size={20} /><span className="grow"><b>{iv.cv.name}</b><span className="small muted"> · added {new Date(iv.cv.at).toLocaleDateString()}</span></span>
@@ -42,8 +42,8 @@ export function MyCvCard({ compact }) {
       <span className="mc-card-ico"><Sparkles size={24} /></span>
       <span className="grow">
         <span className="mc-card-eye">{has ? "Your CV" : "Start with your CV"}</span>
-        <b>{has ? "Keep studying your CV: your roles, skills and every line" : "Upload your CV and learn everything on it first"}</b>
-        {!compact && <span className="small">{has ? `Using ${iv.cv.name}. Learn what's on it before exploring other skills.` : "We explain each role, each skill and each line, with the questions interviewers ask and lessons for every skill."}</span>}
+        <b>{has ? "Keep studying your CV: your roles, skills and every line" : "Upload your CV — get your study timetable instantly"}</b>
+        {!compact && <span className="small">{has ? `Using ${iv.cv.name}. Learn what's on it before exploring other skills.` : "A day-by-day plan from your CV: your story, each job, each skill and each line, with the questions interviewers ask and your answers."}</span>}
       </span>
       <span className="btn mc-card-btn">{has ? "Open" : "Upload CV"} <ArrowRight size={16} /></span>
     </a>
