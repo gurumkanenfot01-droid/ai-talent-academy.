@@ -32,6 +32,7 @@ import CvLab from "./screens/CvLab.jsx";
 import Pathway from "./screens/Pathway.jsx";
 import Core from "./screens/Core.jsx";
 import MyCv from "./screens/MyCv.jsx";
+import { StudyReminder } from "./interview/reminder.jsx";
 import Interview from "./screens/Interview.jsx";
 import Interviews from "./screens/Interviews.jsx";
 import Assessments from "./screens/Assessments.jsx";
@@ -206,6 +207,7 @@ export default function App() {
       </header>
       <ExplainBar />
       <OfflineBar />
+      <StudyReminder />
       <main className="shell" id="main" tabIndex={-1} data-step={STEP_OF[route[0]] || undefined}><Announcement />{blocked ? <Blocked status={auth.profile.status} /> : <>{route[0] && <PageNav route={route} />}{page}</>}
         <footer className="site-foot">AI Talent Academy · Founded by <b>Jabari Nenfot G</b> · <a href="#/about">About</a> · <a href="#/credits">Photo credits</a> · <a href="#/check">System check</a> · <span className="faint">version {__BUILD__}</span></footer>
       </main>

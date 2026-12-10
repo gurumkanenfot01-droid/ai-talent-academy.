@@ -1,7 +1,7 @@
 // Offline support: the app shell and everything a learner has opened are cached, so lessons,
 // the Bootcamp notes, practice and saved progress keep working without internet.
 // The AI (/api) always needs a connection and is never cached.
-const VERSION = "ata-v3"; // bump to make every phone drop its old saved copy
+const VERSION = "ata-v4"; // bump to make every phone drop its old saved copy
 const SHELL = ["./", "index.html", "manifest.webmanifest", "favicon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -28,4 +28,14 @@ self.addEventListener("fetch", (e) => {
   } else {
     e.respondWith(caches.match(req).then((hit) => { const net = fetch(req).then(keep).catch(() => hit); return hit || net; }));
   }
+});
+// Study reminders: tapping the notification opens (or focuses) the app on the timetable.
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || "#/mycv", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    const c = list[0];
+    if (c) { c.navigate ? c.navigate(url).catch(() => {}) : null; return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

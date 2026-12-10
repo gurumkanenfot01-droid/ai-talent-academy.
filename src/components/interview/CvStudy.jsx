@@ -3,7 +3,7 @@
 //  Step 3 · Learn skills  → a short course for every skill on the CV, with your evidence, Q&A and a quick check
 //  Step 4 · Practise      → answer CV questions one by one and get instant feedback, then the full mock interview
 import { useMemo, useState, useRef, useEffect } from "react";
-import { Briefcase, Sparkles, ListOrdered, CheckCircle2, Circle, Volume2, Lightbulb, MessageCircleQuestion, Target, BookOpen, ArrowRight, ChevronDown, Quote, GraduationCap, Languages, Mic, MicOff, XCircle, RotateCcw, Dumbbell, ArrowLeft, AlertTriangle, FileText, Wand2, Loader2, Star, Eye, CalendarDays, Clock, CalendarPlus, PlayCircle, PartyPopper } from "lucide-react";
+import { Briefcase, Sparkles, ListOrdered, CheckCircle2, Circle, Volume2, Lightbulb, MessageCircleQuestion, Target, BookOpen, ArrowRight, ChevronDown, Quote, GraduationCap, Languages, Mic, MicOff, XCircle, RotateCcw, Dumbbell, ArrowLeft, AlertTriangle, FileText, Wand2, Loader2, Star, Eye, CalendarDays, Clock, CalendarPlus, PlayCircle, PartyPopper, Bell, BellOff } from "lucide-react";
 import { buildStudy } from "../../interview/cvStudy.js";
 import { useAiStudy } from "../../interview/aiStudy.js";
 import { buildTimetable, timetableIcs, phaseById, dayKey as dayKeyOf } from "../../interview/timetable.js";
@@ -11,6 +11,7 @@ import { setInterview } from "../../interview/storage.js";
 import { useStore } from "../../lib/store.js";
 import { interviewWithAi } from "../../ai/client.js";
 import CvFixer from "./CvFixer.jsx";
+import { canNotify, enableReminder, disableReminder } from "../../interview/reminder.jsx";
 import { saveNote } from "../../interview/storage.js";
 import { speak } from "../Walkthrough.jsx";
 import { openExplain } from "../ai/bus.js";
@@ -358,6 +359,8 @@ function Timetable({ study, iv, onStart }) {
   const st = useStore();
   const tt = buildTimetable(study, iv, plan, st);
   const [time, setTime] = useState(plan.time || "18:00");
+  const [remMsg, setRemMsg] = useState("");
+  useEffect(() => { if (plan.remind && time !== plan.time) setPlan({ time }); }, [time]); // eslint-disable-line react-hooks/exhaustive-deps
   const today = tt.days[0];
   const pct = Math.round((tt.done / tt.total) * 100);
   // a small summary saved with the account (shown to the learner's teacher)
@@ -393,7 +396,11 @@ function Timetable({ study, iv, onStart }) {
           <label>Interview date (optional)<input type="date" value={plan.by || ""} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setPlan({ by: e.target.value || null })} /></label>
           <label>Study time<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
           <button className="btn" onClick={ics} disabled={!tt.days.length}><CalendarPlus size={16} /> Add to my calendar</button>
+          {canNotify() && (plan.remind && Notification.permission === "granted"
+            ? <button className="btn ghost" onClick={() => disableReminder(plan)}><BellOff size={16} /> Stop daily reminder</button>
+            : <button className="btn" onClick={async () => { const r = await enableReminder(plan, time); setRemMsg(r === "granted" ? `Reminder on: every day at ${time} while the app is open or installed.` : r === "denied" ? "Notifications are blocked. Allow them for this site in your browser settings, then try again." : "This browser can't show reminders — use Add to my calendar."); }}><Bell size={16} /> Remind me daily</button>)}
         </div>
+        {remMsg && <p className="small muted" style={{ margin: "6px 0 0" }}>{remMsg}</p>}
       </section>
 
       {today ? <section className="card tt-today">
