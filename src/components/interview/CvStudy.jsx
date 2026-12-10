@@ -6,7 +6,7 @@ import { useMemo, useState, useRef, useEffect } from "react";
 import { Briefcase, Sparkles, ListOrdered, CheckCircle2, Circle, Volume2, Lightbulb, MessageCircleQuestion, Target, BookOpen, ArrowRight, ChevronDown, Quote, GraduationCap, Languages, Mic, MicOff, XCircle, RotateCcw, Dumbbell, ArrowLeft, AlertTriangle, FileText, Wand2, Loader2, Star, Eye, CalendarDays, Clock, CalendarPlus, PlayCircle, PartyPopper } from "lucide-react";
 import { buildStudy } from "../../interview/cvStudy.js";
 import { useAiStudy } from "../../interview/aiStudy.js";
-import { buildTimetable, timetableIcs } from "../../interview/timetable.js";
+import { buildTimetable, timetableIcs, phaseById } from "../../interview/timetable.js";
 import { setInterview } from "../../interview/storage.js";
 import { interviewWithAi } from "../../ai/client.js";
 import { saveNote } from "../../interview/storage.js";
@@ -318,29 +318,37 @@ function StoryCard({ study, guide, iv }) {
   );
 }
 
-// ---------------- My timetable: made instantly from the CV ----------------
-const KIND = { story: ["Your story", "#7C3AED"], role: ["Job", "#2563EB"], skill: ["Skill", "#0891B2"], lines: ["Lines", "#4F46E5"], practise: ["Practise", "#EA580C"], mock: ["Mock interview", "#DB2777"], explore: ["Next", "#059669"] };
+// ---------------- My timetable: made instantly from the CV, 7 days max ----------------
 const dayName = (d, i) => (i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString(undefined, { weekday: "long" }));
 const dateStr = (d) => d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`);
 function TaskRow({ t, onStart, iv, study }) {
-  const [label, color] = KIND[t.kind];
-  const canMark = ["story", "role", "skill", "explore", "lines"].includes(t.kind);
+  const ph = phaseById[t.phase];
+  const auto = /^drill-|^mock$/.test(t.id);
   const mark = () => {
-    if (t.kind === "lines") { const sec = study.lines.find((x) => t.id.startsWith(`lines-${x.key}-`)); const k = Number(t.id.split("-").pop()); const ls = sec ? sec.lines.slice(k * 6, k * 6 + 6) : []; setInterview({ notes: { ...iv.notes, ...Object.fromEntries(ls.map((l) => [`study:${l.key}`, true])) } }); }
+    if (t.id.startsWith("lines-")) { const sec = study.lines.find((x) => t.id.startsWith(`lines-${x.key}-`)); const k = Number(t.id.split("-").pop()); const ls = sec ? sec.lines.slice(k * 6, k * 6 + 6) : []; setInterview({ notes: { ...iv.notes, ...Object.fromEntries(ls.map((l) => [`study:${l.key}`, true])) } }); }
     else saveNote(`study:${t.id}`, true);
   };
   return (
     <li className={`tt-task${t.done ? " done" : ""}`}>
-      <span className="tt-dot" style={{ background: color }} />
-      <div className="grow"><div className="tt-kind" style={{ color }}>{label} · <Clock size={11} /> {t.mins} min</div><b>{t.label}</b><div className="small muted">{t.sub}</div></div>
+      <span className="tt-dot" style={{ background: ph.color }} />
+      <div className="grow"><div className="tt-kind" style={{ color: ph.color }}>{ph.name} · <Clock size={11} /> {t.mins} min</div><b>{t.label}</b><div className="small muted">{t.sub}</div></div>
       <div className="tt-acts">
         {t.done ? <span className="tt-done"><CheckCircle2 size={16} /> Done</span> : <>
           <button className="btn sm primary" onClick={() => onStart(t)}><PlayCircle size={15} /> Start</button>
-          {canMark && <button className="btn sm ghost" onClick={mark} title="Mark as done">Done</button>}
+          {!auto && <button className="btn sm ghost" onClick={mark} title="Mark as done">Done</button>}
         </>}
       </div>
     </li>
   );
+}
+function DayTasks({ d, onStart, iv, study }) {
+  return d.phases.map((p) => (
+    <div key={p} className="tt-phase-grp">
+      <div className="tt-phase-h" style={{ color: phaseById[p].color }}>{phaseById[p].name}</div>
+      <ul className="tt-list">{d.tasks.filter((t) => t.phase === p).map((t) => <TaskRow key={t.id} t={t} onStart={onStart} iv={iv} study={study} />)}</ul>
+    </div>
+  ));
 }
 function Timetable({ study, iv, onStart }) {
   const plan = iv.plan || {};
@@ -358,15 +366,21 @@ function Timetable({ study, iv, onStart }) {
     <div className="stack">
       <section className="card tt-hero">
         <div className="tt-hero-l">
-          <div className="eyebrow"><CalendarDays size={14} /> Your timetable, made from your CV</div>
-          <h3 style={{ margin: "4px 0" }}>{tt.days.length ? <>Finish in <b>{tt.days.length} day{tt.days.length > 1 ? "s" : ""}</b> — by {tt.finish.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</> : "You've finished your CV plan!"}</h3>
-          <p className="small muted" style={{ margin: 0 }}>{tt.total} tasks: your story, {study.roles.length} job{study.roles.length === 1 ? "" : "s"}, {study.skills.length} skills, every line, answer practice and a mock interview. About {tt.mins} minutes a day. Missed a day? It moves forward automatically.</p>
-          {tt.squeezed && <p className="small tt-warn"><AlertTriangle size={14} /> To be ready by your interview, you need about {tt.mins} minutes a day.</p>}
-          {tt.daysToDate != null && tt.daysToDate < 1 && <p className="small tt-warn"><AlertTriangle size={14} /> Your interview date is today or past — focus on your story, your jobs and the practice questions first.</p>}
+          <div className="eyebrow"><CalendarDays size={14} /> Your {tt.maxDays}-day timetable, made from your CV</div>
+          <h3 style={{ margin: "4px 0" }}>{tt.days.length ? <><b>{tt.days.length} day{tt.days.length > 1 ? "s" : ""}</b> · about {hm(tt.mins)} a day · done by {tt.finish.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</> : "You've finished your CV plan!"}</h3>
+          <p className="small muted" style={{ margin: 0 }}>First you study everything on your CV, then learn its skills, practise them, study the roles that fit you ({tt.roles.map((r) => r.name).join(", ")}), prepare for the interview, and take the assessments. Missed a day? Everything moves forward and still fits.</p>
+          {tt.daysToDate != null && tt.daysToDate < 1 && <p className="small tt-warn"><AlertTriangle size={14} /> Your interview is today or has passed — do your story, your jobs and the answer practice first.</p>}
         </div>
         <div className="tt-ring" style={{ "--p": pct }}><b>{pct}%</b><span className="small">{tt.done}/{tt.total} done</span></div>
+        <ol className="tt-phases">{tt.phases.map((p, i) => (
+          <li key={p.id} className={p.done === p.total ? "full" : ""} style={{ "--c": p.color }}>
+            <span className="tt-ph-n">{p.done === p.total ? <CheckCircle2 size={14} /> : i + 1}</span>
+            <span className="tt-ph-t"><b>{p.name}</b><span className="small">{p.done}/{p.total}</span></span>
+            <span className="tt-ph-bar"><i style={{ width: `${(p.done / p.total) * 100}%` }} /></span>
+          </li>
+        ))}</ol>
         <div className="tt-set">
-          <label>Time a day<select value={plan.mins || 45} onChange={(e) => setPlan({ mins: Number(e.target.value) })}>{[20, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m} min</option>)}</select></label>
+          <label>Finish in<select value={Math.min(plan.days || 7, 7)} onChange={(e) => setPlan({ days: Number(e.target.value) })}>{[3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n} days</option>)}</select></label>
           <label>Interview date (optional)<input type="date" value={plan.by || ""} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setPlan({ by: e.target.value || null })} /></label>
           <label>Study time<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
           <button className="btn" onClick={ics} disabled={!tt.days.length}><CalendarPlus size={16} /> Add to my calendar</button>
@@ -374,16 +388,17 @@ function Timetable({ study, iv, onStart }) {
       </section>
 
       {today ? <section className="card tt-today">
-        <div className="row" style={{ gap: 8 }}><span className="tt-badge">Today</span><b className="grow">{today.tasks.length} task{today.tasks.length > 1 ? "s" : ""} · {today.mins} min</b><span className="small muted">{dateStr(today.date)}</span></div>
-        <ul className="tt-list">{today.tasks.map((t) => <TaskRow key={t.id} t={t} onStart={onStart} iv={iv} study={study} />)}</ul>
-      </section> : <section className="card tt-today"><PartyPopper size={22} /> <b>All done.</b> <span className="muted">You know your CV. Keep practising, then explore new skills in <a href="#/classroom">Learn</a>.</span></section>}
+        <div className="row" style={{ gap: 8 }}><span className="tt-badge">Day 1 · Today</span><b className="grow">{today.phases.map((p) => phaseById[p].name).join(" + ")}</b><span className="small muted">{today.tasks.length} tasks · {hm(today.mins)}</span></div>
+        <DayTasks d={today} onStart={onStart} iv={iv} study={study} />
+      </section> : <section className="card tt-today"><PartyPopper size={22} /> <b>All done.</b> <span className="muted">Keep practising, apply, and explore new skills in <a href="#/classroom">Learn</a>.</span></section>}
 
       {tt.days.length > 1 && <section className="card">
-        <h4 style={{ margin: "0 0 8px" }}>Coming up</h4>
+        <h4 style={{ margin: "0 0 8px" }}>The rest of your week</h4>
         <div className="tt-days">{tt.days.slice(1).map((d, i) => (
-          <details key={i} className="tt-day" open={i === 0}>
-            <summary><span className="tt-date"><b>{dayName(d.date, i + 1)}</b><span className="small muted">{dateStr(d.date)}</span></span><span className="grow tt-chips">{d.tasks.map((t) => <i key={t.id} style={{ background: KIND[t.kind][1] }} title={t.label} />)}</span><span className="small muted">{d.tasks.length} · {d.mins} min</span><ChevronDown size={16} className="faint" /></summary>
-            <ul className="tt-list">{d.tasks.map((t) => <TaskRow key={t.id} t={t} onStart={onStart} iv={iv} study={study} />)}</ul>
+          <details key={i} className="tt-day">
+            <summary><span className="tt-date"><b>Day {i + 2} · {dayName(d.date, i + 1)}</b><span className="small muted">{dateStr(d.date)} · {hm(d.mins)}</span></span>
+              <span className="grow tt-chips">{d.phases.map((p) => <em key={p} style={{ "--c": phaseById[p].color }}>{phaseById[p].name}</em>)}</span><ChevronDown size={16} className="faint" /></summary>
+            <div className="tt-day-body"><DayTasks d={d} onStart={onStart} iv={iv} study={study} /></div>
           </details>
         ))}</div>
       </section>}
@@ -432,7 +447,7 @@ export default function CvStudy({ iv, next }) {
   const total = study.roles.length + allLines.length + study.skills.length;
   const got = tabs.slice(1, 4).reduce((a, t) => a + t[4][0], 0);
   const onStart = (t) => {
-    if (t.go.href) { if (t.kind === "explore") saveNote("study:explore", true); location.hash = t.go.href; return; }
+    if (t.go.href) { location.hash = t.go.href; return; }
     if (t.go.role != null) setOpenRole(t.go.role);
     if (t.go.skill) setSkill(t.go.skill);
     setTab(t.go.tab);
