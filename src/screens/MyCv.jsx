@@ -1,6 +1,9 @@
 // "Study my CV": upload a CV, then learn every role, skill and line on it before anything else.
 // Reached from Interview, Learn and the menu. Practise the interview afterwards.
-import { FileText, RotateCcw, ArrowRight, Sparkles } from "lucide-react";
+import { useMemo } from "react";
+import { FileText, RotateCcw, ArrowRight, Sparkles, CalendarDays } from "lucide-react";
+import { buildStudy } from "../interview/cvStudy.js";
+import { buildTimetable } from "../interview/timetable.js";
 import PageHero from "../components/PageHero.jsx";
 import CvStudy from "../components/interview/CvStudy.jsx";
 import { CvStep } from "./Interview.jsx";
@@ -37,15 +40,21 @@ export default function MyCv() {
 export function MyCvCard({ compact }) {
   const iv = useInterview();
   const has = iv.cv && iv.cv.report !== null;
+  const today = useMemo(() => {
+    if (!has) return null;
+    try { const st = buildStudy(iv.cv); return st ? buildTimetable(st, iv, iv.plan || {}) : null; } catch { return null; }
+  }, [has, iv]);
+  const d = today?.days?.[0];
+  const open = () => { try { localStorage.setItem("ata-cvstudy-tab", "plan"); } catch { /* ignore */ } };
   return (
-    <a className="mc-card" href="#/mycv">
-      <span className="mc-card-ico"><Sparkles size={24} /></span>
+    <a className="mc-card" href="#/mycv" onClick={open}>
+      <span className="mc-card-ico">{has ? <CalendarDays size={24} /> : <Sparkles size={24} />}</span>
       <span className="grow">
-        <span className="mc-card-eye">{has ? "Your CV" : "Start with your CV"}</span>
-        <b>{has ? "Keep studying your CV: your roles, skills and every line" : "Upload your CV — get your study timetable instantly"}</b>
-        {!compact && <span className="small">{has ? `Using ${iv.cv.name}. Learn what's on it before exploring other skills.` : "A day-by-day plan from your CV: your story, each job, each skill and each line, with the questions interviewers ask and your answers."}</span>}
+        <span className="mc-card-eye">{has ? "Your CV timetable · today" : "Start with your CV"}</span>
+        <b>{has ? (d ? `Today: ${d.tasks.length} task${d.tasks.length > 1 ? "s" : ""} · ${d.mins} min — next: ${d.tasks[0].label}` : "Your CV plan is done — keep practising") : "Upload your CV — get your study timetable instantly"}</b>
+        {!compact && <span className="small">{has ? (today ? `${today.done}/${today.total} tasks done · finish by ${today.finish.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}` : `Using ${iv.cv.name}.`) : "A day-by-day plan from your CV: your story, each job, each skill and each line, with the questions interviewers ask and your answers."}</span>}
       </span>
-      <span className="btn mc-card-btn">{has ? "Open" : "Upload CV"} <ArrowRight size={16} /></span>
+      <span className="btn mc-card-btn">{has ? "Open my timetable" : "Upload CV"} <ArrowRight size={16} /></span>
     </a>
   );
 }

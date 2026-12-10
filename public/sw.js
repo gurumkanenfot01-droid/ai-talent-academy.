@@ -1,7 +1,7 @@
 // Offline support: the app shell and everything a learner has opened are cached, so lessons,
 // the Bootcamp notes, practice and saved progress keep working without internet.
 // The AI (/api) always needs a connection and is never cached.
-const VERSION = "ata-v2"; // bump to make every phone drop its old saved copy
+const VERSION = "ata-v3"; // bump to make every phone drop its old saved copy
 const SHELL = ["./", "index.html", "manifest.webmanifest", "favicon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {

@@ -398,7 +398,14 @@ function Timetable({ study, iv, onStart }) {
 const TAB_KEY = "ata-cvstudy-tab";
 export default function CvStudy({ iv, next }) {
   const study = useMemo(() => buildStudy(iv.cv), [iv.cv]);
-  const [tab, setTab0] = useState(() => { try { return localStorage.getItem(TAB_KEY) || "plan"; } catch { return "roles"; } });
+  // A newly uploaded CV always opens on its timetable; otherwise reopen the tab used last time.
+  const [tab, setTab0] = useState(() => {
+    try {
+      const seen = localStorage.getItem("ata-cvstudy-seen"), at = String(iv.cv?.at || "");
+      if (seen !== at) { localStorage.setItem("ata-cvstudy-seen", at); localStorage.setItem(TAB_KEY, "plan"); return "plan"; }
+      return localStorage.getItem(TAB_KEY) || "plan";
+    } catch { return "plan"; }
+  });
   const setTab = (t) => { setTab0(t); try { localStorage.setItem(TAB_KEY, t); } catch { /* ignore */ } };
   const [openRole, setOpenRole] = useState(0);
   const [skill, setSkill] = useState(null);
@@ -434,15 +441,6 @@ export default function CvStudy({ iv, next }) {
   const goSkill = (name) => { setSkill(name); setTab("skills"); window.scrollTo({ top: 0, behavior: "smooth" }); };
   return (
     <div className="stack">
-      <div className="card cs-top">
-        <div className="grow">
-          <div className="eyebrow">Your CV study plan</div>
-          <h2 style={{ margin: "4px 0 6px" }}>{study.name ? `${study.name.split(" ")[0]}, know` : "Know"} every word on your CV</h2>
-          <p className="small muted" style={{ margin: 0 }}>Work left to right: study your {study.roles.length} role{study.roles.length === 1 ? "" : "s"} and every line, learn your {study.skills.length} skills, then practise answering. Explore other skills in Learn afterwards.</p>
-          <div className="row" style={{ gap: 10, marginTop: 10 }}><span className="bar grow"><i style={{ width: `${total ? (got / total) * 100 : 0}%` }} /></span><b className="small">{got}/{total} studied</b></div>
-        </div>
-      </div>
-      <AiBanner ai={ai} />
       <div className="cs-tabs five" role="tablist">
         {tabs.map(([id, step, label, I, [a, b]]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
@@ -451,6 +449,17 @@ export default function CvStudy({ iv, next }) {
           </button>
         ))}
       </div>
+      {tab !== "plan" && <>
+      <div className="card cs-top">
+        <div className="grow">
+          <div className="eyebrow">Your CV study plan</div>
+          <h2 style={{ margin: "4px 0 6px" }}>{study.name ? `${study.name.split(" ")[0]}, know` : "Know"} every word on your CV</h2>
+          <p className="small muted" style={{ margin: 0 }}>Work left to right: study your {study.roles.length} role{study.roles.length === 1 ? "" : "s"} and every line, learn your {study.skills.length} skills, then practise answering. Explore other skills in Learn afterwards.</p>
+          <div className="row" style={{ gap: 10, marginTop: 10 }}><span className="bar grow"><i style={{ width: `${total ? (got / total) * 100 : 0}%` }} /></span><b className="small">{got}/{total} studied</b></div>
+        </div>
+      </div>
+        <AiBanner ai={ai} />
+      </>}
 
       {tab === "plan" && <Timetable study={study} iv={iv} onStart={onStart} />}
 
