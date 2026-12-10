@@ -12,6 +12,7 @@ import { useStore } from "../../lib/store.js";
 import { interviewWithAi } from "../../ai/client.js";
 import CvFixer from "./CvFixer.jsx";
 import ReadyReport from "./ReadyReport.jsx";
+import PlatformMatch from "./PlatformMatch.jsx";
 import { canNotify, enableReminder, disableReminder } from "../../interview/reminder.jsx";
 import { saveNote } from "../../interview/storage.js";
 import { speak } from "../Walkthrough.jsx";
@@ -422,6 +423,7 @@ function Timetable({ study, iv, onStart }) {
         ))}</div>
       </section>}
 
+      <PlatformMatch roles={tt.roles} />
       <ReadyReport study={study} iv={iv} st={st} tt={tt} onGo={(g) => onStart({ go: g.startsWith("#") ? { href: g } : { tab: g, anchor: g === "skills" ? "fix-cv" : undefined } })} />
       {tt.done > 0 && <details className="card tt-donebox"><summary><CheckCircle2 size={16} className="lp-ok" /> <b>Done so far ({tt.done})</b></summary>
         <ul className="tt-list">{tt.tasks.filter((t) => t.done).map((t) => <TaskRow key={t.id} t={t} onStart={onStart} iv={iv} study={study} />)}</ul></details>}

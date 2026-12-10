@@ -127,7 +127,7 @@ export function buildTasks(study, iv, st = {}) {
   if (ids.has("generalist") || ids.has("evaluator")) T("assess", "test-generalist", "Test: Mercor-style generalist assessment", "A realistic generalist screening with written answers.", 25, ok(notes, "test-generalist"), { href: "#/assessments/generalist" });
   T("assess", "test-full", "Test: Full mock platform assessment (30 min)", "Do this last: a long mixed test like a real screening.", 30, ok(notes, "test-full"), { href: "#/assessments" });
   // 7 · Apply
-  T("apply", "apply", "Apply: follow your platform pathway", "Pick the platforms that fit you, apply, and add each one to your tracker (ticks itself).", 20, ok(notes, "apply"), { href: "#/pathway" });
+  T("apply", "apply", "Apply to the platforms that fit you", "Open “Where to apply” on your timetable, apply to 2–3 platforms and tap “I've applied” (ticks itself).", 20, ok(notes, "apply"), { tab: "plan", anchor: "where-to-apply" });
   T("apply", "explore", "Keep growing: explore new skills in Learn", "Now you know your CV, add the skills the roles you want ask for.", 15, ok(notes, "explore"), { href: "#/classroom" });
   return tasks;
 }
