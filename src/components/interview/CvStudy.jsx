@@ -6,9 +6,11 @@ import { useMemo, useState, useRef, useEffect } from "react";
 import { Briefcase, Sparkles, ListOrdered, CheckCircle2, Circle, Volume2, Lightbulb, MessageCircleQuestion, Target, BookOpen, ArrowRight, ChevronDown, Quote, GraduationCap, Languages, Mic, MicOff, XCircle, RotateCcw, Dumbbell, ArrowLeft, AlertTriangle, FileText, Wand2, Loader2, Star, Eye, CalendarDays, Clock, CalendarPlus, PlayCircle, PartyPopper } from "lucide-react";
 import { buildStudy } from "../../interview/cvStudy.js";
 import { useAiStudy } from "../../interview/aiStudy.js";
-import { buildTimetable, timetableIcs, phaseById } from "../../interview/timetable.js";
+import { buildTimetable, timetableIcs, phaseById, dayKey as dayKeyOf } from "../../interview/timetable.js";
 import { setInterview } from "../../interview/storage.js";
+import { useStore } from "../../lib/store.js";
 import { interviewWithAi } from "../../ai/client.js";
+import CvFixer from "./CvFixer.jsx";
 import { saveNote } from "../../interview/storage.js";
 import { speak } from "../Walkthrough.jsx";
 import { openExplain } from "../ai/bus.js";
@@ -97,7 +99,7 @@ function Quiz({ quiz, k }) {
       <b className="small">{i + 1}. {x.q}</b>
       <div className="cs-opts">{x.opts.map((o, j) => {
         const chosen = pick[i] === j, show = pick[i] != null;
-        return <button key={o} disabled={show} className={`cs-opt${show && j === x.ans ? " right" : ""}${chosen && j !== x.ans ? " wrong" : ""}`} onClick={() => setPick({ ...pick, [i]: j })}>
+        return <button key={o} disabled={show} className={`cs-opt${show && j === x.ans ? " right" : ""}${chosen && j !== x.ans ? " wrong" : ""}`} onClick={() => { setPick({ ...pick, [i]: j }); saveNote(`quiz:${k}-${i}`, j === x.ans); }}>
           {show && j === x.ans ? <CheckCircle2 size={15} /> : chosen ? <XCircle size={15} /> : <Circle size={15} />} {o}</button>;
       })}</div>
       {pick[i] != null && <p className={`small ${pick[i] === x.ans ? "cs-good" : "cs-bad"}`} style={{ margin: "4px 0 0" }}>{pick[i] === x.ans ? "Correct. " : "Not quite. "}{x.why}</p>}
@@ -324,7 +326,7 @@ const dateStr = (d) => d.toLocaleDateString(undefined, { day: "numeric", month: 
 const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`);
 function TaskRow({ t, onStart, iv, study }) {
   const ph = phaseById[t.phase];
-  const auto = /^drill-|^mock$/.test(t.id);
+  const auto = /^drill-|^mock$|^prac-(preference|text|image|code|data)|^track-|^iv-|^test-/.test(t.id);
   const mark = () => {
     if (t.id.startsWith("lines-")) { const sec = study.lines.find((x) => t.id.startsWith(`lines-${x.key}-`)); const k = Number(t.id.split("-").pop()); const ls = sec ? sec.lines.slice(k * 6, k * 6 + 6) : []; setInterview({ notes: { ...iv.notes, ...Object.fromEntries(ls.map((l) => [`study:${l.key}`, true])) } }); }
     else saveNote(`study:${t.id}`, true);
@@ -353,10 +355,17 @@ function DayTasks({ d, onStart, iv, study }) {
 function Timetable({ study, iv, onStart }) {
   const plan = iv.plan || {};
   const setPlan = (p) => setInterview({ plan: { ...plan, ...p } });
-  const tt = buildTimetable(study, iv, plan);
+  const st = useStore();
+  const tt = buildTimetable(study, iv, plan, st);
   const [time, setTime] = useState(plan.time || "18:00");
   const today = tt.days[0];
   const pct = Math.round((tt.done / tt.total) * 100);
+  // a small summary saved with the account (shown to the learner's teacher)
+  const sum = `${tt.done}/${tt.total}/${tt.days.length}`;
+  useEffect(() => {
+    if (iv.summary?.key === sum) return;
+    setInterview({ summary: { key: sum, done: tt.done, total: tt.total, daysLeft: tt.days.length, finish: dayKeyOf(tt.finish), roles: tt.roles.map((r) => r.name), phases: tt.phases.map((p) => [p.name, p.done, p.total]), today: today ? today.tasks.map((t) => t.label) : [], at: Date.now() } });
+  }, [sum]); // eslint-disable-line react-hooks/exhaustive-deps
   const ics = () => {
     const blob = new Blob([timetableIcs(tt, time)], { type: "text/calendar" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "study-my-cv-timetable.ics"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -451,7 +460,11 @@ export default function CvStudy({ iv, next }) {
     if (t.go.role != null) setOpenRole(t.go.role);
     if (t.go.skill) setSkill(t.go.skill);
     setTab(t.go.tab);
-    setTimeout(() => document.querySelector(".cs-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+    setTimeout(() => {
+      const el = t.go.anchor && document.getElementById(t.go.anchor);
+      if (el) { el.querySelector(".cf-head:not([aria-expanded=true])")?.click(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      else document.querySelector(".cs-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
   };
   const goSkill = (name) => { setSkill(name); setTab("skills"); window.scrollTo({ top: 0, behavior: "smooth" }); };
   return (
@@ -509,6 +522,7 @@ export default function CvStudy({ iv, next }) {
 
       {tab === "skills" && <div className="stack">
         <p className="small muted cs-lead">A short course for every skill on your CV: what it is, how it's used in AI work, the key ideas, your evidence, interview questions with answers, and a quick check. Skills marked <AlertTriangle size={12} className="sk-warn" /> have no example on your CV yet.</p>
+        <CvFixer study={study} iv={iv} />
         <SkillsCourse study={study} iv={iv} sel={skill} setSel={setSkill} aiSkills={guide?.skills} />
         <button className="btn primary" style={{ alignSelf: "flex-start" }} onClick={() => setTab("practise")}>Next: practise answering <ArrowRight size={16} /></button>
       </div>}

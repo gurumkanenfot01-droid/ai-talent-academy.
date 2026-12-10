@@ -60,10 +60,28 @@ export function fittingRoles(study) {
   return top.length ? top : ALL_TRACKS.filter((t) => t.id === "generalist");
 }
 
-export function buildTasks(study, iv) {
+// Work done elsewhere on the site ticks timetable tasks automatically (st = the main progress store).
+export function autoDone(id, st = {}, iv = {}) {
+  const path = st.path || {};
+  const best = (k) => { const v = path[k]; return v && typeof v === "object" ? (v.best ?? v.score ?? 0) : 0; };
+  const m = id.match(/^prac-(preference|text-labelling|image-labelling)$/);
+  if (m) return (st.practice?.sessions || []).some((x) => x.type === m[1]);
+  if (id === "prac-code") return Object.keys(st.tasks || {}).some((k) => k.startsWith("py-"));
+  if (id === "prac-data") return best("core-21") >= 0.7 || best("core-22") >= 0.7;
+  if (id === "prac-quiz") { const q = Object.keys(iv.notes || {}).filter((k) => k.startsWith("quiz:")).length; return q >= 5; }
+  if (id.startsWith("track-")) return !!path[`seen:role-${id.slice(6)}`];
+  if (id.startsWith("iv-dom-")) return !!path[`seen:interview-${id.slice(3)}`];
+  if (id === "iv-platform") return Object.keys(path).some((k) => k.startsWith("seen:interview-") && !k.includes("dom-"));
+  if (id === "test-generalist") return Object.keys(path).some((k) => k.startsWith("assess:gen-"));
+  if (id.startsWith("test-")) return best(`assess:${id.slice(5)}`) >= 0.7;
+  if (id === "apply") return (st.kit?.tracker || []).length > 0;
+  return false;
+}
+
+export function buildTasks(study, iv, st = {}) {
   const notes = iv.notes || {};
   const tasks = [];
-  const T = (phase, id, label, sub, mins, done, go) => tasks.push({ phase, id, kind: phase, label, sub, mins, done, go });
+  const T = (phase, id, label, sub, mins, done, go) => tasks.push({ phase, id, kind: phase, label, sub, mins, done: done || autoDone(id, st, iv), go });
   const drills = Object.entries(notes).filter(([k, v]) => k.startsWith("drill:") && v === "good").length;
 
   // 1 · Study everything on the CV
@@ -78,6 +96,8 @@ export function buildTasks(study, iv) {
   // 2 · Learn all the skills on the CV (proven first, then the ones without an example)
   [...study.skills].sort((a, b) => !!b.evidence.length - !!a.evidence.length).forEach((s) =>
     T("skills", s.key, `Skill: ${s.name}`, s.evidence.length ? "Proven on your CV — learn it and how to explain it." : "On your CV without an example — learn it properly and prepare one.", s.evidence.length ? 8 : 12, ok(notes, s.key), { tab: "skills", skill: s.name }));
+  const gaps = study.skills.filter((s) => !s.evidence.length);
+  if (gaps.length) T("skills", "fixcv", `Fix my CV: add proof for ${gaps.length} skill${gaps.length > 1 ? "s" : ""}`, `${gaps.slice(0, 3).map((s) => s.name).join(", ")}${gaps.length > 3 ? "…" : ""} — add a bullet for each, then save the better CV in the CV Lab.`, 15, ok(notes, "fixcv"), { tab: "skills", anchor: "fix-cv" });
   // 3 · Practise the skills
   const names = study.skills.map((s) => s.name);
   const cvText = study.roles.map((r) => r.bullets.map((b) => b.text).join(" ")).join(" ");
@@ -103,18 +123,18 @@ export function buildTasks(study, iv) {
   T("interview", "mock", "Full mock interview from your CV", "A timed practice interview with a score and a report.", 30, (iv.attempts || []).length > 0, { href: "#/interview" });
   // 6 · Assessments
   const ids = new Set(roles.map((t) => t.id));
-  TESTS.filter(([fit]) => [...ids].some((t) => fit(t))).forEach(([, id, label]) => T("assess", `test-${id}`, `Test: ${label}`, "Timed screening test like the platforms use. Aim for 70%+.", 15, ok(notes, `test-${id}`), { href: "#/assessments" }));
+  TESTS.filter(([fit]) => [...ids].some((t) => fit(t))).forEach(([, id, label]) => T("assess", `test-${id}`, `Test: ${label}`, "Timed screening test like the platforms use. Ticks itself when you score 70%+.", 15, ok(notes, `test-${id}`), { href: "#/assessments" }));
   if (ids.has("generalist") || ids.has("evaluator")) T("assess", "test-generalist", "Test: Mercor-style generalist assessment", "A realistic generalist screening with written answers.", 25, ok(notes, "test-generalist"), { href: "#/assessments/generalist" });
   T("assess", "test-full", "Test: Full mock platform assessment (30 min)", "Do this last: a long mixed test like a real screening.", 30, ok(notes, "test-full"), { href: "#/assessments" });
   // 7 · Apply
-  T("apply", "apply", "Apply: follow your platform pathway", "Set up your profile and apply to the platforms that hire for your roles.", 20, ok(notes, "apply"), { href: "#/pathway" });
+  T("apply", "apply", "Apply: follow your platform pathway", "Pick the platforms that fit you, apply, and add each one to your tracker (ticks itself).", 20, ok(notes, "apply"), { href: "#/pathway" });
   T("apply", "explore", "Keep growing: explore new skills in Learn", "Now you know your CV, add the skills the roles you want ask for.", 15, ok(notes, "explore"), { href: "#/classroom" });
   return tasks;
 }
 
 // Pack unfinished tasks, in phase order, into at most 7 days (fewer if the interview is sooner).
-export function buildTimetable(study, iv, plan = {}) {
-  const tasks = buildTasks(study, iv);
+export function buildTimetable(study, iv, plan = {}, st = {}) {
+  const tasks = buildTasks(study, iv, st);
   const todo = tasks.filter((t) => !t.done);
   const left = todo.reduce((a, t) => a + t.mins, 0);
   const today = new Date(); today.setHours(0, 0, 0, 0);

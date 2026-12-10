@@ -257,6 +257,13 @@ function StudentDetail({ r }) {
           </div>
           <span className={`chip ${STATUS[r.status]?.[1] || ""}`}>{r.role === "teacher" ? "Teacher" : STATUS[r.status]?.[0]}</span>
         </div>
+        {st.kit?.cvstudy?.summary && (() => { const c = st.kit.cvstudy, m = c.summary; return (
+          <div className="card" style={{ background: "var(--surface)" }}>
+            <b>Study my CV</b>{c.cv?.name && <span className="small muted"> · {c.cv.name}</span>}
+            <p className="small" style={{ margin: "4px 0" }}>{m.done}/{m.total} timetable tasks done · {m.daysLeft ? `${m.daysLeft} day${m.daysLeft > 1 ? "s" : ""} left (finish ${m.finish})` : "plan finished"} · {c.attempts || 0} mock interview{c.attempts === 1 ? "" : "s"}</p>
+            {m.roles?.length > 0 && <p className="small muted" style={{ margin: "0 0 4px" }}>Roles that fit: {m.roles.join(", ")}</p>}
+            <div className="chips">{(m.phases || []).map(([n, d, t]) => <span key={n} className={`chip${d === t ? " ok" : ""}`}>{n}: {d}/{t}</span>)}</div>
+          </div>); })()}
         {edit ? (
           <form className="adm-edit" onSubmit={(e) => { e.preventDefault(); run(() => updateStudents([r.id], edit), "Saved."); setEdit(null); }}>
             <div className="field"><label htmlFor="se-n">Name</label><input id="se-n" className="input" value={edit.full_name} onChange={(e) => setEdit({ ...edit, full_name: e.target.value })} /></div>

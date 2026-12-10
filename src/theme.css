@@ -1409,3 +1409,19 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -20px rgba(3
   .tt-acts .btn { padding: 4px 10px; font-size: .78rem; }
   .tt-phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.mc-sync { flex-basis: 100%; display: flex; gap: 8px; align-items: flex-start; color: var(--muted); }
+.mc-sync input { margin-top: 3px; flex: none; }
+/* Fix my CV */
+.cf { border: 2px dashed color-mix(in srgb, #F59E0B 55%, transparent); }
+.cf-head { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 12px; align-items: center; width: 100%; }
+.cf-head .grow { display: grid; gap: 2px; }
+.cf-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #F59E0B; color: #fff; flex: none; }
+.cf.open .ll-chev { transform: rotate(180deg); }
+.cf-body { display: grid; gap: 10px; margin-top: 12px; }
+.cf-row { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.cf-row.off { opacity: .55; }
+.cf-top { display: flex; gap: 8px; align-items: center; }
+.cf-job { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; color: var(--muted); }
+.cf-job select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+.cf-out { display: grid; gap: 8px; }
+.cf-pre { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }

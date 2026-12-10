@@ -2,7 +2,8 @@
 // practice, interview and test.
 import { Sparkles, Scale, Tags, BarChart3, PenLine, Languages, GraduationCap, Code2, Cpu, CheckCircle2, Circle, PlayCircle, ArrowRight, ArrowLeft, Target } from "lucide-react";
 import { trackById, trackSkills } from "../../data/roleTracks.js";
-import { useStore, skillResult } from "../../lib/store.js";
+import { useEffect } from "react";
+import { useStore, skillResult, savePath, getState } from "../../lib/store.js";
 import PageHero from "../../components/PageHero.jsx";
 import LectureVideos from "../../components/LectureVideos.jsx";
 
@@ -17,6 +18,7 @@ export function trackProgress(t, st) {
 export default function RoleTrack({ id }) {
   const st = useStore();
   const t = trackById[id];
+  useEffect(() => { if (t && !getState().path?.[`seen:role-${id}`]) savePath(`seen:role-${id}`, Date.now()); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!t) return <div className="card" style={{ marginTop: 16 }}>That track doesn't exist. <a href="#/classroom">Back to Learn</a></div>;
   const p = trackProgress(t, st);
   return (

@@ -33,6 +33,7 @@ export function useStore() {
   return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => state);
 }
 export const getState = () => state;
+export const onStore = (f) => { subs.add(f); return () => subs.delete(f); };
 
 export function saveTask(taskId, score, detail) {
   const prev = state.tasks[taskId];

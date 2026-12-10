@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { FileText, RotateCcw, ArrowRight, Sparkles, CalendarDays } from "lucide-react";
 import { buildStudy } from "../interview/cvStudy.js";
 import { buildTimetable } from "../interview/timetable.js";
+import { useStore } from "../lib/store.js";
 import PageHero from "../components/PageHero.jsx";
 import CvStudy from "../components/interview/CvStudy.jsx";
 import { CvStep } from "./Interview.jsx";
@@ -11,11 +12,13 @@ import { useInterview, setInterview } from "../interview/storage.js";
 
 export default function MyCv() {
   const iv = useInterview();
-  const has = iv.cv && iv.cv.report !== null;
+  const has = iv.cv && iv.cv.report !== null && !!(iv.cv.text || iv.cv.report);
+  const fromAccount = iv.cv && !iv.cv.text && !iv.cv.report;
   return (
     <div className="page narrow">
       <PageHero eyebrow="Step 4 of 5 · Interview" title="Study my CV"
         text="Upload your CV and get your study timetable instantly. We teach you every role, every skill and every line on it: what it means, what interviewers will ask, and how to answer. Learn your own CV first, then explore other skills." />
+      {fromAccount && <div className="notice" style={{ marginTop: 12 }}><b>Your progress is saved in your account.</b> To keep going on this device, add the same CV again below ({iv.cv.name}). Your ticks and timetable will come back.</div>}
       {!has ? <>
         <ol className="mc-how">
           <li><b>1</b><span><strong>Upload your CV</strong>PDF, Word or pasted text. It stays on your device.</span></li>
@@ -29,6 +32,8 @@ export default function MyCv() {
         <div className="card row wrap mc-using">
           <FileText size={20} /><span className="grow"><b>{iv.cv.name}</b><span className="small muted"> · added {new Date(iv.cv.at).toLocaleDateString()}</span></span>
           <button className="btn sm" onClick={() => setInterview({ cv: null, role: null, studied: false })}><RotateCcw size={14} /> Use a different CV</button>
+          <label className="mc-sync small"><input type="checkbox" checked={!!iv.syncCv} onChange={(e) => setInterview({ syncCv: e.target.checked })} />
+            <span><b>Keep my CV in my account</b> so it opens on my other devices. Your progress is always saved when you're signed in; the CV text is only saved if you tick this. Your teacher can see what's saved in your account.</span></label>
         </div>
         <CvStudy iv={iv} next={() => { setInterview({ studied: true, mode: "coach" }); location.hash = "#/interview"; }} />
       </>}
@@ -40,10 +45,11 @@ export default function MyCv() {
 export function MyCvCard({ compact }) {
   const iv = useInterview();
   const has = iv.cv && iv.cv.report !== null;
+  const store = useStore();
   const today = useMemo(() => {
     if (!has) return null;
-    try { const st = buildStudy(iv.cv); return st ? buildTimetable(st, iv, iv.plan || {}) : null; } catch { return null; }
-  }, [has, iv]);
+    try { const s = buildStudy(iv.cv); return s ? buildTimetable(s, iv, iv.plan || {}, store) : null; } catch { return null; }
+  }, [has, iv, store]);
   const d = today?.days?.[0];
   const open = () => { try { localStorage.setItem("ata-cvstudy-tab", "plan"); } catch { /* ignore */ } };
   return (
