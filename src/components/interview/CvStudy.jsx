@@ -11,6 +11,7 @@ import { setInterview } from "../../interview/storage.js";
 import { useStore } from "../../lib/store.js";
 import { interviewWithAi } from "../../ai/client.js";
 import CvFixer from "./CvFixer.jsx";
+import ReadyReport from "./ReadyReport.jsx";
 import { canNotify, enableReminder, disableReminder } from "../../interview/reminder.jsx";
 import { saveNote } from "../../interview/storage.js";
 import { speak } from "../Walkthrough.jsx";
@@ -222,12 +223,14 @@ function Practise({ study, iv, next, guide, aiOn }) {
   const done = items.filter((x) => iv.notes?.[`drill:${x.key}`] === "good").length;
   const go = (n) => { setI(n); setText(""); setRes(null); setFb(null); };
   const check = () => {
-    setRes(checkAnswer(text, item));
+    const r = checkAnswer(text, item);
+    setRes(r);
+    if (r.length) saveNote(`ans:${item.key}`, { score: Math.round((r.filter(([ok]) => ok).length / r.length) * 100), at: Date.now() });
     if (!aiOn) return;
     setFb("loading");
     const latest = study.roles.find((r) => r.current) || study.roles[0];
     interviewWithAi({ role: latest?.roleName || "AI trainer", cv: (iv.cv?.text || "").slice(0, 1500), question: item.q, answer: text })
-      .then(setFb).catch((e) => setFb({ error: e.message }));
+      .then((f) => { setFb(f); if (typeof f?.score === "number") saveNote(`ans:${item.key}`, { score: f.score, ai: true, at: Date.now() }); }).catch((e) => setFb({ error: e.message }));
   };
   if (!item) return null;
   const score = res ? res.filter(([ok]) => ok).length : 0;
@@ -419,6 +422,7 @@ function Timetable({ study, iv, onStart }) {
         ))}</div>
       </section>}
 
+      <ReadyReport study={study} iv={iv} st={st} tt={tt} onGo={(g) => onStart({ go: g.startsWith("#") ? { href: g } : { tab: g, anchor: g === "skills" ? "fix-cv" : undefined } })} />
       {tt.done > 0 && <details className="card tt-donebox"><summary><CheckCircle2 size={16} className="lp-ok" /> <b>Done so far ({tt.done})</b></summary>
         <ul className="tt-list">{tt.tasks.filter((t) => t.done).map((t) => <TaskRow key={t.id} t={t} onStart={onStart} iv={iv} study={study} />)}</ul></details>}
     </div>

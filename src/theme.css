@@ -1425,3 +1425,23 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -20px rgba(3
 .cf-job select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
 .cf-out { display: grid; gap: 8px; }
 .cf-pre { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+/* Interview-ready report */
+.rr { display: grid; gap: 12px; }
+.rr-ring { --p: 0; width: 72px; height: 72px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--brand) calc(var(--p) * 1%), color-mix(in srgb, var(--brand) 14%, transparent) 0); }
+.rr-ring.ok { background: conic-gradient(var(--ok) calc(var(--p) * 1%), color-mix(in srgb, var(--ok) 14%, transparent) 0); }
+.rr-ring b { width: 56px; height: 56px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 1.05rem; }
+.rr-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rr-parts li { display: grid; grid-template-columns: minmax(130px, 200px) 1fr; gap: 2px 10px; align-items: center; }
+.rr-parts li .small { grid-column: 2; }
+.rr-n { font-weight: 600; font-size: .9rem; }
+.rr-bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--brand) 12%, transparent); overflow: hidden; }
+.rr-bar i { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+.rr-todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rr-todo li { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+.rr-todo .linkish { all: unset; cursor: pointer; color: var(--brand); text-decoration: underline; font-size: .92rem; }
+.rr-cert { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #F59E0B 12%, transparent); color: var(--text); }
+.rr-cert label { display: grid; gap: 4px; }
+.rr-cert input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+@media (max-width: 560px) { .rr-parts li { grid-template-columns: 1fr; } .rr-parts li .small { grid-column: 1; } }
+.rr-cert label { flex: 1 1 200px; }
+@media (max-width: 560px) { .rr-cert .btn { width: 100%; justify-content: center; } }
