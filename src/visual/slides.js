@@ -81,7 +81,7 @@ export function deepSlides(title, summary, L) {
 // board shows. Hook → big idea → why → key words → method → worked example (scored live) → quick check →
 // mistakes → tip → recap. `say` lines line up one-to-one with the board items they reveal.
 const ORD = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
-const sentences = (t) => String(t || "").replace(/\s+/g, " ").split(/(?<=[.!?])\s+(?=[A-Z"'(])/).filter(Boolean);
+const sentences = (t) => String(t || "").replace(/\s+/g, " ").replace(/([.!?])\s+(?=[A-Z"'(])/g, "$1\u0001").split("\u0001").filter(Boolean);
 const short = (s, n = 140) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s);
 export function teachSlides(title, summary, L, o = {}) {
   const main = matchTheme(title, summary);

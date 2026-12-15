@@ -81,7 +81,7 @@ export function scanCv(text, target) {
   const top = ls.slice(0, Math.max(3, ls.findIndex((l) => l.head)));
   const topText = top.map((l) => l.text).join(" | ");
   const summary = ls.filter((l) => sectionIs(l, /summary|profile/) && !l.head).map((l) => l.text).join(" ");
-  const sumSent = summary ? summary.split(/(?<=[.!?])\s+(?=[A-Z])/).length : 0;
+  const sumSent = summary ? summary.replace(/([.!?])\s+(?=[A-Z])/g, "$1\u0001").split("\u0001").length : 0;
   const totalWords = words(text);
   const placeholders = (text.match(/\[[^\]]{2,80}\]/g) || []).length;
   const sensitive = SENSITIVE.test(text);

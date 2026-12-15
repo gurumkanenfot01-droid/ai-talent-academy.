@@ -7,7 +7,7 @@ const TITLES = { summary: "Professional Summary", achievements: "Key Achievement
 const LIST_SECTIONS = new Set(["achievements", "experience", "projects", "certifications"]);
 const BULLET_RE = /^[\s]*[•●▪◦*–·>■□➢✓✔-]\s+/;
 
-const sentences = (s) => s.split(/(?<=[.!?])\s+(?=[A-Z"“(\[])/).map((x) => x.trim()).filter(Boolean);
+const sentences = (s) => s.replace(/([.!?])\s+(?=[A-Z"“(\[])/g, "$1\u0001").split("\u0001").map((x) => x.trim()).filter(Boolean);
 const headingKey = (l) => { const bare = l.replace(/[:\s]+$/, ""); for (const [k, re] of Object.entries(HEADINGS)) if (re.test(bare)) return k; return /availab/i.test(bare) ? "availability" : null; };
 
 // ---------- parse ----------

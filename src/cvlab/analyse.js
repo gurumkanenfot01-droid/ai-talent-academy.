@@ -154,7 +154,7 @@ export function analyseCv(rawText) {
     const bare = line.replace(/[:\s]+$/, "");
     const key = Object.keys(HEADINGS).find((k) => HEADINGS[k].test(bare));
     if (key && bare.length < 45) { section = key; sections.add(key); headingLines.push(i); return; }
-    for (const part of line.split(/(?<=[.;])\s+(?=[A-Z])/)) {
+    for (const part of line.replace(/([.;])\s+(?=[A-Z])/g, "$1\u0001").split("\u0001")) {
       const t = clean(part);
       if (t.length > 2) units.push({ text: t, section, line: i, aspiration: ASPIRATION.test(t) });
     }

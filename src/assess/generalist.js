@@ -114,7 +114,7 @@ const VAGUE = /^\s*(what('?s| is) (happening|going on)|describe (this|the) (imag
 // Automatic checks for Part 3 (the same requirements a reviewer would apply).
 export function checkPart3(scene, { prompt, response, rubric }) {
   const items = rubric.map((r) => r.trim()).filter(Boolean);
-  const sentences = response.trim().split(/(?<=[.!?])\s+/).filter((x) => x.trim().length > 2);
+  const sentences = response.trim().replace(/([.!?])\s+/g, "$1\u0001").split("\u0001").filter((x) => x.trim().length > 2);
   const lc = (x) => x.toLowerCase();
   const mentioned = scene.details.filter((d) => d.words.some((w) => lc(response).includes(lc(w))));
   const covered = mentioned.filter((d) => items.some((it) => d.words.some((w) => lc(it).includes(lc(w)))));

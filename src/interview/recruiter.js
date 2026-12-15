@@ -38,7 +38,7 @@ const clean = (s) => s.replace(/^[\s•*·\-–—]+/, "").replace(/^\d{1,2}[.)]
 
 // Requirement lines from the job ad: bullets and "you will / you have / experience" lines.
 export function requirements(jd) {
-  const lines = String(jd || "").split(/\n|(?<=\.)\s+(?=[A-Z])/).map(clean).filter((l) => count(l) >= 3 && count(l) <= 30);
+  const lines = String(jd || "").replace(/\.\s+(?=[A-Z])/g, ".\n").split("\n").map(clean).filter((l) => count(l) >= 3 && count(l) <= 30);
   const strong = lines.filter((l) => /experience|ability|able to|skill|knowledge|familiar|proficien|degree|you will|you'll|responsib|must|required|strong|excellent|proven|track record|comfortable/i.test(l));
   const pick = (strong.length ? strong : lines).slice(0, 12);
   return [...new Set(pick)];

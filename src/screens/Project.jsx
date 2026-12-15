@@ -80,7 +80,7 @@ function grade(step, a = {}) {
     const w = words(a.text);
     if (w < step.min) notes.push({ ok: false, text: `${w} words; the project asks for at least ${step.min}.` });
     let sOk = 1;
-    if (step.sentences) { const n = String(a.text || "").split(/(?<=[.!?])\s+/).filter((x) => x.trim().length > 2).length; sOk = n === step.sentences ? 1 : 0; notes.push({ ok: !!sOk, text: sOk ? `Exactly ${step.sentences} sentences ✓` : `${n} sentences; the prompt requires exactly ${step.sentences}.` }); }
+    if (step.sentences) { const n = String(a.text || "").replace(/([.!?])\s+/g, "$1\u0001").split("\u0001").filter((x) => x.trim().length > 2).length; sOk = n === step.sentences ? 1 : 0; notes.push({ ok: !!sOk, text: sOk ? `Exactly ${step.sentences} sentences ✓` : `${n} sentences; the prompt requires exactly ${step.sentences}.` }); }
     return { score: (step.sentences ? 0.7 : 0.85) * (res.filter((c) => c.ok).length / res.length) + 0.15 * Math.min(1, w / step.min) + (step.sentences ? 0.15 * sOk : 0), notes };
   }
   if (step.type === "rubric") {
