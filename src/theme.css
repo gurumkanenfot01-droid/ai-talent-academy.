@@ -1454,3 +1454,29 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -20px rgba(3
 .pm-acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .pm-st { padding: 6px 8px; width: auto; }
 .chip.sm { font-size: .72rem; padding: 1px 7px; }
+/* Skill lessons: plain teaching */
+.sk-part { margin: 6px 0 -2px; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+.sk-plain { font-size: 1.02rem; line-height: 1.6; margin-top: 0; }
+.sk-like { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #F59E0B 13%, transparent); line-height: 1.5; }
+.sk-like svg { flex: none; margin-top: 3px; color: #D97706; }
+.sk-terms { display: grid; gap: 8px; margin: 0; }
+.sk-term { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.sk-term dt { font-weight: 800; color: var(--brand); margin-bottom: 2px; }
+.sk-term dd { margin: 0; line-height: 1.5; }
+.sk-eg { display: block; margin-top: 4px; font-size: .88rem; color: var(--muted); font-family: inherit; }
+.sk-tbl-wrap { overflow-x: auto; margin: 4px 0 10px; -webkit-overflow-scrolling: touch; }
+.sk-tbl { border-collapse: collapse; font-size: .88rem; min-width: 100%; }
+.sk-tbl th, .sk-tbl td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; white-space: nowrap; }
+.sk-tbl th { background: color-mix(in srgb, var(--brand) 12%, transparent); font-weight: 700; }
+.sk-steps { margin: 0 0 8px; padding-left: 22px; display: grid; gap: 6px; line-height: 1.5; }
+.sk-result, .sk-try-ans { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ok) 12%, transparent); line-height: 1.5; }
+.sk-result svg, .sk-try-ans svg { flex: none; margin-top: 3px; color: var(--ok); }
+/* quick check: every option explained */
+.cs-optwrap { display: grid; gap: 4px; }
+.cs-optwrap .cs-opt { display: flex; align-items: center; gap: 8px; text-align: left; width: 100%; }
+.cs-you { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--text) 10%, transparent); white-space: nowrap; }
+.cs-optwhy { margin: 0 0 4px; padding: 8px 12px; border-radius: 10px; font-size: .9rem; line-height: 1.5; border-left: 3px solid var(--line); background: var(--surface); }
+.cs-optwrap.right .cs-optwhy { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
+.cs-optwrap.wrong .cs-optwhy { border-left-color: var(--danger, #DC2626); background: color-mix(in srgb, #DC2626 9%, var(--surface)); }
+.cs-optwrap.other .cs-opt { opacity: .8; }
+.linkish.cs-retry { all: unset; cursor: pointer; margin-left: 8px; color: var(--brand); text-decoration: underline; font-weight: 600; }

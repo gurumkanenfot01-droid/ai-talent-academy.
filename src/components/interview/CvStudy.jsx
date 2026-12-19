@@ -12,6 +12,7 @@ import { useStore } from "../../lib/store.js";
 import { interviewWithAi } from "../../ai/client.js";
 import CvFixer from "./CvFixer.jsx";
 import ReadyReport from "./ReadyReport.jsx";
+import { QUIZ_EX } from "../../interview/quizExplain.js";
 import PlatformMatch from "./PlatformMatch.jsx";
 import { canNotify, enableReminder, disableReminder } from "../../interview/reminder.jsx";
 import { saveNote } from "../../interview/storage.js";
@@ -95,23 +96,43 @@ function RoleCard({ r, iv, open, onToggle, goSkill, ai }) {
 
 // ---------------- Step 3: a course for each skill ----------------
 const CATS = [["domain", "Your field"], ["ai", "AI-training skills"], ["tech", "Tools & tech"], ["work", "Work skills"]];
-function Quiz({ quiz, k }) {
+function Quiz({ quiz, k, ex }) {
   const [pick, setPick] = useState({});
-  return quiz.map((x, i) => (
-    <div key={`${k}-${i}`} className="cs-quiz">
-      <b className="small">{i + 1}. {x.q}</b>
-      <div className="cs-opts">{x.opts.map((o, j) => {
-        const chosen = pick[i] === j, show = pick[i] != null;
-        return <button key={o} disabled={show} className={`cs-opt${show && j === x.ans ? " right" : ""}${chosen && j !== x.ans ? " wrong" : ""}`} onClick={() => { setPick({ ...pick, [i]: j }); saveNote(`quiz:${k}-${i}`, j === x.ans); }}>
-          {show && j === x.ans ? <CheckCircle2 size={15} /> : chosen ? <XCircle size={15} /> : <Circle size={15} />} {o}</button>;
-      })}</div>
-      {pick[i] != null && <p className={`small ${pick[i] === x.ans ? "cs-good" : "cs-bad"}`} style={{ margin: "4px 0 0" }}>{pick[i] === x.ans ? "Correct. " : "Not quite. "}{x.why}</p>}
-    </div>
-  ));
+  return quiz.map((x, i) => {
+    const show = pick[i] != null, why = ex?.[i];
+    return (
+      <div key={`${k}-${i}`} className="cs-quiz">
+        <b className="small">{i + 1}. {x.q}</b>
+        <div className="cs-opts">{x.opts.map((o, j) => {
+          const chosen = pick[i] === j, right = j === x.ans;
+          return (
+            <div key={o} className={`cs-optwrap${show ? (right ? " right" : chosen ? " wrong" : " other") : ""}`}>
+              <button disabled={show} className={`cs-opt${show && right ? " right" : ""}${chosen && !right ? " wrong" : ""}`} onClick={() => { setPick({ ...pick, [i]: j }); saveNote(`quiz:${k}-${i}`, right); }}>
+                {show && right ? <CheckCircle2 size={15} /> : show && chosen ? <XCircle size={15} /> : <Circle size={15} />} <span className="grow">{o}</span>
+                {show && chosen && <span className="cs-you">Your answer</span>}
+              </button>
+              {show && why?.[j] && <p className="cs-optwhy">{right ? <b>Correct answer. </b> : <b>Why it's wrong: </b>}{why[j].replace(/^Right\.\s*/, "")}</p>}
+            </div>
+          );
+        })}</div>
+        {show && <p className={`small ${pick[i] === x.ans ? "cs-good" : "cs-bad"}`} style={{ margin: "4px 0 0" }}>{pick[i] === x.ans ? "Well done! " : "Not quite — read why above. "}{!why && x.why}
+          {pick[i] !== x.ans && <button className="linkish cs-retry" onClick={() => { const p = { ...pick }; delete p[i]; setPick(p); }}>Try again</button>}</p>}
+      </div>
+    );
+  });
+}
+function TryIt({ t }) {
+  const [open, setOpen] = useState(false);
+  return <><p style={{ marginTop: 0 }}><b>Your turn:</b> {t.task}</p>
+    <p className="small muted">Think of your answer first (say it out loud or write it down), then check.</p>
+    {open ? <div className="sk-try-ans"><CheckCircle2 size={15} /><span>{t.answer}</span></div>
+      : <button className="btn sm" onClick={() => setOpen(true)}><Eye size={15} /> Show the answer</button>}</>;
 }
 function SkillLesson({ s, iv, onNext, hasNext, ai }) {
-  const g = s.guide, d = s.deep;
+  const g = s.guide, d = s.deep, t = s.teach;
   const qs = [...(ai ? [{ q: ai.question, answer: ai.answer }] : []),...(d?.qs || []).map(([q, how]) => ({ q, how })), ...(g?.ask && !(d?.qs || []).some(([q]) => q === g.ask) ? [{ q: g.ask, how: "Use the answer pattern below: a real situation, what you did, the result." }] : [])];
+  let n = 0; const N = () => ++n;
+  const plain = t?.plain || ai?.simple || (g ? g.what : `${s.name}: a skill you listed. Tap “Explain with AI” for a full explanation.`);
   return (
     <article className="card sk-lesson">
       <header className="sk-head">
@@ -120,25 +141,45 @@ function SkillLesson({ s, iv, onNext, hasNext, ai }) {
           <div className="small muted">{s.listed ? `On your CV as “${s.listedAs}”` : "Found in your experience"}{s.level ? ` · you rated yourself ${s.level}` : ""}</div></div>
         {s.evidence.length ? <span className="sk-badge ok">Proven on your CV</span> : <span className="sk-badge warn">No example yet</span>}
       </header>
-      <Blk icon={BookOpen} title="1 · What it is">
-        <p>{ai?.simple || (g ? g.what : `${s.name}: a skill you listed. Tap “Explain with AI” for a full explanation.`)}</p>
-        {d && <p><b>How it's used in AI-training work:</b> {d.use}</p>}
+      <div className="sk-part">Part A · Learn the skill</div>
+      <Blk icon={BookOpen} title={`${N()} · In plain words`}>
+        <p className="sk-plain">{plain}</p>
+        {t?.like && <p className="sk-like"><Lightbulb size={15} /> <span><b>Think of it like this:</b> {t.like}</span></p>}
+        {ai?.simple && t && <p className="small" style={{ margin: "6px 0 0" }}><b>Your AI tutor adds:</b> {ai.simple}</p>}
+        <div className="row wrap" style={{ gap: 6, marginTop: 8 }}><Hear text={`${plain} ${t?.like || ""}`} label="Hear this explained" /></div>
+      </Blk>
+      {t?.terms?.length > 0 && <Blk icon={Languages} title={`${N()} · Words you need to know`}>
+        <p className="small muted" style={{ marginTop: 0 }}>Every word used in this lesson and the quick check, explained simply.</p>
+        <dl className="sk-terms">{t.terms.map(([w, m, e]) => <div key={w} className="sk-term"><dt>{w}</dt><dd>{m}{e && <span className="sk-eg"><b>Example:</b> {e}</span>}</dd></div>)}</dl>
+      </Blk>}
+      {t?.example && <Blk icon={PlayCircle} title={`${N()} · See it in action: ${t.example.title}`} tone="tip">
+        <p style={{ marginTop: 0 }}>{t.example.intro}</p>
+        {t.example.table && <div className="sk-tbl-wrap"><table className="sk-tbl"><thead><tr>{t.example.table.head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{t.example.table.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div>}
+        <ol className="sk-steps">{t.example.steps.map((x) => <li key={x}>{x}</li>)}</ol>
+        <p className="sk-result"><CheckCircle2 size={15} /> <span>{t.example.result}</span></p>
+      </Blk>}
+      <Blk icon={Briefcase} title={`${N()} · How it's used in AI-training work`}>
+        {d ? <p style={{ marginTop: 0 }}>{d.use}</p> : g?.what && t ? <p style={{ marginTop: 0 }}>{g.what}</p> : null}
+        {(d || ai?.key_points?.length) && <><div className="small"><b>Key points to remember</b></div><ul className="cs-check">{[...(ai?.key_points || []), ...(d?.ideas || [])].slice(0, 6).map((x) => <li key={x}><CheckCircle2 size={15} /><span>{x}</span></li>)}</ul></>}
         {g?.why && <p className="small muted" style={{ margin: 0 }}><b>Why platforms care:</b> {g.why}</p>}
       </Blk>
+      {t?.tryit && <Blk icon={Dumbbell} title={`${N()} · Try it yourself`} tone="ask"><TryIt t={t.tryit} /></Blk>}
+      {t?.mistakes?.length > 0 && <Blk icon={AlertTriangle} title={`${N()} · Common mistakes to avoid`} tone="warn"><ul className="cs-check">{t.mistakes.map((x) => <li key={x}><XCircle size={15} className="cs-x" /><span>{x}</span></li>)}</ul></Blk>}
+      {d?.quiz && <Blk icon={Target} title={`${N()} · Quick check`}><p className="small muted" style={{ marginTop: 0 }}>Everything here was explained above. Pick an answer — then every option is explained.</p><Quiz quiz={d.quiz} k={s.key} ex={QUIZ_EX[g?.name]} /></Blk>}
+
+      <div className="sk-part">Part B · Use it in your interview</div>
       {ai?.how_you_used && <Blk icon={Star} title="How YOU used it" tone="tip"><p style={{ margin: 0 }}>{ai.how_you_used}</p></Blk>}
-      {(d || ai?.key_points?.length) && <Blk icon={Lightbulb} title="2 · Key ideas to know"><ul className="cs-check">{[...(ai?.key_points || []), ...(d?.ideas || [])].slice(0, 6).map((x) => <li key={x}><CheckCircle2 size={15} /><span>{x}</span></li>)}</ul></Blk>}
-      <Blk icon={FileText} title="3 · Your evidence on your CV" tone={s.evidence.length ? "tip" : "warn"}>
+      <Blk icon={FileText} title={`${N()} · Your evidence on your CV`} tone={s.evidence.length ? "tip" : "warn"}>
         {s.evidence.length ? <ul className="sk-ev">{s.evidence.map((e) => <li key={e.text}><Quote size={13} /><span>“{e.text}”{e.role && <span className="small muted"> — {e.role}{e.org ? `, ${e.org}` : ""}</span>}</span></li>)}</ul>
           : <><p style={{ margin: 0 }}><AlertTriangle size={14} /> Your CV lists this skill but no line shows you using it. Interviewers notice.</p>
             {ai?.gap && <p className="small" style={{ margin: "6px 0 0" }}><b>How to build evidence:</b> {ai.gap}</p>}
-            <p className="small" style={{ margin: "6px 0 0" }}><b>Fix it:</b> add one bullet that proves it, e.g. “Used {s.name.toLowerCase()} to [task], resulting in [number/result]”. If you can't, learn it below before claiming it.</p></>}
+            <p className="small" style={{ margin: "6px 0 0" }}><b>Fix it:</b> add one bullet that proves it, e.g. “Used {s.name.toLowerCase()} to [task], resulting in [number/result]”. If you can't, learn it above before claiming it.</p></>}
       </Blk>
-      {qs.length > 0 && <Blk icon={MessageCircleQuestion} title="4 · Interview questions — tap for how to answer" tone="ask">{qs.map((x, i) => <QA key={x.q} n={i + 1} q={x.q} how={x.how} answer={x.answer} />)}</Blk>}
-      {!ai && <Blk icon={Quote} title="5 · Your answer, ready to use" tone="ans">
+      {qs.length > 0 && <Blk icon={MessageCircleQuestion} title={`${N()} · Interview questions — tap for how to answer`} tone="ask">{qs.map((x, i) => <QA key={x.q} n={i + 1} q={x.q} how={x.how} answer={x.answer} />)}</Blk>}
+      {!ai && <Blk icon={Quote} title={`${N()} · Your answer, ready to use`} tone="ans">
         <p>“<Blanks text={s.answer} />”</p>
         <p className="small muted" style={{ margin: 0 }}>Fill the highlighted parts with your real details and practise it out loud.</p>
       </Blk>}
-      {d?.quiz && <Blk icon={Target} title="6 · Quick check"><Quiz quiz={d.quiz} k={s.key} /></Blk>}
       <div className="row wrap cs-actions">
         <Got iv={iv} k={s.key} label="I can explain this skill" />
         {g?.lesson && <a className="btn sm" href={`#/skill/${g.lesson}`}><GraduationCap size={15} /> Full lesson</a>}

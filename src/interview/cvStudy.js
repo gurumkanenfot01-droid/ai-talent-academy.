@@ -3,6 +3,7 @@
 // Works fully offline (rules + guides below); the "Explain with AI" buttons add a deeper AI explanation.
 import { analyseCv } from "../cvlab/analyse.js";
 import { termsIn, teachExperienceLine } from "./lineTeacher.js";
+import { TEACH } from "./skillTeach.js";
 import { SKILL_DEEP } from "./skillDeep.js";
 const nm = (s) => (/[A-Z]{2}|^(Python|Git)/.test(s) ? s : s.toLowerCase());
 const lc = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
@@ -199,7 +200,7 @@ export function buildStudy(cv) {
     if (seen.has(key)) continue;
     const re = g ? g.re : new RegExp(n.replace(/\s*\(.*\)/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
     const ev = evidence.filter((e) => re.test(e.text));
-    seen.set(key, { key: `skill-${key.replace(/\W+/g, "-")}`, name: g?.name || n.replace(/\s*\(.*\)/, ""), listedAs: n, level: (n.match(/\((basic|beginner|intermediate|advanced|expert)\)/i) || [])[1], guide: g, deep: g ? SKILL_DEEP[g.name] : null, evidence: ev, listed: (st.skillItems || []).includes(n) });
+    seen.set(key, { key: `skill-${key.replace(/\W+/g, "-")}`, name: g?.name || n.replace(/\s*\(.*\)/, ""), listedAs: n, level: (n.match(/\((basic|beginner|intermediate|advanced|expert)\)/i) || [])[1], guide: g, deep: g ? SKILL_DEEP[g.name] : null, teach: g ? TEACH[g.name] : null, evidence: ev, listed: (st.skillItems || []).includes(n) });
   }
   const CAT = { domain: /Medical|Legal|Finance|STEM/, ai: /annotation|RLHF|AI response|Prompt|Rubric|Fact|hallucination|Bias|guidelines|Quality assurance|Transcription|Translation|Summarising/, tech: /Python|SQL|Spreadsheets|Statistics|Data analysis|Data quality|Git|Coding|Debugging|RAG|AI tools/ };
   const skills = [...seen.values()].map((x) => ({ ...x, cat: Object.keys(CAT).find((c) => CAT[c].test(x.name)) || "work" }))
