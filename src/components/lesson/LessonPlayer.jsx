@@ -28,7 +28,7 @@ function Question({ q, picked, onPick, label, exam }) {
           return (
             <button key={i} className={`lp-opt${done && right ? " right" : ""}${done && chosen && !right ? " wrong" : ""}${done && !chosen && !right ? " dim" : ""}`} disabled={done} onClick={() => onPick(i)}>
               <span className="lp-letter">{done && right ? <CheckCircle2 size={18} /> : done && chosen ? <XCircle size={18} /> : LETTERS[i]}</span>
-              <span className="grow"><Rich text={o} />{done && q.whyEach && (chosen || right) && <span className="lp-why">{q.whyEach[i]}</span>}</span>
+              <span className="grow"><Rich text={o} />{done && q.whyEach?.[i] && <span className={`lp-why${right ? " ok" : chosen ? " bad" : ""}`}><b>{right ? "Correct answer: " : chosen ? "Why your answer is wrong: " : "Why not this: "}</b>{String(q.whyEach[i]).replace(/^(Why (not )?[^:]{1,40}:\s*)/, "")}</span>}</span>
             </button>
           );
         })}
@@ -150,7 +150,9 @@ export default function LessonPlayer({ deck, onClose, onAnswer, onFinish, nextHr
               {qq.context && <div className="lp-context small"><Rich text={qq.context} /></div>}
               <p className="small"><b>Your answer:</b> {picks[k] === undefined ? "No answer" : <Rich text={qq.options[picks[k]]} />}</p>
               {!ok && <p className="small"><b>Correct:</b> <Rich text={qq.options[qq.answer]} /></p>}
-              {(qq.whyEach?.[qq.answer] || qq.why) && <p className="small muted"><Rich text={qq.whyEach?.[qq.answer] || qq.why} /></p>}
+              {!ok && picks[k] !== undefined && qq.whyEach?.[picks[k]] && <p className="small"><b>Why your answer is wrong:</b> <Rich text={qq.whyEach[picks[k]]} /></p>}
+              {(qq.whyEach?.[qq.answer] || qq.why) && <p className="small muted"><b>Why the correct answer is right:</b> <Rich text={qq.whyEach?.[qq.answer] || qq.why} /></p>}
+              {qq.whyEach && <details className="lp-rev-all"><summary className="small">Explain every option</summary><ul className="small">{qq.options.map((o, j) => <li key={j}><b>{LETTERS[j]}.</b> <Rich text={o} /> — {qq.whyEach[j]}</li>)}</ul></details>}
             </details>
           );
         })}</div>}

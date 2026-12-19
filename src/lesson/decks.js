@@ -1,3 +1,4 @@
+import { whyEachFor } from "../data/choiceWhy.js";
 // Turn lessons into card-by-card "decks": short content cards, quick checks in between,
 // and a final quiz. Used by the focused lesson player.
 import { matchTheme } from "../visual/themes.js";
@@ -11,7 +12,7 @@ const words = (s) => plain(s).split(/\s+/).filter(Boolean).length;
 export function lessonQuestions(skill) {
   const out = [];
   for (const t of skill.tasks) {
-    if (t.type === "choice") out.push({ id: t.id, save: { task: t.id }, q: t.q, context: t.context, options: t.options, answer: t.answer, why: t.why });
+    if (t.type === "choice") out.push({ id: t.id, save: { task: t.id }, q: t.q, context: t.context, options: t.options, answer: t.answer, why: t.why, whyEach: whyEachFor(t) || undefined });
     else if (t.type === "label") t.items.forEach((it, k) => {
       const ex = explainItem(t, k);
       const notMap = Object.fromEntries(ex.not);

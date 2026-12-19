@@ -1480,3 +1480,14 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -20px rgba(3
 .cs-optwrap.wrong .cs-optwhy { border-left-color: var(--danger, #DC2626); background: color-mix(in srgb, #DC2626 9%, var(--surface)); }
 .cs-optwrap.other .cs-opt { opacity: .8; }
 .linkish.cs-retry { all: unset; cursor: pointer; margin-left: 8px; color: var(--brand); text-decoration: underline; font-weight: 600; }
+/* every option explained (lessons, tests, practice) */
+.lp-why { display: block; margin-top: 6px; font-size: .9rem; line-height: 1.5; color: var(--muted); font-weight: 400; }
+.lp-why.ok { color: var(--ok); }
+.lp-why.bad { color: #DC2626; }
+.lp-opt.dim { opacity: .85; }
+.opt-wrap { display: grid; gap: 4px; }
+.opt-why { margin: 0 0 6px; padding: 8px 12px; border-radius: 10px; font-size: .9rem; line-height: 1.5; border-left: 3px solid var(--line); background: var(--surface); }
+.opt-why.ok { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
+.opt-why.bad { border-left-color: #DC2626; background: color-mix(in srgb, #DC2626 9%, var(--surface)); }
+.lp-rev-all summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+.lp-rev-all ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }

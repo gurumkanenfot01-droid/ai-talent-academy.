@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { whyEachFor } from "../data/choiceWhy.js";
 import { CheckCircle2, XCircle, ArrowUp, ArrowDown, RotateCcw, Lightbulb, Eye, Play } from "lucide-react";
 import Rich from "./Rich.jsx";
 import { explainItem } from "../data/labelNotes.js";
@@ -32,6 +33,7 @@ export function ChoiceTask({ task, onResult }) {
   const [pick, setPick] = useState(null);
   const done = pick !== null;
   const choose = (i) => { if (done) return; setPick(i); onResult(i === task.answer ? 1 : 0); };
+  const each = whyEachFor(task);
   return (
     <>
       <Context text={task.context} />
@@ -40,10 +42,11 @@ export function ChoiceTask({ task, onResult }) {
           let cls = "opt";
           if (done && i === task.answer) cls += " right";
           else if (done && i === pick) cls += " wrong";
-          return <button key={i} className={cls} disabled={done} onClick={() => choose(i)}><Rich text={o} /></button>;
+          return <div key={i} className="opt-wrap"><button className={cls} disabled={done} onClick={() => choose(i)}><Rich text={o} /></button>
+            {done && each?.[i] && <p className={`opt-why${i === task.answer ? " ok" : i === pick ? " bad" : ""}`}><b>{i === task.answer ? "Correct answer: " : i === pick ? "Why your answer is wrong: " : "Why not this: "}</b>{each[i]}</p>}</div>;
         })}
       </div>
-      {done && <Feedback ok={pick === task.answer} why={task.why}><strong>{pick === task.answer ? "Correct!" : "Not quite."}</strong></Feedback>}
+      {done && <Feedback ok={pick === task.answer} why={each ? null : task.why}><strong>{pick === task.answer ? "Correct!" : "Not quite — every option is explained above."}</strong></Feedback>}
       {done && <button className="btn sm ghost" onClick={() => setPick(null)}><RotateCcw size={14} /> Try again</button>}
     </>
   );
