@@ -12,6 +12,8 @@ import { useStore } from "../../lib/store.js";
 import { interviewWithAi } from "../../ai/client.js";
 import CvFixer from "./CvFixer.jsx";
 import ReadyReport from "./ReadyReport.jsx";
+import { ROLE_TEACH } from "../../interview/roleTeach.js";
+import { lineExtras } from "../../interview/lineLesson.js";
 import { QUIZ_EX } from "../../interview/quizExplain.js";
 import PlatformMatch from "./PlatformMatch.jsx";
 import { canNotify, enableReminder, disableReminder } from "../../interview/reminder.jsx";
@@ -38,23 +40,42 @@ const QA = ({ q, how, why, answer, n }) => (
     </div></details>
 );
 
-function LineLesson({ l, ai }) {
+function TermCards({ terms, note }) {
+  return <>{note && <p className="small muted" style={{ marginTop: 0 }}>{note}</p>}
+    <dl className="sk-terms">{terms.map(([w, m, e]) => <div key={w} className="sk-term"><dt>{w}</dt><dd>{m}{e && <span className="sk-eg"><b>Example:</b> {e}</span>}</dd></div>)}</dl></>;
+}
+function Example({ x }) {
+  return <><p style={{ marginTop: 0 }}>{x.intro}</p>
+    {x.table && <div className="sk-tbl-wrap"><table className="sk-tbl"><thead><tr>{x.table.head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{x.table.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div>}
+    <ol className="sk-steps">{x.steps.map((st) => <li key={st}>{st}</li>)}</ol>
+    <p className="sk-result"><CheckCircle2 size={15} /> <span>{x.result}</span></p></>;
+}
+const Mistakes = ({ list }) => <ul className="cs-check">{list.map((x) => <li key={x}><XCircle size={15} className="cs-x" /><span>{x}</span></li>)}</ul>;
+function LineLesson({ l, ai, section = "experience" }) {
+  const x = useMemo(() => lineExtras(l, section), [l, section]);
+  let n = 0; const N = () => ++n;
   return (
     <div className="cs-lesson">
-      <Blk icon={BookOpen} title="What it means"><p className="cs-mean">{ai?.meaning || l.meaning}</p></Blk>
+      <Blk icon={BookOpen} title={`${N()} · What it means, in plain words`}><p className="cs-mean">{ai?.meaning || l.meaning}</p><Hear text={ai?.meaning || l.meaning} label="Hear it" /></Blk>
+      {x.parts.length > 0 && <Blk icon={ListOrdered} title={`${N()} · Break it down: what each part tells a recruiter`} tone="tip">
+        <div className="sk-tbl-wrap"><table className="sk-tbl ln-parts"><thead><tr><th>Part</th><th>In your line</th><th>What it shows</th></tr></thead><tbody>{x.parts.map(([a, b, c]) => <tr key={a + b}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div>
+      </Blk>}
+      {x.terms.length > 0 && <Blk icon={Languages} title={`${N()} · Words you need to know`}><TermCards terms={x.terms} note="Interviewers may ask you to explain these. Learn the simple meaning and the example." /></Blk>}
       {ai?.question && <Blk icon={Wand2} title="The question this line invites — and your answer" tone="ans">
         <p><b>“{ai.question}”</b></p><p>“<Blanks text={ai.answer} />”</p><Hear text={ai.answer.replace(/[[\]]/g, "")} label="Hear my answer" /></Blk>}
-      {l.terms?.length > 0 && <Blk icon={Lightbulb} title="Words to know"><dl className="cs-terms">{l.terms.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></Blk>}
-      {l.asks?.length > 0 && <Blk icon={MessageCircleQuestion} title="Questions they'll ask" tone="ask"><ol className="cs-list">{l.asks.map((q) => <li key={q}>{q}</li>)}</ol></Blk>}
-      {l.answer && !ai && <Blk icon={Quote} title="How to answer" tone="ans"><p>“<Blanks text={l.answer} />”</p><p className="small muted" style={{ margin: 0 }}>Replace the highlighted parts with your own real details, then say it out loud.</p></Blk>}
-      {l.prep?.length > 0 && <Blk icon={Target} title="Prepare before the interview" tone="tip"><ul className="cs-check">{l.prep.map((p) => <li key={p}><CheckCircle2 size={15} /><span>{p}</span></li>)}</ul></Blk>}
+      {l.asks?.length > 0 && <Blk icon={MessageCircleQuestion} title={`${N()} · Questions they'll ask about this line`} tone="ask"><ol className="cs-list">{l.asks.map((q) => <li key={q}>{q}</li>)}</ol></Blk>}
+      {x.tryit && <Blk icon={Dumbbell} title={`${N()} · Try it yourself`} tone="ask"><TryIt t={x.tryit} blanks /></Blk>}
+      {l.prep?.length > 0 && <Blk icon={Target} title={`${N()} · Prepare before the interview`} tone="tip"><ul className="cs-check">{l.prep.map((p) => <li key={p}><CheckCircle2 size={15} /><span>{p}</span></li>)}</ul></Blk>}
+      {x.mistakes.length > 0 && <Blk icon={AlertTriangle} title={`${N()} · Common mistakes to avoid`} tone="warn"><Mistakes list={x.mistakes} /></Blk>}
+      {x.quiz.length > 0 && <Blk icon={Target} title={`${N()} · Quick check`}><p className="small muted" style={{ marginTop: 0 }}>Pick an answer — then every option is explained.</p><Quiz quiz={x.quiz} k={l.key || l.text.slice(0, 30)} /></Blk>}
     </div>
   );
 }
 
 // ---------------- Step 2a: each role as a lesson ----------------
 function RoleCard({ r, iv, open, onToggle, goSkill, ai }) {
-  const g = r.guide;
+  const g = r.guide, rt = ROLE_TEACH[g.name];
+  let n = 0; const N = () => ++n;
   const aiLine = (b, i) => ai?.lines?.find((x) => x.text.trim().toLowerCase() === b.text.trim().toLowerCase()) || ai?.lines?.[i];
   return (
     <article className={`card cs-card${open ? " open" : ""}${isOk(iv, r.key) ? " ok" : ""}`}>
@@ -65,27 +86,36 @@ function RoleCard({ r, iv, open, onToggle, goSkill, ai }) {
         <ChevronDown size={20} className="ll-chev" />
       </button>
       {open && <div className="cs-body">
-        <Blk icon={BookOpen} title="1 · What this job is">
-          <p>{ai?.plain || g.what}</p>
-          <div className="small muted"><b>What a normal day looks like:</b></div>
+        <div className="sk-part">Part A · Understand this kind of job</div>
+        <Blk icon={BookOpen} title={`${N()} · ${g.name}, in plain words`}>
+          <p className="sk-plain">{rt?.plain || ai?.plain || g.what}</p>
+          {rt?.like && <p className="sk-like"><Lightbulb size={15} /> <span><b>Think of it like this:</b> {rt.like}</span></p>}
+          {ai?.plain && rt && <p className="small" style={{ margin: "6px 0 0" }}><b>About your job specifically:</b> {ai.plain}</p>}
+          <div className="small muted" style={{ marginTop: 8 }}><b>What a normal day looks like:</b></div>
           <ul className="cs-list">{g.day.map((d) => <li key={d}>{d}</li>)}</ul>
+          <Hear text={`${rt?.plain || g.what} ${rt?.like || ""}`} label="Hear this explained" />
         </Blk>
-        <Blk icon={Quote} title="2 · Your story for this role" tone="ans">
+        {rt?.terms?.length > 0 && <Blk icon={Languages} title={`${N()} · Words you need to know`}><TermCards terms={rt.terms} note="Words used in this job and in interviews about it." /></Blk>}
+        {rt?.example && <Blk icon={PlayCircle} title={`${N()} · See it in action: ${rt.example.title}`} tone="tip"><Example x={rt.example} /></Blk>}
+        {rt?.mistakes?.length > 0 && <Blk icon={AlertTriangle} title={`${N()} · Mistakes people make talking about this job`} tone="warn"><Mistakes list={rt.mistakes} /></Blk>}
+        {rt?.quiz?.length > 0 && <Blk icon={Target} title={`${N()} · Quick check`}><p className="small muted" style={{ marginTop: 0 }}>Pick an answer — then every option is explained.</p><Quiz quiz={rt.quiz} k={r.key} /></Blk>}
+        <div className="sk-part">Part B · Your version of this job</div>
+        <Blk icon={Quote} title={`${N()} · Your story for this role`} tone="ans">
           <p>“<Blanks text={ai?.story || r.pitch} />”</p>
           {r.numbers?.length > 0 && <div className="cs-nums">{r.numbers.map((n) => <span key={n}>{n}</span>)}</div>}
           <p className="small muted" style={{ margin: "6px 0" }}>Built from your own lines. Learn it, then say it in your own words in under a minute. Change anything that isn't exactly true.</p>
           <div className="row wrap" style={{ gap: 6 }}><Hear text={(ai?.story || r.pitch).replace(/[[\]]/g, "")} label="Hear my story" /></div>
         </Blk>
-        <Blk icon={MessageCircleQuestion} title={`3 · Questions to expect — tap to see your answer`} tone="ask">
+        <Blk icon={MessageCircleQuestion} title={`${N()} · Questions to expect — tap to see your answer`} tone="ask">
           {(ai?.questions || []).map((a, i) => <QA key={a.q} n={i + 1} q={a.q} why={a.why} answer={a.answer} />)}
           {r.asks.filter((a) => !ai?.questions || /gap|change|leav|looking|short|move/i.test(a.q)).map((a, i) => <QA key={a.q} n={(ai?.questions?.length || 0) + i + 1} q={a.q} how={a.how} />)}
         </Blk>
-        {r.bullets.length > 0 && <Blk icon={ListOrdered} title="4 · What you wrote, line by line">
+        {r.bullets.length > 0 && <Blk icon={ListOrdered} title={`${N()} · What you wrote, line by line — tap each to learn it`}>
           {r.bullets.map((b, i) => (
-            <details key={i} className="cs-bline"><summary><Quote size={14} /><span className="grow">{b.text}</span><ChevronDown size={16} className="faint" /></summary><LineLesson l={b} ai={aiLine(b, i)} /></details>
+            <details key={i} className="cs-bline"><summary><Quote size={14} /><span className="grow">{b.text}</span><ChevronDown size={16} className="faint" /></summary><LineLesson l={{ ...b, key: `${r.key}-b${i}` }} ai={aiLine(b, i)} section="experience" /></details>
           ))}
         </Blk>}
-        {r.skills.length > 0 && <Blk icon={Sparkles} title="5 · Skills this role proves — tap to learn each">
+        {r.skills.length > 0 && <Blk icon={Sparkles} title={`${N()} · Skills this role proves — tap to learn each`}>
           <div className="chips">{r.skills.map((s) => <button key={s} className="chip cs-chipbtn" onClick={() => goSkill(s)}>{s} <ArrowRight size={12} /></button>)}</div>
         </Blk>}
         <div className="row wrap cs-actions"><Got iv={iv} k={r.key} label="I can talk about this role" /><AskAi text={`Teach me this job from my CV in simple words, and how to talk about it in an interview:\n${r.title}\n${r.bullets.map((b) => `- ${b.text}`).join("\n")}`} /></div>
@@ -99,7 +129,7 @@ const CATS = [["domain", "Your field"], ["ai", "AI-training skills"], ["tech", "
 function Quiz({ quiz, k, ex }) {
   const [pick, setPick] = useState({});
   return quiz.map((x, i) => {
-    const show = pick[i] != null, why = ex?.[i];
+    const show = pick[i] != null, why = ex?.[i] || x.ex;
     return (
       <div key={`${k}-${i}`} className="cs-quiz">
         <b className="small">{i + 1}. {x.q}</b>
@@ -121,11 +151,11 @@ function Quiz({ quiz, k, ex }) {
     );
   });
 }
-function TryIt({ t }) {
+function TryIt({ t, blanks }) {
   const [open, setOpen] = useState(false);
   return <><p style={{ marginTop: 0 }}><b>Your turn:</b> {t.task}</p>
     <p className="small muted">Think of your answer first (say it out loud or write it down), then check.</p>
-    {open ? <div className="sk-try-ans"><CheckCircle2 size={15} /><span>{t.answer}</span></div>
+    {open ? <div className="sk-try-ans"><CheckCircle2 size={15} /><span>{blanks ? <>“<Blanks text={t.answer} />” <span className="small muted">— fill the highlighted parts with your real details.</span></> : t.answer}</span></div>
       : <button className="btn sm" onClick={() => setOpen(true)}><Eye size={15} /> Show the answer</button>}</>;
 }
 function SkillLesson({ s, iv, onNext, hasNext, ai }) {
@@ -558,14 +588,14 @@ export default function CvStudy({ iv, next }) {
       </div>}
 
       {tab === "lines" && <div className="stack">
-        <p className="small muted cs-lead">Every line of your CV, top to bottom. Tap a line to see what it means, the questions it invites, an answer you can use, and what to prepare.</p>
+        <p className="small muted cs-lead">Every line of your CV, top to bottom. Tap a line to learn it: what it means in plain words, what each part tells a recruiter, the words to know, the questions it invites, an answer to try, mistakes to avoid and a quick check.</p>
         {study.lines.map((sec) => (
           <section key={sec.key} className="card cs-sec">
             <h3>{sec.title}</h3>{sec.note && <p className="small muted">{sec.note}</p>}
             <ol className="cs-lines">{sec.lines.map((l) => (
               <li key={l.key}><details>
                 <summary>{isOk(iv, l.key) ? <CheckCircle2 size={16} className="lp-ok" /> : <Circle size={16} className="faint" />}<span className="grow">{l.text}</span><ChevronDown size={16} className="faint" /></summary>
-                <LineLesson l={l} />
+                <LineLesson l={l} section={sec.key} />
                 <div className="row wrap cs-actions"><Got iv={iv} k={l.key} label="I understand this line" /><Hear text={`${l.meaning} ${(l.asks || []).join(" ")}`} /><AskAi text={`Explain this line from my CV simply, and how I should talk about it in an interview: "${l.text}"`} /></div>
               </details></li>
             ))}</ol>
