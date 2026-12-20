@@ -14,7 +14,10 @@ import LessonVideo from "../components/visual/LessonVideo.jsx";
 import LessonPhoto from "../components/visual/LessonPhoto.jsx";
 import SimpleExample from "../components/visual/SimpleExample.jsx";
 import { teachSlides, lessonSlides, deepSlides } from "../visual/slides.js";
-import { matchTheme } from "../visual/themes.js";
+import { matchTheme, THEMES } from "../visual/themes.js";
+// A skill whose title matches a broader photo set than the one that fits best.
+const PHOTO_THEME = { "image-video-evaluation": "video" };
+const photoTheme = (s) => THEMES.find((t) => t.id === PHOTO_THEME[s.id]) || matchTheme(s.title, s.summary);
 import { useLocks } from "../lib/useLocks.js";
 import { ContinueCard } from "./Program.jsx";
 import Locked, { NextStep } from "../components/Locked.jsx";
@@ -206,7 +209,7 @@ export default function Skill({ id }) {
       {tab === "read" && <section className="lz-pane">
         {DEEP[skill.id] ? (
           <>
-            <DeepLesson lesson={DEEP[skill.id]} diagram={DIAGRAMS[skill.id]} illus={skill.blocks.find((b) => b.t === "illus")} />
+            <DeepLesson lesson={DEEP[skill.id]} diagram={DIAGRAMS[skill.id]} illus={skill.blocks.find((b) => b.t === "illus")} photo={photoTheme(skill)} />
             <details className="dl-extra" open={skill.blocks.some((b) => b.t === "code" || b.t === "flow")}>
               <summary>{skill.blocks.some((b) => b.t === "code") ? "Runnable examples and extra notes" : "Extra notes (the short version)"}</summary>
               <div className="lesson-body"><Sections skill={skill} plain /></div>

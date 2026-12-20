@@ -1,10 +1,11 @@
 import Illustration from "./Illustrations.jsx";
-// The full lesson for an AI skill: one clear structure for every lesson, with diagrams instead of photos.
+// The full lesson for an AI skill: one clear structure for every lesson, with diagrams and one real photo of the work.
 // Content lives in src/data/deep/*.js. Shape of a lesson:
 //   what, why[], terms[[term, meaning]], steps[[title, detail]], example{title, task, parts[[label, text]], scores[[dimension, 1-5, reason]], verdict, explain},
 //   compare{title, weak, strong, why}, mistakes[[mistake, fix]], tips[[tag, tip]], tryIt{task, context, model, points[]}, cheat[], recap[]
 import { useState } from "react";
 import Diagram from "./Diagram.jsx";
+import LessonPhoto from "./visual/LessonPhoto.jsx";
 import { Lightbulb, Briefcase, BookA, ListOrdered, FlaskConical, Scale, AlertTriangle, Sparkles, PencilLine, ClipboardList, Flag, Check, X, Eye, Copy, ArrowRight } from "lucide-react";
 
 const SECTIONS = [["dl-what", "Plain English"], ["dl-terms", "Key words"], ["dl-steps", "Method"], ["dl-example", "Worked example"], ["dl-compare", "Weak vs strong"], ["dl-mistakes", "Mistakes"], ["dl-tips", "Pro tips"], ["dl-try", "Try it"], ["dl-cheat", "Cheat sheet"]];
@@ -69,7 +70,7 @@ function TryIt({ t }) {
   );
 }
 
-export default function DeepLesson({ lesson: L, diagram, illus }) {
+export default function DeepLesson({ lesson: L, diagram, illus, photo }) {
   const [copied, setCopied] = useState(false);
   let n = 0;
   const has = { "dl-what": 1, "dl-terms": L.terms?.length, "dl-steps": L.steps?.length, "dl-example": L.example, "dl-compare": L.compare, "dl-mistakes": L.mistakes?.length, "dl-tips": L.tips?.length, "dl-try": L.tryIt, "dl-cheat": L.cheat?.length };
@@ -94,6 +95,7 @@ export default function DeepLesson({ lesson: L, diagram, illus }) {
 
       {L.steps?.length > 0 && (
         <Sec id="dl-steps" n={++n} icon={ListOrdered} title="The method, step by step" tone="practice">
+          {photo && <LessonPhoto theme={photo} title={photo.label} seed={L.what?.slice(0, 40)} height={180} />}
           <StepsDiagram steps={L.steps} />
         </Sec>
       )}

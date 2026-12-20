@@ -20,7 +20,8 @@ export const TESTS = [
   { id: "expert", title: "Subject-matter expert", icon: "GraduationCap", level: "Expert", minutes: 12, count: 12, blurb: "Expert judgement: checking facts in your field and grading answers with evidence.", src: () => [...partQs("expertise"), ...coreQs(26, 26), ...coreQs(14, 14)] },
   { id: "data", optional: true, title: "Data, spreadsheets & SQL", icon: "BarChart3", level: "Technical (optional)", minutes: 12, count: 12, blurb: "Spreadsheets, basic statistics, SQL and data quality.", src: () => [...partQs("data", "py-sql"), ...coreQs(21, 22), ...coreQs(25, 25)] },
   { id: "safety", title: "Safety, bias & professionalism", icon: "ShieldCheck", level: "Core", minutes: 10, count: 12, blurb: "Bias and safety awareness, privacy, honesty and how professionals work on platforms.", src: () => [...partQs("professional"), ...coreQs(15, 15), ...coreQs(10, 10), ...coreQs(30, 30)] },
-  { id: "full", title: "Full mock platform assessment", icon: "Trophy", level: "Final", minutes: 30, count: 30, blurb: "A long mixed test across every area, like a full platform screening. Do this last.", src: () => [...coreQs(1, 30), ...partQs("annotation", "evaluation", "writing", "expertise", "professional")] },
+  { id: "specialist", title: "Audio, images, agents & safety", icon: "Sparkles", level: "Specialist", minutes: 12, count: 12, blurb: "Transcription, AI image and video checks, agent traces, search relevance, moderation and conversation writing.", src: () => [...partQs("specialist"), ...coreQs(3, 4)] },
+  { id: "full", title: "Full mock platform assessment", icon: "Trophy", level: "Final", minutes: 30, count: 30, blurb: "A long mixed test across every area, like a full platform screening. Do this last.", src: () => [...coreQs(1, 30), ...partQs("annotation", "evaluation", "writing", "expertise", "professional", "specialist")] },
 ];
 export const testById = Object.fromEntries(TESTS.map((t) => [t.id, t]));
 export const PASS = 0.7;

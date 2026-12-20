@@ -732,5 +732,105 @@ export const PHOTOS = {
    "https://creativecommons.org/licenses/by/2.0/",
    "https://commons.wikimedia.org/wiki/File%3AChildren%27s_learner_typing_on_the_laptop_keyboard_closeup.jpg"
   ]
+ ],
+ "video": [
+  [
+   "t-video-0.webp",
+   "Filming with a handheld camera stabilizer",
+   "Z22",
+   "CC BY-SA 4.0",
+   "https://creativecommons.org/licenses/by-sa/4.0/",
+   "https://commons.wikimedia.org/wiki/File%3AFilming_with_handheld_camera_stabilizer.jpg"
+  ],
+  [
+   "t-video-1.webp",
+   "News camera operator filming",
+   "Tony Webster",
+   "CC BY 2.0",
+   "https://creativecommons.org/licenses/by/2.0/",
+   "https://commons.wikimedia.org/wiki/File%3APhotojournalist_-_News_Camera_Operator_%2847967268247%29.jpg"
+  ]
+ ],
+ "agent": [
+  [
+   "t-agent-0.webp",
+   "UBTECH Alpha 1PRO humanoid robot",
+   "Kartverket",
+   "CC BY 2.0",
+   "https://creativecommons.org/licenses/by/2.0/",
+   "https://commons.wikimedia.org/wiki/File%3AUBTECH_Alpha_1PRO_Humanoid_Robot_-_hack4no_2016.jpg"
+  ],
+  [
+   "t-agent-1.webp",
+   "Humanoid robot at an international exhibition",
+   "Om Umekar",
+   "CC BY-SA 4.0",
+   "https://creativecommons.org/licenses/by-sa/4.0/",
+   "https://commons.wikimedia.org/wiki/File%3AHumanoid_Robot_at_International_Exhibitions.jpg"
+  ]
+ ],
+ "search": [
+  [
+   "t-search-0.webp",
+   "Laptop showing a Google search",
+   "Panelxf",
+   "CC0",
+   "https://creativecommons.org/publicdomain/zero/1.0/",
+   "https://commons.wikimedia.org/wiki/File%3ALaptop_Google_Search.jpg"
+  ],
+  [
+   "t-search-1.webp",
+   "A search engine results page",
+   "Paradoksman",
+   "CC BY-SA 4.0",
+   "https://creativecommons.org/licenses/by-sa/4.0/",
+   "https://commons.wikimedia.org/wiki/File%3AGoogle_SERP.jpg"
+  ]
+ ],
+ "moderation": [
+  [
+   "t-moderation-0.webp",
+   "Call center workers at their desks",
+   "Carlos Ebert",
+   "CC BY 2.0",
+   "https://creativecommons.org/licenses/by/2.0/",
+   "https://commons.wikimedia.org/wiki/File%3ACall_center_%288301477546%29.jpg"
+  ],
+  [
+   "t-moderation-1.webp",
+   "Call center team helping customers",
+   "Maciej Wargin",
+   "CC BY-SA 4.0",
+   "https://creativecommons.org/licenses/by-sa/4.0/",
+   "https://commons.wikimedia.org/wiki/File%3ACall_center_oponeo.jpg"
+  ]
+ ],
+ "chat": [
+  [
+   "t-chat-0.webp",
+   "Smartphone with the ChatGPT app and a laptop",
+   "focusonmore.com",
+   "CC BY 2.0",
+   "https://creativecommons.org/licenses/by/2.0/",
+   "https://commons.wikimedia.org/wiki/File%3ASmartphone_with_ChatGPT_app_and_laptop_%2852917381683%29.jpg"
+  ],
+  [
+   "t-chat-1.webp",
+   "Person typing on a laptop on a couch",
+   "Shixart1985",
+   "CC BY 2.0",
+   "https://creativecommons.org/licenses/by/2.0/",
+   "https://commons.wikimedia.org/wiki/File%3APerson_using_a_laptop_while_holding_a_telephone_receiver.jpg"
+  ]
+ ],
+ "audio": [
+  [
+   "t-audio-0.webp",
+   "Headphones on a studio microphone",
+   "WillSpirit SBLN willspirit",
+   "CC0",
+   "https://creativecommons.org/publicdomain/zero/1.0/",
+   "https://commons.wikimedia.org/wiki/File%3AHeadphone_Microphone_Madrid_%28Unsplash%29.jpg"
+  ]
  ]
 };

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import NextStep from "../components/NextStep.jsx";
 import PageHero from "../components/PageHero.jsx";
-import { Star, Scale, Tags, PenLine, Code2, GraduationCap, BarChart3, ShieldCheck, Trophy, Clock, ListChecks, Play, CheckCircle2, ArrowRight, Route, Award, Flag, Lock } from "lucide-react";
+import { Star, Scale, Tags, PenLine, Code2, GraduationCap, BarChart3, ShieldCheck, Trophy, Sparkles, Clock, ListChecks, Play, CheckCircle2, ArrowRight, Route, Award, Flag, Lock } from "lucide-react";
 import { TESTS, makeTest, PASS } from "../assess/tests.js";
 import { COURSES } from "../data/catalog.js";
 import { CORE } from "../core/index.js";
@@ -13,7 +13,7 @@ import PartIcon from "../components/PartIcon.jsx";
 import Generalist from "./Generalist.jsx";
 import { useAuth } from "../lib/auth.js";
 
-const ICONS = { Star, Scale, Tags, PenLine, Code2, GraduationCap, BarChart3, ShieldCheck, Trophy };
+const ICONS = { Star, Scale, Tags, PenLine, Code2, GraduationCap, BarChart3, ShieldCheck, Trophy, Sparkles };
 const pct = (x) => Math.round((x || 0) * 100);
 
 function TestCard({ t, st, start, n, locked }) {

@@ -8,8 +8,9 @@ function pick(list, seed = "") {
   return list[h % list.length];
 }
 // New themes reuse the closest photo set until they get their own.
+// Themes with a single photo also borrow from the closest set so lessons vary.
 const PHOTO_ALIAS = { audio: "language", video: "image", agent: "automation", search: "factcheck", moderation: "safety", chat: "writing" };
-export const photoFor = (theme, seed) => { const l = PHOTOS[theme?.id] || PHOTOS[PHOTO_ALIAS[theme?.id]] || PHOTOS.default; return l?.length ? pick(l, seed || theme?.id || "") : null; };
+export const photoFor = (theme, seed) => { const own = PHOTOS[theme?.id] || [], alias = PHOTOS[PHOTO_ALIAS[theme?.id]] || []; const l = own.length >= 2 ? own : own.length ? [...own, ...alias.slice(0, 1)] : alias.length ? alias : PHOTOS.default; return l?.length ? pick(l, seed || theme?.id || "") : null; };
 
 export default function LessonPhoto({ theme, seed, title, height, compact, ratio }) {
   const p = photoFor(theme, seed || title);

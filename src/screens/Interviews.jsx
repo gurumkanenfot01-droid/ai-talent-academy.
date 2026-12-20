@@ -1,5 +1,5 @@
 // Interviews hub: ways to practise, interviews by domain and by platform, a question bank and tips.
-import { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3, Briefcase, Mic, MessagesSquare, Building2, ArrowRight, ArrowLeft, Volume2, Lightbulb, CheckCircle2, ListChecks, Star } from "lucide-react";
+import { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3, Headphones, Briefcase, Mic, MessagesSquare, Building2, ArrowRight, ArrowLeft, Volume2, Lightbulb, CheckCircle2, ListChecks, Star } from "lucide-react";
 import NextStep from "../components/NextStep.jsx";
 import PageHero from "../components/PageHero.jsx";
 import { ROLES, DOMAINS, PLATFORM_ROLES, roleById } from "../interview/roles.js";
@@ -17,7 +17,7 @@ import { Playbook } from "./CareerKit.jsx";
 import { Video } from "lucide-react";
 import { MyCvCard } from "./MyCv.jsx";
 
-const ICONS = { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3 };
+const ICONS = { Stethoscope, Scale, Landmark, Atom, Languages, PenLine, GraduationCap, BarChart3, Headphones };
 const KIND = { intro: "Introduction", story: "Experience (STAR)", knowledge: "Knowledge", scenario: "Scenario", motivation: "Motivation" };
 
 function practise(role) {
