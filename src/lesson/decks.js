@@ -1,3 +1,4 @@
+import { rankWhyFor, rankSummaryFor } from "../data/rankWhy.js";
 import { whyEachFor } from "../data/choiceWhy.js";
 // Turn lessons into card-by-card "decks": short content cards, quick checks in between,
 // and a final quiz. Used by the focused lesson player.
@@ -24,7 +25,7 @@ export function lessonQuestions(skill) {
     });
     else if (t.type === "rank" && t.order?.length) {
       const ids = Object.keys(t.items);
-      out.push({ id: `${t.id}~best`, q: `${plain(t.q)} Which one is best?`, context: t.context, options: ids.map((k) => `${k}: ${t.items[k]}`), answer: ids.indexOf(t.order[0]), why: t.why });
+      out.push({ id: `${t.id}~best`, q: `${plain(t.q)} Which one is best?`, context: t.context, options: ids.map((k) => `${k}: ${t.items[k]}`), answer: ids.indexOf(t.order[0]), why: rankSummaryFor(t), whyEach: rankWhyFor(t) ? ids.map((k) => rankWhyFor(t)[k]) : undefined });
     }
   }
   return out.filter((q) => q.answer >= 0 && q.options?.length >= 2);

@@ -1491,3 +1491,13 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -20px rgba(3
 .opt-why.bad { border-left-color: #DC2626; background: color-mix(in srgb, #DC2626 9%, var(--surface)); }
 .lp-rev-all summary { cursor: pointer; color: var(--brand); font-weight: 600; }
 .lp-rev-all ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+
+/* Rank tasks: why each item sits where it does */
+.rank-why { margin: 10px 0; display: grid; gap: 8px; }
+.rank-why-h { font-weight: 700; }
+.rank-why ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: rw; }
+.rank-why li { counter-increment: rw; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); border-left: 4px solid var(--ok); background: color-mix(in srgb, var(--ok) 7%, var(--surface)); }
+.rank-why li.bad { border-left-color: var(--c-amber, #f59e0b); background: color-mix(in srgb, #f59e0b 8%, var(--surface)); }
+.rank-why-top { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; color: var(--muted, inherit); }
+.rank-why-top::before { content: counter(rw); font-weight: 800; min-width: 1.2em; }
+.rank-why li p { margin: 6px 0 0; line-height: 1.5; }

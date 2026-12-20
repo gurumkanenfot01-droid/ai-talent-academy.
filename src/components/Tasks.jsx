@@ -1,3 +1,4 @@
+import { rankWhyFor, rankSummaryFor } from "../data/rankWhy.js";
 import { useState } from "react";
 import { whyEachFor } from "../data/choiceWhy.js";
 import { CheckCircle2, XCircle, ArrowUp, ArrowDown, RotateCcw, Lightbulb, Eye, Play } from "lucide-react";
@@ -118,6 +119,7 @@ export function RankTask({ task, onResult }) {
     setOrder(o);
   };
   const score = pairScore(order, task.order);
+  const notes = rankWhyFor(task);
   return (
     <>
       <Context text={task.context} />
@@ -141,9 +143,27 @@ export function RankTask({ task, onResult }) {
         <button className="btn primary" onClick={() => { setChecked(true); onResult(score); }}>Submit ranking</button>
       ) : (
         <>
-          <Feedback ok={score === 1} partial={score >= 0.5} why={task.why}>
+          <Feedback ok={score === 1} partial={score >= 0.5} why={notes ? null : rankSummaryFor(task)}>
             <strong>{score === 1 ? "Perfect ranking!" : `Agreement ${pct(score)}.`}</strong> Expert order: {task.order.join(" > ")}
           </Feedback>
+          {notes && (
+            <div className="rank-why">
+              <div className="rank-why-h">Why each one goes where it does</div>
+              <ol>
+                {task.order.map((id, k) => {
+                  const mine = order.indexOf(id);
+                  return (
+                    <li key={id} className={mine === k ? "ok" : "bad"}>
+                      <div className="rank-why-top"><span className="rank-id">{id}</span><span className="grow"><Rich text={task.items[id]} /></span></div>
+                      <p><Rich text={notes[id]} /></p>
+                      <p className="faint small">{mine === k ? `✓ You also put this at number ${k + 1}.` : `You put this at number ${mine + 1}; the expert puts it at number ${k + 1}.`}</p>
+                    </li>
+                  );
+                })}
+              </ol>
+              {rankSummaryFor(task) && <p className="small"><strong>In short:</strong> <Rich text={rankSummaryFor(task)} /></p>}
+            </div>
+          )}
           <button className="btn sm ghost" onClick={() => setChecked(false)}><RotateCcw size={14} /> Try again</button>
         </>
       )}
