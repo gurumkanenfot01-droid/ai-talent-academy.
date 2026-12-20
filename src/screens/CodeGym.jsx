@@ -78,7 +78,7 @@ export function SkillPractice() {
   const parts = useMemo(() => PARTS.map((p) => ({ p, skills: p.skills.map((s) => ({ s, r: skillResult(s, st) })) })), [st]);
   return (
     <div className="stack">
-      <p className="muted small" style={{ margin: 0 }}>Each of the 40 skills has its own practice tasks (choose, label, rank, rate, write, code) plus extra practice. Tap a skill to open its practice straight away.</p>
+      <p className="muted small" style={{ margin: 0 }}>Each of the {SKILLS.length} skills has its own practice tasks (choose, label, rank, rate, write, code) plus extra practice. Tap a skill to open its practice straight away.</p>
       {parts.map(({ p, skills }) => (
         <section key={p.id} className="card sp-part">
           <div className="row"><ListChecks size={18} color="var(--practice)" /><b className="grow">Part {p.number}: {p.title}</b><span className="small faint">{skills.filter((x) => x.r.passed).length}/{skills.length} passed</span></div>

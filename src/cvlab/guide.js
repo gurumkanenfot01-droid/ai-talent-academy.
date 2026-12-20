@@ -28,7 +28,7 @@ export const CV_SECTIONS = [
   { title: "Projects, certifications & training", why: "Especially useful if you have little formal work experience.",
     include: ["Academic or personal projects with one result line", "Online courses and certificates (including this academy's)", "Workshops or technical training"],
     avoid: ["Certificates you haven't finished"],
-    example: "AI Platform Skills certificate — AI Talent Academy (2026): 40 modules, including rubric grading and fact-checking." },
+    example: "AI Platform Skills certificate — AI Talent Academy (2026): 46 modules, including rubric grading and fact-checking." },
 ];
 
 // Hard skills by background (what to highlight for your field).

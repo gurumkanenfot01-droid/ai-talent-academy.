@@ -206,7 +206,7 @@ export default function Skill({ id }) {
       {tab === "read" && <section className="lz-pane">
         {DEEP[skill.id] ? (
           <>
-            <DeepLesson lesson={DEEP[skill.id]} diagram={DIAGRAMS[skill.id]} />
+            <DeepLesson lesson={DEEP[skill.id]} diagram={DIAGRAMS[skill.id]} illus={skill.blocks.find((b) => b.t === "illus")} />
             <details className="dl-extra" open={skill.blocks.some((b) => b.t === "code" || b.t === "flow")}>
               <summary>{skill.blocks.some((b) => b.t === "code") ? "Runnable examples and extra notes" : "Extra notes (the short version)"}</summary>
               <div className="lesson-body"><Sections skill={skill} plain /></div>

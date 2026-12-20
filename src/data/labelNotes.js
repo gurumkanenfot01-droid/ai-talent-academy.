@@ -198,7 +198,7 @@ export const SET_DEFS = {
 // Explanation for one item: why the correct label fits, and why each other label doesn't.
 export function explainItem(task, k) {
   const it = task.items[k];
-  const note = ITEM_NOTES[task.id]?.[k];
+  const note = ITEM_NOTES[task.id]?.[k] || (it.note ? (typeof it.note === "string" ? { why: it.note } : it.note) : null);
   const defs = SET_DEFS[task.labels.join("|")] || {};
   const why = note?.why || (defs[it.answer] ? `${it.answer}: ${defs[it.answer]}` : null);
   const not = task.labels.filter((l) => l !== it.answer).map((l) => [l, note?.not?.[l] || (defs[l] ? `${l} means: ${defs[l]}` : null)]).filter(([, t]) => t);

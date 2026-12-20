@@ -19,7 +19,7 @@ export const rank = (q, items, order, why, context) => ({ type: "rank", q, items
 // ok: [lowest, highest] acceptable score on a 1-5 scale
 export const rate = (q, ok, why, context, scale = "1 = very poor · 5 = excellent") => ({ type: "rate", q, ok, why, context, scale });
 // items: [[text, correctLabel], ...]
-export const label = (q, labels, items, why) => ({ type: "label", q, labels, items: items.map(([text, answer]) => ({ text, answer })), why });
+export const label = (q, labels, items, why) => ({ type: "label", q, labels, items: items.map(([text, answer, note]) => (note ? { text, answer, note } : { text, answer })), why });
 // free writing, self-checked against a model answer and key points
 export const written = (q, model, points, context) => ({ type: "written", q, model, points, context });
 export const codeTask = (o) => ({ type: "code", ...o });

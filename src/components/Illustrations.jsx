@@ -414,6 +414,134 @@ const SCENES = {
       </>
     ),
   },
+  transcription: {
+    title: "From sound to transcript",
+    caption: "The recording is turned into text **chunk by chunk**: listen, type exactly what was said, label each speaker and tag anything you truly can't hear.",
+    draw: () => (
+      <>
+        <rect x="16" y="20" width="200" height="200" rx="16" fill={MINT} stroke={NAVY} strokeWidth="2.5" />
+        <Label x="116" y="44" size="13" weight="700">Audio</Label>
+        {Array.from({ length: 22 }, (_, k) => { const hgt = 10 + Math.abs(Math.sin(k * 1.7)) * 46 + (k % 5) * 3; return <rect key={k} x={32 + k * 8} y={110 - hgt / 2} width="5" height={hgt} rx="2" fill={k > 13 && k < 17 ? CORAL : TEAL} />; })}
+        <Label x="116" y="160" size="11" weight="400">play 5–10 s · pause · type</Label>
+        <rect x="70" y="174" width="92" height="30" rx="15" fill="#fff" stroke={NAVY} strokeWidth="2" />
+        <path d="M100 181 L100 197 L113 189 Z" fill={NAVY} />
+        <rect x="122" y="182" width="5" height="14" fill={NAVY} /><rect x="131" y="182" width="5" height="14" fill={NAVY} />
+        <Arrow d="M222 120 L262 120" />
+        <rect x="270" y="20" width="214" height="200" rx="16" fill={PAPER} stroke={NAVY} strokeWidth="2.5" />
+        <Label x="377" y="44" size="13" weight="700">Transcript</Label>
+        <Label x="284" y="76" size="12" anchor="start" fill={TEAL}>Speaker 1:</Label>
+        <Label x="284" y="94" size="12" anchor="start" weight="400">Did the parcel arrive?</Label>
+        <Label x="284" y="124" size="12" anchor="start" fill={CORAL}>Speaker 2:</Label>
+        <Label x="284" y="142" size="12" anchor="start" weight="400">Yes, this morning, but</Label>
+        <Label x="284" y="160" size="12" anchor="start" weight="400">one box was <tspan fill={CORAL} fontWeight="700">[inaudible]</tspan></Label>
+        <Label x="377" y="200" size="11" weight="400">new speaker → new line</Label>
+      </>
+    ),
+  },
+  imagecheck: {
+    title: "Checking an AI-made picture",
+    caption: "Prompt: **\"two yellow balloons\"**. Tick each part of the prompt, then zoom in for glitches. Here the AI drew **three** balloons and a hand with **six fingers**.",
+    draw: () => (
+      <>
+        <rect x="16" y="16" width="250" height="208" rx="14" fill={SKY} stroke={NAVY} strokeWidth="2.5" />
+        <rect x="16" y="170" width="250" height="54" rx="0" fill="#9BD39B" />
+        {[[70, 60], [110, 48], [150, 66]].map(([x, y], k) => <g key={k}><line x1={x} y1={y + 26} x2="118" y2="150" stroke={NAVY} strokeWidth="1.5" /><ellipse cx={x} cy={y} rx="20" ry="25" fill={SUN} stroke={NAVY} strokeWidth="2.5" /></g>)}
+        <circle cx="118" cy="150" r="12" fill="#F4C7A1" stroke={NAVY} strokeWidth="2.5" />
+        {[0, 1, 2, 3, 4, 5].map((k) => <line key={k} x1={110 + k * 3} y1="140" x2={106 + k * 4} y2="128" stroke={NAVY} strokeWidth="2" strokeLinecap="round" />)}
+        <circle cx="118" cy="140" r="26" fill="none" stroke={CORAL} strokeWidth="3" strokeDasharray="6 5" />
+        <circle cx="110" cy="58" r="66" fill="none" stroke={CORAL} strokeWidth="3" strokeDasharray="6 5" opacity=".9" />
+        <rect x="282" y="16" width="202" height="208" rx="14" fill="#fff" stroke={NAVY} strokeWidth="2.5" />
+        <Label x="383" y="42" size="13" weight="700">Checklist</Label>
+        {[["Balloons are yellow", true], ["Exactly two balloons", false], ["In a park", true], ["Hand looks normal", false], ["No garbled text", true]].map(([t, ok], k) => (
+          <g key={k} transform={`translate(296 ${66 + k * 32})`}>
+            <circle cx="10" cy="-4" r="10" fill={ok ? "#7BD389" : CORAL} stroke={NAVY} strokeWidth="2" />
+            <Label x="10" y="0" size="12" weight="700" fill="#fff">{ok ? "✓" : "✗"}</Label>
+            <Label x="28" y="0" size="12" anchor="start" weight="400">{t}</Label>
+          </g>
+        ))}
+      </>
+    ),
+  },
+  agenttrace: {
+    title: "Reading an AI agent's trajectory",
+    caption: "An agent **acts** step by step. Check every tool call: right tool, right **arguments**, and does the final answer match what the tools really returned?",
+    draw: () => (
+      <>
+        {[["Goal", "Book table for 4", MINT, true], ["search()", "Ikeja, 7pm, 4 ✓", SKY, true], ["book()", "people = 2 ✗", "#FFD6CC", false], ["Answer", "\"Booked for 4!\" ✗", "#FFD6CC", false]].map(([a, b, c, ok], k) => (
+          <g key={k} transform={`translate(${14 + k * 122} 70)`}>
+            <rect width="108" height="86" rx="14" fill={c} stroke={ok ? NAVY : CORAL} strokeWidth={ok ? 2.5 : 3.5} />
+            <Label x="54" y="30" size="14" weight="700" mono>{a}</Label>
+            <Label x="54" y="58" size="11" weight="400">{b}</Label>
+            {k < 3 && <Arrow d="M110 43 L120 43" />}
+          </g>
+        ))}
+        <Label x="250" y="40" size="13" weight="700">User → tools → final answer</Label>
+        <Bubble x={250} y={170} w={234} lines={["The tool booked 2, but the agent", "told the user 4: a serious failure."]} />
+        <PipFigure x={120} y={195} s={0.38} mood="think" />
+      </>
+    ),
+  },
+  searchrate: {
+    title: "Rating search results",
+    caption: "First decide the user's **intent**, then rate how well each result meets it. Official, trustworthy pages win; scams and wrong places fail.",
+    draw: () => (
+      <>
+        <rect x="16" y="16" width="468" height="40" rx="20" fill="#fff" stroke={NAVY} strokeWidth="2.5" />
+        <circle cx="42" cy="36" r="8" fill="none" stroke={NAVY} strokeWidth="2.5" /><line x1="48" y1="42" x2="55" y2="49" stroke={NAVY} strokeWidth="2.5" />
+        <Label x="66" y="41" size="14" anchor="start" weight="400">JAMB result checker</Label>
+        <Label x="470" y="41" size="11" anchor="end" fill={TEAL}>Intent: Website / Do</Label>
+        {[["Official JAMB portal", "Fully meets", "#7BD389", 5], ["Blog: how to check (links to portal)", "Moderately meets", SUN, 3], ["Pay ₦2,000 to check faster!", "Fails to meet", CORAL, 1]].map(([t, r, c, n], k) => (
+          <g key={k} transform={`translate(16 ${72 + k * 54})`}>
+            <rect width="468" height="44" rx="10" fill="#fff" stroke={NAVY} strokeWidth="2" />
+            <Label x="14" y="27" size="12" anchor="start" weight="400">{t}</Label>
+            <rect x="300" y="9" width="156" height="26" rx="13" fill={c} stroke={NAVY} strokeWidth="2" />
+            <Label x="378" y="27" size="12" weight="700">{r} · {n}/5</Label>
+          </g>
+        ))}
+      </>
+    ),
+  },
+  moderation: {
+    title: "A moderation decision",
+    caption: "Read the **context**, find the **policy**, check the **exceptions** (news, education, warnings), then choose: allow, remove or escalate.",
+    draw: () => (
+      <>
+        <rect x="16" y="24" width="210" height="190" rx="14" fill="#fff" stroke={NAVY} strokeWidth="2.5" />
+        <circle cx="40" cy="50" r="12" fill={LILAC} stroke={NAVY} strokeWidth="2" />
+        <Label x="60" y="55" size="12" anchor="start" weight="700">@ada_lagos</Label>
+        <Label x="30" y="88" size="12" anchor="start" weight="400">Beware! This "recruitment"</Label>
+        <Label x="30" y="106" size="12" anchor="start" weight="400">page asks for a ₦20,000</Label>
+        <Label x="30" y="124" size="12" anchor="start" weight="400">"processing fee". It's a</Label>
+        <Label x="30" y="142" size="12" anchor="start" weight="400">scam. Don't pay!</Label>
+        <rect x="30" y="166" width="90" height="26" rx="13" fill={SUN} stroke={NAVY} strokeWidth="2" />
+        <Label x="75" y="184" size="11" weight="700">mentions: scam</Label>
+        <Arrow d="M232 120 L262 120" />
+        {[["Context", "a warning to others", MINT], ["Policy", "Scams & fraud", SKY], ["Exception", "warnings are allowed", LILAC]].map(([a, b, c], k) => (
+          <g key={k} transform={`translate(270 ${24 + k * 50})`}>
+            <rect width="214" height="40" rx="10" fill={c} stroke={NAVY} strokeWidth="2" />
+            <Label x="12" y="25" size="12" anchor="start" weight="700">{a}:</Label>
+            <Label x="86" y="25" size="12" anchor="start" weight="400">{b}</Label>
+          </g>
+        ))}
+        <rect x="320" y="178" width="114" height="38" rx="19" fill="#7BD389" stroke={NAVY} strokeWidth="2.5" />
+        <Label x="377" y="203" size="15" weight="800">ALLOW ✓</Label>
+      </>
+    ),
+  },
+  conversation: {
+    title: "A multi-turn training conversation",
+    caption: "In each reply the AI must remember **every earlier rule**. Here it keeps the ₦200k budget and Ibadan, and adds the new rule: **weekends only**.",
+    draw: () => (
+      <>
+        <Bubble x={16} y={12} w={250} lines={["i want a small business,", "₦200k, in Ibadan"]} />
+        <Bubble x={226} y={74} w={258} lines={["3 ideas under ₦200k in Ibadan.", "Products or services?"]} tail="right" />
+        <Bubble x={16} y={140} w={200} lines={["services. weekends only"]} />
+        <Bubble x={226} y={170} w={258} lines={["Weekend services, ₦200k, Ibadan ✓"]} tail="right" />
+        <Label x="476" y="160" size="11" anchor="end" fill={TEAL}>AI</Label>
+        <Label x="20" y="134" size="11" anchor="start" fill={CORAL}>User</Label>
+      </>
+    ),
+  },
 };
 
 export const ILLUSTRATIONS = Object.keys(SCENES);

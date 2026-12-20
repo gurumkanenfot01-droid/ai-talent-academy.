@@ -65,6 +65,7 @@ function subjectCourses(id, st) {
     { title: "Core AI-training work", text: "The work platforms pay for most. Start with these two.", courses: ["annotation", "evaluation"].map((p) => fromPart(partById(p), st, `AI skills · Part ${partById(p).number}`)) },
     { title: "Writing and your field", text: "For the higher-paid writing and expert projects.", courses: ["writing", "expertise"].map((p) => fromPart(partById(p), st, `AI skills · Part ${partById(p).number}`)) },
     { title: "Working on platforms", text: "Guidelines, quality scores, remote work and your platform profile.", courses: [fromPart(partById("professional"), st, "AI skills · Part 8")] },
+    { title: "Specialist and newer task types", text: "Audio, images and video, AI agents, search rating, safety and conversation writing: newer, often better-paid work.", courses: [fromPart(partById("specialist"), st, `AI skills · Part ${partById("specialist").number}`)] },
   ];
   if (id === "coding") return [
     { title: "Python: Beginner to Advanced", text: "One course in four stages, from your first line of code to AI apps.", courses: PY_STAGES.map((g, k) => stageCourse(g, k, st)) },

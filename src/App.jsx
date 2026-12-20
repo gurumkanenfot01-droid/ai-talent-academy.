@@ -1,7 +1,7 @@
 import TranslateButton from "./components/TranslateButton.jsx";
 import Announcement, { Blocked } from "./components/Announcement.jsx";
 import { useEffect, useState } from "react";
-import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered, Users, UserCircle, Info, Rocket, ShieldCheck, Share2, HelpCircle } from "lucide-react";
+import { House, Moon, Sun, Target, Briefcase, Route, MessagesSquare, GraduationCap, Lightbulb, Search as SearchIcon, Mic, ClipboardCheck, LayoutGrid, X, FileText, CalendarDays, Award, ListOrdered, Users, UserCircle, Info, Rocket, ShieldCheck, Share2, HelpCircle, Clapperboard, Layers, Image as ImageIcon } from "lucide-react";
 import Search, { openSearch } from "./components/Search.jsx";
 import Home from "./screens/Dashboard.jsx";
 import Skill from "./screens/Skill.jsx";
@@ -40,6 +40,8 @@ import PageNav from "./components/PageNav.jsx";
 import { useBackClose } from "./lib/history.js";
 import Community from "./screens/hub/Community.jsx";
 import Classroom from "./screens/hub/Classroom.jsx";
+import Videos from "./screens/Videos.jsx";
+import Flashcards from "./screens/Flashcards.jsx";
 import Calendar from "./screens/hub/Calendar.jsx";
 import Members from "./screens/hub/Members.jsx";
 import LogoMark from "./components/Logo.jsx";
@@ -78,7 +80,7 @@ const STEP_OF = { intro: "learn", classroom: "learn", modules: "learn", python: 
   interviews: "interview", interview: "interview", mycv: "interview", hired: "hired", cvlab: "hired", cv: "hired", linkedin: "hired", pathway: "hired", setup: "hired",
   certificates: "hired", career: "hired", profile: "hired", earnings: "hired", bootcamp: "mission", program: "mission" };
 const INTERVIEWS = ["interviews", "interview", "mycv"];
-const CLASSROOM = ["intro", "classroom", "modules", "python", "skill", "core"];
+const CLASSROOM = ["intro", "classroom", "modules", "python", "skill", "core", "videos", "flashcards", "pictures"];
 const COMMUNITY = ["community", "calendar", "members", "groups", "ask", "leaderboard"];
 
 function GoHome() { useEffect(() => { location.replace("#/"); }, []); return null; }
@@ -124,6 +126,8 @@ export default function App() {
     case "teacher": page = <Teacher route={route} />; break;
     case "check": page = <div className="page narrow"><h1 style={{ fontSize: "1.8rem", marginBottom: 14 }}>Is everything set up?</h1><SystemCheck /><LiveTest /></div>; break;
     case "pictures": page = <Pictures />; break;
+    case "videos": page = <Videos />; break;
+    case "flashcards": page = <Flashcards />; break;
     case "credits": page = <Credits />; break;
     case "about": page = <About />; break;
     case "practice": page = <Practice route={route} />; break;
@@ -171,6 +175,10 @@ export default function App() {
         <div className="side-group">
           <div className="side-label">Your journey</div>
           {steps.map(([p, label, , , n]) => { const on = p === top; return <a key={p} href={`#/${p}`} className={on ? "on" : ""} aria-current={on ? "page" : undefined}><span className={`side-step s${n}`} aria-hidden="true">{n}</span>{label}</a>; })}
+        </div>
+        <div className="side-group">
+          <div className="side-label">Study tools</div>
+          {[["videos", "Video library", Clapperboard], ["flashcards", "Flashcards", Layers], ["pictures", "Picture guide", ImageIcon]].map(([p, label, I]) => <a key={p} href={`#/${p}`} className={route[0] === p ? "on" : ""} aria-current={route[0] === p ? "page" : undefined}><I size={18} />{label}</a>)}
         </div>
         <div className="side-group">
           <div className="side-label">Community</div>
@@ -225,6 +233,8 @@ export default function App() {
             <InstallButton className="more-install" label="Install app" />
             <a href="#/mycv" onClick={() => setMore(false)}><span className="more-ico"><FileText size={22} /></span>Study my CV</a>
             <a href="#/hired" onClick={() => setMore(false)}><span className="more-ico"><Briefcase size={22} /></span>5 · Get hired</a>
+            <a href="#/videos" onClick={() => setMore(false)}><span className="more-ico"><Clapperboard size={22} /></span>Video library</a>
+            <a href="#/flashcards" onClick={() => setMore(false)}><span className="more-ico"><Layers size={22} /></span>Flashcards</a>
             <a href="#/cvlab" onClick={() => setMore(false)}><span className="more-ico"><FileText size={22} /></span>CV Lab</a>
             <a href="#/linkedin" onClick={() => setMore(false)}><span className="more-ico"><Share2 size={22} /></span>LinkedIn</a>
             <a href="#/pathway" onClick={() => setMore(false)}><span className="more-ico"><Route size={22} /></span>Platforms</a>

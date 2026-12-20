@@ -1,3 +1,4 @@
+import Illustration from "./Illustrations.jsx";
 // The full lesson for an AI skill: one clear structure for every lesson, with diagrams instead of photos.
 // Content lives in src/data/deep/*.js. Shape of a lesson:
 //   what, why[], terms[[term, meaning]], steps[[title, detail]], example{title, task, parts[[label, text]], scores[[dimension, 1-5, reason]], verdict, explain},
@@ -68,7 +69,7 @@ function TryIt({ t }) {
   );
 }
 
-export default function DeepLesson({ lesson: L, diagram }) {
+export default function DeepLesson({ lesson: L, diagram, illus }) {
   const [copied, setCopied] = useState(false);
   let n = 0;
   const has = { "dl-what": 1, "dl-terms": L.terms?.length, "dl-steps": L.steps?.length, "dl-example": L.example, "dl-compare": L.compare, "dl-mistakes": L.mistakes?.length, "dl-tips": L.tips?.length, "dl-try": L.tryIt, "dl-cheat": L.cheat?.length };
@@ -80,6 +81,7 @@ export default function DeepLesson({ lesson: L, diagram }) {
 
       <Sec id="dl-what" n={++n} icon={Lightbulb} title="In plain English" tone="learn">
         <p className="dl-lead">{L.what}</p>
+        {illus && <Illustration name={illus.name} caption={illus.caption} />}
         {diagram && <Diagram d={diagram} />}
         {L.why?.length > 0 && <div className="dl-why"><b><Briefcase size={15} /> Why platforms pay for this</b><ul>{L.why.map((w, i) => <li key={i}>{w}</li>)}</ul></div>}
       </Sec>

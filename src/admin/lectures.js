@@ -9,7 +9,7 @@ import { STEPS } from "../pathway/steps.js";
 import { GUIDES } from "../guides/howto.js";
 
 export const LECTURE_GROUPS = [
-  { id: "skill", name: "AI platform skills (40 modules)", items: SKILLS.map((s) => ({ key: `skill:${s.id}`, title: `${s.number}. ${s.title}`, href: `#/skill/${s.id}` })) },
+  { id: "skill", name: `AI platform skills (${SKILLS.length} modules)`, items: SKILLS.map((s) => ({ key: `skill:${s.id}`, title: `${s.number}. ${s.title}`, href: `#/skill/${s.id}` })) },
   { id: "python", name: "Python & coding", items: PY_MODULES.map((s) => ({ key: `skill:${s.id}`, title: `Python ${s.number}. ${s.title}`, href: `#/skill/${s.id}` })) },
   { id: "core", name: "Core skills (30)", items: CORE.map((s) => ({ key: `core:${s.n}`, title: `${s.n}. ${s.title}`, href: `#/core/${s.n}` })) },
   { id: "track", name: "Skills by role", items: ALL_TRACKS.map((t) => ({ key: `track:${t.id}`, title: t.title || t.name, href: `#/classroom/role/${t.id}` })) },

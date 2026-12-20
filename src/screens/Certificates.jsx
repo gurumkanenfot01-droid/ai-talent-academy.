@@ -83,7 +83,7 @@ export default function Certificates() {
     <div className="page">
       <div className="eyebrow">Certificates</div>
       <h1 style={{ fontSize: "2.1rem", marginTop: 6 }}>Your certificates</h1>
-      <p className="muted">Complete every module in a part (70%+ each) to earn its certificate. Finish all 40 for the AI Talent Professional certificate.</p>
+      <p className="muted">Complete every module in a part (70%+ each) to earn its certificate. Finish them all for the AI Talent Professional certificate.</p>
       <div className="field" style={{ maxWidth: 420, marginTop: 16 }}>
         <label htmlFor="cert-name">Name on certificates</label>
         <input id="cert-name" className="input" value={st.cv.name || ""} placeholder={auth.profile?.full_name || "Your full name"} onChange={(e) => updateCv({ name: e.target.value })} />

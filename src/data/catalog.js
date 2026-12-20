@@ -6,6 +6,7 @@ import p5 from "./parts/p5-coding.js";
 import p6 from "./parts/p6-data.js";
 import p7 from "./parts/p7-ai-dev.js";
 import p8 from "./parts/p8-professional.js";
+import p9 from "./parts/p9-specialist.js";
 import py0 from "./python/p0-ai-python.js";
 import py0b from "./python/p0b-ai-basics.js";
 import py1 from "./python/p1-intro.js";
@@ -48,8 +49,8 @@ function build(course, parts) {
   return modules;
 }
 
-// Course 1: the 40 AI platform skills
-export const PARTS = [p1, p2, p3, p4, p5, p6, p7, p8];
+// Course 1: the AI platform skills
+export const PARTS = [p1, p2, p3, p4, p5, p6, p7, p8, p9];
 export const SKILLS = build("skills", PARTS);
 export const skillById = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 

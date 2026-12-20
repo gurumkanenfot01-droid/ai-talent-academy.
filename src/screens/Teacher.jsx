@@ -590,7 +590,7 @@ function VoicePrep() {
     </div>
   );
 }
-const SKILLS_COUNT = 40;
+const SKILLS_COUNT = SKILLS.length;
 
 function SettingsTab({ settings }) {
   const ann = settings.announcement || { text: "", on: false };

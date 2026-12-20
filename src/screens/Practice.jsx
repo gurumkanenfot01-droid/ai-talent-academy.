@@ -50,7 +50,7 @@ const PR_SECTIONS = [
   ["guides", "How-to guides", BookOpen, "A clear method for each common task type: steps, do's and don'ts, and a video. Read one before you drill that task."],
   ["live", "Live tasks", Play, "The real platform workflow: instructions, a timer, your answer, then full feedback."],
   ["code", "Python & coding", Code2, "Real Python and SQL exercises with automatic tests that run in your browser."],
-  ["skills", "Any skill", ListChecks, "Every one of the 40 skills has its own practice tasks. Tap a skill to practise it."],
+  ["skills", "Any skill", ListChecks, "Every one of the AI skills has its own practice tasks. Tap a skill to practise it."],
 ];
 const savedTab = () => { try { return localStorage.getItem("ata-pr-tab") || "drills"; } catch { return "drills"; } };
 

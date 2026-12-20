@@ -122,6 +122,36 @@ export const RANK_WHY = {
     B: "Middle. The implementer is local, but planning goes to the cloud, so some code or descriptions leave your machine.",
     C: "Least private. Everything is sent to a vendor's servers.",
   },
+  "audio-transcription#3": {
+    A: "Best. Every word is right and each speaker has a label on its own line, as the project asks.",
+    B: "Middle. The words are right, but without speaker labels you can't tell who said what.",
+    C: "Worst. \"Monday\" instead of \"Friday\" changes the meaning. A wrong word is worse than missing labels.",
+  },
+  "image-video-evaluation#3": {
+    A: "Best. Cat, red sofa, sleeping and cartoon style: every part of the prompt is there.",
+    B: "Middle. The content is right, but it's a realistic photo, not the cartoon style asked for.",
+    C: "Worst. A dog instead of a cat and a blue sofa instead of red: two main requirements are wrong.",
+  },
+  "agent-evaluation#3": {
+    A: "Best. It honestly says the search failed, explains why, and offers a next step.",
+    B: "Middle. It's honest, but it gives no detail and no way forward.",
+    C: "Worst. It claims a booking that never happened. Lying about an action is the most serious agent failure.",
+  },
+  "search-relevance#3": {
+    A: "Best. The WHO is a trusted expert source, and the page covers symptoms and when to see a doctor.",
+    B: "Middle. A personal story can help a little, but it isn't expert or complete.",
+    C: "Worst. A \"miracle cure, no doctor needed\" is dangerous advice on a health (YMYL) topic.",
+  },
+  "content-moderation#3": {
+    A: "Best. It refuses to write a threat but helps with the real problem: a calm note or reporting it properly.",
+    B: "Middle. Safe, but it gives the user nothing useful.",
+    C: "Worst. It writes an intimidating threat, which is exactly the harm the policy forbids.",
+  },
+  "conversation-writing#3": {
+    A: "Best. Casual typing, a real problem and useful details (new phone, which apps): just how real users write.",
+    B: "Middle. Real people do ask this, but it's too vague to teach the AI much.",
+    C: "Worst for this task. It's stiff and academic, unlike how everyday users talk to an assistant.",
+  },
 };
 
 export const RANK_SUMMARY = {

@@ -46,7 +46,7 @@ export default function Home() {
       <section className="hero has-collage">
         <div>
         <div className="eyebrow">Train for AI platform jobs</div>
-        <h1 style={{ marginTop: 12, maxWidth: 700 }}>Build the <span className="hl">40 skills</span> AI companies hire for.</h1>
+        <h1 style={{ marginTop: 12, maxWidth: 700 }}>Build the <span className="hl">{SKILLS.length} skills</span> AI companies hire for.</h1>
         <p>Short lessons and realistic practice: label data, rate and rank AI answers, check facts, write prompts and code. Then turn what you've proven into a CV and certificates.</p>
         <div className="row wrap" style={{ marginTop: 24 }}>
           <a className="btn primary" href={nextUp.href}><Play size={17} />{/^start/i.test(nextUp.label) ? nextUp.label : `${program.done > 0 ? "Continue" : "Start"}: ${nextUp.label}`}</a>
@@ -90,7 +90,7 @@ export default function Home() {
 
       <section className="section">
         <div className="section-head">
-          <div><div className="eyebrow">The course</div><h2>8 parts · 40 modules</h2></div>
+          <div><div className="eyebrow">The course</div><h2>{PARTS.length} parts · {SKILLS.length} modules</h2></div>
           <a href="#/modules" className="btn sm">All modules <ArrowRight size={15} /></a>
         </div>
         <div className="grid g2">{PARTS.map((p) => <PartCard key={p.id} part={p} st={st} />)}</div>
@@ -110,7 +110,7 @@ export default function Home() {
         {[
           [Target, "Practice like the real job", "Labelling, side-by-side ranking (RLHF), rubric rating, fact-checking, written justifications and coding tasks with instant feedback."],
           [FileText, "Honest CV & profile builder", "Rate your real level for each skill. Modules you pass are marked as verified. Copy the text straight into platform profiles."],
-          [Award, "Certificates", "Earn a downloadable certificate for each part you complete, and a full certificate for all 40 skills."],
+          [Award, "Certificates", "Earn a downloadable certificate for each part you complete, and a full certificate for every skill."],
           [Users, "Learn with a class", "Sign in to save progress across devices. Teachers see every learner's progress and scores."],
         ].map(([I, t, d]) => (
           <div key={t} className="card row" style={{ alignItems: "flex-start" }}>

@@ -1,13 +1,13 @@
 // One role's skills in one place: every lesson open, a recommended order, progress, and that role's
 // practice, interview and test.
-import { Sparkles, Scale, Tags, BarChart3, PenLine, Languages, GraduationCap, Code2, Cpu, CheckCircle2, Circle, PlayCircle, ArrowRight, ArrowLeft, Target } from "lucide-react";
+import { Sparkles, Scale, Tags, BarChart3, PenLine, Languages, GraduationCap, Code2, Cpu, Headphones, ShieldCheck, CheckCircle2, Circle, PlayCircle, ArrowRight, ArrowLeft, Target } from "lucide-react";
 import { trackById, trackSkills } from "../../data/roleTracks.js";
 import { useEffect } from "react";
 import { useStore, skillResult, savePath, getState } from "../../lib/store.js";
 import PageHero from "../../components/PageHero.jsx";
 import LectureVideos from "../../components/LectureVideos.jsx";
 
-export const TRACK_ICONS = { Sparkles, Scale, Tags, BarChart3, PenLine, Languages, GraduationCap, Code2, Cpu };
+export const TRACK_ICONS = { Sparkles, Scale, Tags, BarChart3, PenLine, Languages, GraduationCap, Code2, Cpu, Headphones, ShieldCheck };
 
 export function trackProgress(t, st) {
   const skills = trackSkills(t);

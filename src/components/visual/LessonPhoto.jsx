@@ -7,7 +7,9 @@ function pick(list, seed = "") {
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return list[h % list.length];
 }
-export const photoFor = (theme, seed) => { const l = PHOTOS[theme?.id] || PHOTOS.default; return l?.length ? pick(l, seed || theme?.id || "") : null; };
+// New themes reuse the closest photo set until they get their own.
+const PHOTO_ALIAS = { audio: "language", video: "image", agent: "automation", search: "factcheck", moderation: "safety", chat: "writing" };
+export const photoFor = (theme, seed) => { const l = PHOTOS[theme?.id] || PHOTOS[PHOTO_ALIAS[theme?.id]] || PHOTOS.default; return l?.length ? pick(l, seed || theme?.id || "") : null; };
 
 export default function LessonPhoto({ theme, seed, title, height, compact, ratio }) {
   const p = photoFor(theme, seed || title);

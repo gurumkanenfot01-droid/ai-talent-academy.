@@ -3,13 +3,13 @@ import { useState } from "react";
 import { Play, ExternalLink, Clapperboard } from "lucide-react";
 import { REAL_VIDEOS } from "../../data/realVideos.js";
 
-function One({ v }) {
+export function One({ v, onPlay }) {
   const [on, setOn] = useState(false);
   return (
     <div className="rv-item">
       <div className="rv-frame">
         {on ? <iframe src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0`} title={v.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
-          : <button className="rv-cover" onClick={() => setOn(true)} aria-label={`Play: ${v.title}`} style={{ backgroundImage: `url(https://i.ytimg.com/vi/${v.id}/hqdefault.jpg)` }}><span className="rv-play"><Play size={26} /></span></button>}
+          : <button className="rv-cover" onClick={() => { setOn(true); onPlay?.(v); }} aria-label={`Play: ${v.title}`} style={{ backgroundImage: `url(https://i.ytimg.com/vi/${v.id}/hqdefault.jpg)` }}><span className="rv-play"><Play size={26} /></span></button>}
       </div>
       <div className="rv-meta"><b>{v.title}</b><span className="small muted">{v.channel} · <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer">Open on YouTube <ExternalLink size={11} /></a></span></div>
     </div>
