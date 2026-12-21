@@ -1,6 +1,7 @@
 // Full lessons for the 30 core skills. 18 core skills share a topic with an AI-skill lesson (src/data/deep),
 // so they reuse it; the other 12 are written here in the same shape (see components/DeepLesson.jsx).
-import { DEEP } from "../data/deep/index.js";
+import { DEEP, EXTRAS } from "../data/deep/index.js";
+import { CORE_EXTRAS } from "./extras.js";
 import { DIAGRAMS } from "../data/deep/diagrams.js";
 
 const SHARED = { 2: "technical-writing", 5: "guidelines", 6: "research", 11: "response-evaluation", 12: "prompt-engineering", 13: "rubric-grading", 14: "fact-checking", 15: "bias-fairness", 16: "data-annotation", 17: "data-labelling", 18: "data-quality", 20: "side-by-side", 21: "spreadsheets", 22: "statistics", 23: "python", 24: "debugging", 25: "sql", 30: "remote-work" };
@@ -164,8 +165,11 @@ const OWN = {
   },
 };
 
+// Core lessons that teach the same work as an AI-skill lesson borrow its extras.
+const OWN_LIKE = { 27: "audio-transcription", 28: "image-video-evaluation" };
+
 export function coreLesson(n) {
-  if (OWN[n]) return { lesson: OWN[n], diagram: null, shared: null };
+  if (OWN[n]) return { lesson: { ...OWN[n], ...(CORE_EXTRAS[n] || EXTRAS[OWN_LIKE[n]] || {}) }, diagram: null, shared: null };
   if (SHARED[n] && DEEP[SHARED[n]]) return { lesson: DEEP[SHARED[n]], diagram: DIAGRAMS[SHARED[n]], shared: SHARED[n] };
   return null;
 }

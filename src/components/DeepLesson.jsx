@@ -2,13 +2,15 @@ import Illustration from "./Illustrations.jsx";
 // The full lesson for an AI skill: one clear structure for every lesson, with diagrams and one real photo of the work.
 // Content lives in src/data/deep/*.js. Shape of a lesson:
 //   what, why[], terms[[term, meaning]], steps[[title, detail]], example{title, task, parts[[label, text]], scores[[dimension, 1-5, reason]], verdict, explain},
-//   compare{title, weak, strong, why}, mistakes[[mistake, fix]], tips[[tag, tip]], tryIt{task, context, model, points[]}, cheat[], recap[]
+//   compare{title, weak, strong, why}, mistakes[[mistake, fix]], tips[[tag, tip]], tryIt{task, context, model, points[]}, cheat[], recap[],
+//   plus extras (data/deep/extras*.js): easy, like, story[[emoji, caption]], more[{t, s, weak, strong, why}], tf[[statement, bool, why]]
 import { useState } from "react";
+import { speak, stopSpeaking } from "./Walkthrough.jsx";
 import Diagram from "./Diagram.jsx";
 import LessonPhoto from "./visual/LessonPhoto.jsx";
-import { Lightbulb, Briefcase, BookA, ListOrdered, FlaskConical, Scale, AlertTriangle, Sparkles, PencilLine, ClipboardList, Flag, Check, X, Eye, Copy, ArrowRight } from "lucide-react";
+import { Lightbulb, Briefcase, BookA, ListOrdered, FlaskConical, Scale, AlertTriangle, Sparkles, PencilLine, ClipboardList, Flag, Check, X, Eye, Copy, ArrowRight, Smile, Layers, HelpCircle, Volume2, Square } from "lucide-react";
 
-const SECTIONS = [["dl-what", "Plain English"], ["dl-terms", "Key words"], ["dl-steps", "Method"], ["dl-example", "Worked example"], ["dl-compare", "Weak vs strong"], ["dl-mistakes", "Mistakes"], ["dl-tips", "Pro tips"], ["dl-try", "Try it"], ["dl-cheat", "Cheat sheet"]];
+const SECTIONS = [["dl-what", "Plain English"], ["dl-easy", "Easy version"], ["dl-terms", "Key words"], ["dl-steps", "Method"], ["dl-example", "Worked example"], ["dl-more", "More examples"], ["dl-compare", "Weak vs strong"], ["dl-mistakes", "Mistakes"], ["dl-tips", "Pro tips"], ["dl-tf", "True or false"], ["dl-try", "Try it"], ["dl-cheat", "Cheat sheet"]];
 
 function Sec({ id, n, icon: I, title, tone = "learn", children }) {
   return (
@@ -70,10 +72,74 @@ function TryIt({ t }) {
   );
 }
 
+
+// The easy version: a 4-picture story, an everyday comparison and the idea in very simple words, with a listen button.
+function EasyVersion({ L }) {
+  const [on, setOn] = useState(false);
+  const say = () => { if (on) { stopSpeaking(); setOn(false); return; } setOn(true); speak([L.easy, `Think of it like this. ${L.like || ""}`, ...(L.story || []).map(([, c]) => c)].join(" "), () => setOn(false)); };
+  return (
+    <>
+      {L.story?.length > 0 && (
+        <ol className="dl-story" aria-label="The idea as a picture story">
+          {L.story.map(([e, c], i) => <li key={i}><span className="dl-story-n">{i + 1}</span><span className="dl-story-pic" aria-hidden="true">{e}</span><p>{c}</p></li>)}
+        </ol>
+      )}
+      {L.like && <div className="dl-like"><Smile size={18} /><p><b>Think of it like this: </b>{L.like}</p></div>}
+      <p className="dl-easy">{L.easy}</p>
+      <button className="btn sm" onClick={say}>{on ? <><Square size={14} /> Stop</> : <><Volume2 size={14} /> Listen to the easy version</>}</button>
+    </>
+  );
+}
+
+// More worked examples: try to spot the problem in the weak answer first, then reveal the better one.
+function MoreExamples({ list }) {
+  const [open, setOpen] = useState({});
+  return (
+    <div className="dl-more">
+      {list.map((x, i) => (
+        <article key={i} className="dl-more-card">
+          <h3><span className="dl-more-n">{i + 1}</span>{x.t}</h3>
+          <pre className="dl-quote">{x.s}</pre>
+          <div className="dl-weak"><span><X size={15} /> A weak answer</span><p className="dl-pre">{x.weak}</p></div>
+          {!open[i] ? <button className="btn sm" onClick={() => setOpen((o) => ({ ...o, [i]: true }))}><Eye size={14} /> What's wrong? Show the better answer</button> : (
+            <>
+              <div className="dl-strong"><span><Check size={15} /> A strong answer</span><p className="dl-pre">{x.strong}</p></div>
+              <p className="dl-note"><Lightbulb size={15} /> {x.why}</p>
+            </>
+          )}
+        </article>
+      ))}
+    </div>
+  );
+}
+
+// Quick true-or-false check with the reason shown after each answer.
+function TrueFalse({ list }) {
+  const [ans, setAns] = useState({});
+  const right = list.filter(([, t], i) => ans[i] === t).length, done = Object.keys(ans).length;
+  return (
+    <div className="dl-tf">
+      {list.map(([q, t, why], i) => {
+        const a = ans[i], got = a !== undefined;
+        return (
+          <div key={i} className={`dl-tf-q${got ? (a === t ? " ok" : " no") : ""}`}>
+            <p><b>{i + 1}.</b> {q}</p>
+            <div className="dl-tf-btns">
+              {[true, false].map((v) => <button key={String(v)} className={`btn sm${got && v === t ? " primary" : ""}`} aria-pressed={a === v} disabled={got} onClick={() => setAns((o) => ({ ...o, [i]: v }))}>{v ? "True" : "False"}</button>)}
+            </div>
+            {got && <p className="dl-tf-why">{a === t ? <Check size={15} /> : <X size={15} />} <b>{a === t ? "Right." : `Not quite: it's ${t ? "true" : "false"}.`}</b> {why}</p>}
+          </div>
+        );
+      })}
+      {done === list.length && <p className="small muted"><b>{right}/{list.length}</b> {right === list.length ? "· perfect!" : "· read the reasons above, then try the lesson's practice tasks."} <button className="btn sm" onClick={() => setAns({})}>Try again</button></p>}
+    </div>
+  );
+}
+
 export default function DeepLesson({ lesson: L, diagram, illus, photo }) {
   const [copied, setCopied] = useState(false);
   let n = 0;
-  const has = { "dl-what": 1, "dl-terms": L.terms?.length, "dl-steps": L.steps?.length, "dl-example": L.example, "dl-compare": L.compare, "dl-mistakes": L.mistakes?.length, "dl-tips": L.tips?.length, "dl-try": L.tryIt, "dl-cheat": L.cheat?.length };
+  const has = { "dl-what": 1, "dl-easy": L.easy, "dl-more": L.more?.length, "dl-tf": L.tf?.length, "dl-terms": L.terms?.length, "dl-steps": L.steps?.length, "dl-example": L.example, "dl-compare": L.compare, "dl-mistakes": L.mistakes?.length, "dl-tips": L.tips?.length, "dl-try": L.tryIt, "dl-cheat": L.cheat?.length };
   return (
     <div className="dl">
       <nav className="dl-toc" aria-label="In this lesson">
@@ -86,6 +152,12 @@ export default function DeepLesson({ lesson: L, diagram, illus, photo }) {
         {diagram && <Diagram d={diagram} />}
         {L.why?.length > 0 && <div className="dl-why"><b><Briefcase size={15} /> Why platforms pay for this</b><ul>{L.why.map((w, i) => <li key={i}>{w}</li>)}</ul></div>}
       </Sec>
+
+      {L.easy && (
+        <Sec id="dl-easy" n={++n} icon={Smile} title="The easy version" tone="learn">
+          <EasyVersion L={L} />
+        </Sec>
+      )}
 
       {L.terms?.length > 0 && (
         <Sec id="dl-terms" n={++n} icon={BookA} title="Key words" tone="learn">
@@ -110,6 +182,13 @@ export default function DeepLesson({ lesson: L, diagram, illus, photo }) {
         </Sec>
       )}
 
+      {L.more?.length > 0 && (
+        <Sec id="dl-more" n={++n} icon={Layers} title="More examples, step by step" tone="interview">
+          <p className="small muted" style={{ margin: "0 0 10px" }}>Read the situation and the weak answer. Spot the problem yourself, then open the better answer.</p>
+          <MoreExamples list={L.more} />
+        </Sec>
+      )}
+
       {L.compare && (
         <Sec id="dl-compare" n={++n} icon={Scale} title={L.compare.title || "Weak vs strong"} tone="tests">
           <div className="dl-compare">
@@ -129,6 +208,12 @@ export default function DeepLesson({ lesson: L, diagram, illus, photo }) {
       {L.tips?.length > 0 && (
         <Sec id="dl-tips" n={++n} icon={Sparkles} title="Pro tips" tone="hired">
           <ul className="dl-tips">{L.tips.map(([tag, t], i) => <li key={i}>{tag && <span className="dl-tag">{tag}</span>}<span>{t}</span></li>)}</ul>
+        </Sec>
+      )}
+
+      {L.tf?.length > 0 && (
+        <Sec id="dl-tf" n={++n} icon={HelpCircle} title="Quick check: true or false?" tone="tests">
+          <TrueFalse list={L.tf} />
         </Sec>
       )}
 

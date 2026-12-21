@@ -92,6 +92,10 @@ export function teachSlides(title, summary, L, o = {}) {
     say: o.plan ? [summary, ...o.plan.map((x, i) => `${i === 0 ? "Here's what we'll cover. " : i === o.plan.length - 1 ? "And " : ""}${x}.`)] : [summary, "Here's what we'll cover. First, what it is, in plain English.", "Then how professionals actually do it, step by step.", "And finally a worked example, a quick check, and the mistakes that cost people their projects. Let's go!"] });
   const big = sentences(L.what).slice(0, 3);
   if (big.length) S.push({ kind: "points", title: "The big idea", theme: T("idea"), pip: "point", sayTitle: "Let's start with the big idea.", points: big, say: big });
+  if (L.easy) {
+    const pts = [...(L.like ? [L.like] : []), ...(L.story || []).map(([e, c]) => `${e} ${c}`)];
+    S.push({ kind: "points", title: "The easy version", theme: T("idea"), pip: "happy", sayTitle: "Now let me say that again, the easy way.", points: pts.length ? pts : [L.easy], say: pts.length ? [...(L.like ? [`${L.easy} Think of it like this. ${L.like}`] : []), ...(L.story || []).map(([, c], i) => (!L.like && i === 0 ? `${L.easy} ${c}` : c))] : [L.easy] });
+  }
   if (L.why?.length) S.push({ kind: "why", title: "Why platforms pay for this", theme: T("why"), pip: "wow", sayTitle: "So why would a company pay you to do this?", points: L.why.slice(0, 3).map((w) => short(w)), say: L.why.slice(0, 3).map((w, i) => `${i === 0 ? "" : i === 1 ? "Also, " : "And "}${w}`) });
   if (L.terms?.length) { const t = L.terms.slice(0, 6); S.push({ kind: "terms", title: "Words you'll see on projects", theme: T("terms"), pip: "think", sayTitle: "Before we go further, let's learn the words you'll meet on real projects.", points: t.map(([a]) => a), items: t, say: t.map(([a, d]) => `${a}. ${d}`) }); }
   if (L.steps?.length) {
@@ -111,6 +115,12 @@ export function teachSlides(title, summary, L, o = {}) {
     S.push({ kind: "quiz", title: c.title || "Quick check: which is better?", theme: T("compare"), pip: "think", sayTitle: "Quick check. I'll show you two versions. Decide which one a reviewer would accept.",
       items: [{ l: "A", x: c.weak }, { l: "B", x: c.strong }, { l: "Answer", x: `B. ${c.why || ""}` }], points: [c.weak, c.strong, `B. ${c.why || ""}`],
       say: [`Here's A. ${c.weak}`, `And here's B. ${c.strong} Which one is better? Pause the video and think about it.`, `It's B. ${c.why || "It names the exact reason, with evidence."}`] });
+  }
+  if (L.more?.length) {
+    const x = L.more[0];
+    S.push({ kind: "quiz", title: `One more example: ${x.t}`, theme: T("example"), pip: "think", sayTitle: `Here's one more example. ${x.s}`,
+      items: [{ l: "Weak", x: short(x.weak, 200) }, { l: "Strong", x: short(x.strong, 200) }, { l: "Why", x: x.why }], points: [x.weak, x.strong, x.why],
+      say: [`A weak answer would be: ${x.weak}`, `A strong answer is: ${x.strong}`, `Why? ${x.why}`] });
   }
   if (L.mistakes?.length) { const m = L.mistakes.slice(0, 4); S.push({ kind: "points", title: "Common mistakes", theme: T("mistakes"), pip: "oops", sayTitle: "Now, the mistakes that get people removed from projects.", points: m.map(([a, f]) => `${short(a, 80)} → ${short(f, 90)}`), say: m.map(([a, f], i) => `${i === 0 ? "Mistake number one" : `Mistake ${ORD[i]}`}: ${a} Instead, ${f.charAt(0).toLowerCase()}${f.slice(1)}`) }); }
   if (L.tips?.length) S.push({ kind: "tip", title: "Pro tip", theme: T("tip"), pip: "point", sayTitle: "Here's a pro tip from people who do this every day.", points: L.tips.slice(0, 2).map(([, t]) => t), say: L.tips.slice(0, 2).map(([, t], i) => `${i ? "And one more: " : ""}${t}`) });
